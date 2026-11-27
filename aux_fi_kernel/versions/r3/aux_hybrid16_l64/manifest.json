@@ -1,0 +1,16 @@
+{
+  "variant": "aux_hybrid16_l64",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "aux_hybrid16加循环对齐：MLIR、helper、policy与之逐字节相同，只多一个flags.json给llc传-align-loops=64，使fast_small热循环入口落在64字节取指行首。用于E<=4的小专家数路径在大N（新增a_smallE16k/a_smallE64k，K=3/E=4）下：每迭代取指32->31次，周期-3.1%（三个N一致）；机制是无缓存下每次取指都停在关键路径上。原始291回归尚未跑。",
+  "limitations": "仅增加 llc 循环 64 字节对齐；收益与无缓存取指和 ELF 布局有关。未发现本版本完整 291 回归。",
+  "source_hashes": {
+    "mlir_sha256": "b97d0c46006e0eb5477f44bbcfaae6122bc061e2a1ad2ea727aa1acc589b9f3f",
+    "aux_hybrid16_l64.helper.c": "4b6ec2dd2092e80e3f255b1231f451e6a2eabc8764646c8438e339d3e383740b",
+    "aux_hybrid16_l64.policy.json": "621593593b25f143d1dd71f45139d3b6d9c9b14d5d0564e646a7ca7f1b251554",
+    "aux_hybrid16_l64.flags.json": "f9dc02e2d8d25c51ff872af0e5cb909e702667ea0295528dcaaa7cfca5da4855"
+  },
+  "verified_measurement_count": 3,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

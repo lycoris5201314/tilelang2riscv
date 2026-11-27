@@ -1,0 +1,14 @@
+{
+  "variant": "aux_codex32_tuasm",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "Codex-2 controlled asm tu: identical pointer loop/register clobbers/AME wrapper, one fixed vsetvli per helper; compare scalar count vs TU sentinel mask.",
+  "limitations": "固定 VL32、TU 尾部保留 -1 哨兵，删除每批 vcpop 的标量反馈；百万 token 已测。50% 掩码仍略输 compactasm，block 分布输 skip。",
+  "source_hashes": {
+    "mlir_sha256": "5f00bab1e56d7dd1dbe0d69ef1b80e46ce009760e2c80d8d64b13c3d9e3e1184",
+    "aux_codex32_tuasm.helper.c": "d457325f35ead0634dc8bff7b062c642d4d60a01f19cb83f9efc792e3beaf24e"
+  },
+  "verified_measurement_count": 22,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

@@ -1,0 +1,14 @@
+{
+  "variant": "aux_rvv16stack",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "RVV+AME混合，每批16个编号、每专家16份私有计数。动态栈内分配并初始化，全部计入kernel。AME归约和归一化保持原算法。该实验仅测E<=1025，栈需求4*(16*ceil(E/16)*16+32)字节。",
+  "limitations": "未屏蔽负项访存的中间版本，后续 masked 改进。",
+  "source_hashes": {
+    "mlir_sha256": "cc1bb6c8337138eb5a21b5a624f3ce6b5f996931d9235162fdc68abc77d31f5d",
+    "aux_rvv16stack.helper.c": "9e57b3420022458866a0a31da57f15d4549170858d84c6af99ae88b04a53fcf0"
+  },
+  "verified_measurement_count": 8,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

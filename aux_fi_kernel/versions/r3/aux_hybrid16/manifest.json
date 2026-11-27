@@ -1,0 +1,15 @@
+{
+  "variant": "aux_hybrid16",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "统一入口：E<=4沿用AME小专家路径；routes<max(8192,128E)沿用标量+AME；长输入用核内栈16私有计数+RVV掩码+AME归约，无掩码率采样。初始化、计数和栈分配全计时，E<=1025实验。",
+  "limitations": "已验证百万 token 的旧统一入口；小 E / 短输入 / 长输入分别分派。",
+  "source_hashes": {
+    "mlir_sha256": "b97d0c46006e0eb5477f44bbcfaae6122bc061e2a1ad2ea727aa1acc589b9f3f",
+    "aux_hybrid16.helper.c": "4b6ec2dd2092e80e3f255b1231f451e6a2eabc8764646c8438e339d3e383740b",
+    "aux_hybrid16.policy.json": "621593593b25f143d1dd71f45139d3b6d9c9b14d5d0564e646a7ca7f1b251554"
+  },
+  "verified_measurement_count": 44,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

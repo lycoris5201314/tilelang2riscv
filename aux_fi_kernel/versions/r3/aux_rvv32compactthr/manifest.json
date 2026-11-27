@@ -1,0 +1,14 @@
+{
+  "variant": "aux_rvv32compactthr",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "按每批有效路由数选择计数方式：先vcpop得到active；active==0跳过整批；active>=6用vcompress把有效编号压到向量前部并按lane<active掩码访存（同compactfixed）；否则按原始掩码直接计数（同direct32）。保留32份私有计数与AME归约，MLIR为aux_rvv32direct的逐字节副本。阈值6取自探针的三个数据点，未做扫描。",
+  "limitations": "active=0 跳过，active>=6 压紧，其余直接计数；高稀疏受益，普通分布退化。",
+  "source_hashes": {
+    "mlir_sha256": "5f00bab1e56d7dd1dbe0d69ef1b80e46ce009760e2c80d8d64b13c3d9e3e1184",
+    "aux_rvv32compactthr.helper.c": "ab83103b4343b3659f85f4b84197e481661cc79da3cf2123a8e24fba8d7533c4"
+  },
+  "verified_measurement_count": 6,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

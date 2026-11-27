@@ -1,0 +1,13 @@
+{
+  "variant": "aux_selectindices",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "在 wideindices 上，用 mselge.ew 直接生成 id>=0 ? 1 : 0，替换比较全1掩码再按位与；每16条路由只需矩阵加载、选择、散射三条 AME 操作。",
+  "limitations": "小专家路径中把比较和贡献生成合并；随后纳入 refined。",
+  "source_hashes": {
+    "mlir_sha256": "07b787ccd3cc87ed9cc884a32c0f6670f72a5726850c4944b5f0371221cf390a"
+  },
+  "verified_measurement_count": 5,
+  "regression_runs": 0,
+  "max_regression_cases": 0
+}

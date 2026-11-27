@@ -1,0 +1,16 @@
+{
+  "variant": "aux_hybrid16_unroll8",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "在aux_hybrid16_l64上把fast_small的热循环从4组（64条路由）展开到8组（128条路由），块大小64->128；每组仍是mls.rm+mselge.ew+mcolscatadd.ew。余数仍走16条一组和标量尾部。large/rvv_large/kernel逐字节不变。相对aux_hybrid16：E=4时-7.7%（三个N、两个种子、五种有效率、K=1/2/3一致），E=1/2/3时-4.8%（基线在那些ELF里碰巧少跨一行取指）。每条路由固定24.96周期，与E、K、有效率无关。14个边界前置、原始291回归通过；批边界127-257无回退。目前小专家数路径上最均衡的候选。",
+  "limitations": "小 E 每批 128 路由；E=4 相对旧版约7.7%，E=1/2/3 约4.8%。同一源码的其他路径也可能因布局产生周期变化。",
+  "source_hashes": {
+    "mlir_sha256": "2cba634f329ba2d8c67288a911f2feec989aeefdbcfd06614309305be633d8ec",
+    "aux_hybrid16_unroll8.helper.c": "4b6ec2dd2092e80e3f255b1231f451e6a2eabc8764646c8438e339d3e383740b",
+    "aux_hybrid16_unroll8.policy.json": "621593593b25f143d1dd71f45139d3b6d9c9b14d5d0564e646a7ca7f1b251554",
+    "aux_hybrid16_unroll8.flags.json": "f9dc02e2d8d25c51ff872af0e5cb909e702667ea0295528dcaaa7cfca5da4855"
+  },
+  "verified_measurement_count": 44,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

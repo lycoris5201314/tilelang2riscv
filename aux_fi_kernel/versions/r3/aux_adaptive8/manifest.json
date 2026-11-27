@@ -1,0 +1,15 @@
+{
+  "variant": "aux_adaptive8",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "统一入口：E<=4沿用refined AME；路由数不足max(8192,E*128)沿用标量+AME；其余等距分桶抽128条、桶内偏移轮转，负编号>=86用标量+AME，否则RVV8+AME。抽样/分派计入总时间，阈值为待验证启发式。",
+  "limitations": "抽样判断掩码率的早期启发式，抽样和分派均计时；阈值不保证所有分布最佳。",
+  "source_hashes": {
+    "mlir_sha256": "859bad3c5faee081994853f0feba599216fe08e9d25ea0e67823ab94f0f72ffc",
+    "aux_adaptive8.helper.c": "d74e3e77b1caa6e7d3c6f03fdedfe88a91b0ae02153b9b0b3a7a46b2b0271925",
+    "aux_adaptive8.policy.json": "a9ce115880cb7044f6c96c85155ebfb39b941800128ff5d69ff461d4b608d675"
+  },
+  "verified_measurement_count": 9,
+  "regression_runs": 0,
+  "max_regression_cases": 0
+}

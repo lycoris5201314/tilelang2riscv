@@ -1,0 +1,14 @@
+{
+  "variant": "aux_rvv32compact",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "在32direct上用vcompress把有效编号在RVV寄存器内压紧，vcpop得到active；索引/gather/add/scatter使用active VL且不再带mask。保持32份私有计数，重复ID仍安全。没有外部压紧缓冲区；额外压紧/VL切换计入周期。",
+  "limitations": "压紧后按有效数量修改 VL；50/65% 掩码有收益，但高掩码和普通分布有退化。",
+  "source_hashes": {
+    "mlir_sha256": "5f00bab1e56d7dd1dbe0d69ef1b80e46ce009760e2c80d8d64b13c3d9e3e1184",
+    "aux_rvv32compact.helper.c": "9c4f6860ff0d99e96fa38f7cb9eb942857123bfe2dc33b6b9e277bb94778769f"
+  },
+  "verified_measurement_count": 10,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

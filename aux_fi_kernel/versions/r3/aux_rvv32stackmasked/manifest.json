@@ -1,0 +1,14 @@
+{
+  "variant": "aux_rvv32stackmasked",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "RVV+AME混合；VLEN256下i64m8/i32m4每批32路由，核内栈32份私有计数，掩码屏蔽-1访存；AME合并8块再归约。表大小4*(32*ceil(E/16)*16+48)，E<=1025。比较计数效率与初始化/归约代价。",
+  "limitations": "32 份私有计数增加初始化及归约成本；90% 掩码更快，不是所有输入都赢。",
+  "source_hashes": {
+    "mlir_sha256": "93c9e1326046b68d171710b8b3597c74be9cb8c788bad1c02d698374ffee271d",
+    "aux_rvv32stackmasked.helper.c": "e3005f1c56a454bccb5f451879ae93218b3566503c69e9e47461dcc8fe2226be"
+  },
+  "verified_measurement_count": 9,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

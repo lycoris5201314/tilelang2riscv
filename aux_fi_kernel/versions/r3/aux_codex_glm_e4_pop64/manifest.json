@@ -1,0 +1,14 @@
+{
+  "variant": "aux_codex_glm_e4_pop64",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "GLM proposed e64/m8 register counts E<=4, Codex reviewed/fixed illegal vsetivli32; local 4-slot/AME wrapper; isolated candidate, not general E path.",
+  "limitations": "仅 E<=4、VLEN256、总路由<=INT32_MAX。GLM 生成核心；Codex 修正非法 vsetivli 立即数并加入本地 AME 适配。13前置+291回归+2组64K配对；未测百万 token。小输入存在开销。",
+  "source_hashes": {
+    "mlir_sha256": "8ed5e3437794c10f9cedfccb554431834347e4c9a42774a82bf20a162d4fbe56",
+    "aux_codex_glm_e4_pop64.helper.c": "284630c7d35aae0a0eb001dc743b935c2828665f261e3581764964bb75bfbf20"
+  },
+  "verified_measurement_count": 15,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

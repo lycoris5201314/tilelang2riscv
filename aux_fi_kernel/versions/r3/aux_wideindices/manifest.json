@@ -1,0 +1,13 @@
+{
+  "variant": "aux_wideindices",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "小专家数路径直接使用 int64 矩阵作为比较/散射索引，省去每16条路由的 mconv.ew；保留公开 int64 输入和有效性掩码。基于 smallunroll4。",
+  "limitations": "输入仍为 int64；减少 AME 索引转换，历史 v3 驱动。",
+  "source_hashes": {
+    "mlir_sha256": "e538c8d92003e3a2acbbd1cb6d93c7a4d47a79be27659d4ce7b61c9727bda455"
+  },
+  "verified_measurement_count": 5,
+  "regression_runs": 0,
+  "max_regression_cases": 0
+}

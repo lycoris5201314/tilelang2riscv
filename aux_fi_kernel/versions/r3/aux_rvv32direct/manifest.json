@@ -1,0 +1,14 @@
+{
+  "variant": "aux_rvv32direct",
+  "round": "r3",
+  "role": "对照基线（不计作提升版本）",
+  "change": "在aux_rvv32stackmasked_vzero的相同MLIR上，helper把hist-32加(id+1)*32改为hist+id*32，省去每批一次编号向量加1。仅用合法0..E-1编号和负掩码，E<=1025；计数表空间/初始化/归约保持不变。",
+  "limitations": "实验实现。适用输入、已测形状和未覆盖项以 measurements.json 为准。",
+  "source_hashes": {
+    "mlir_sha256": "5f00bab1e56d7dd1dbe0d69ef1b80e46ce009760e2c80d8d64b13c3d9e3e1184",
+    "aux_rvv32direct.helper.c": "512fd1120543ceb0e04168360d15992b570da1950cad751f26fa440a4a596c8a"
+  },
+  "verified_measurement_count": 15,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

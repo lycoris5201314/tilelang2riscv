@@ -1,0 +1,15 @@
+{
+  "variant": "aux_rvv8masked",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "RVV+AME混合；8份私有计数保证重复专家编号不丢计数；RVV mask只对非负编号执行gather/scatter，尾部显式跳过-1。保留原输入输出与AME归一化，测试能否减少高掩码访存。",
+  "limitations": "高掩码分布收益明显；普通分布不保证改善。",
+  "source_hashes": {
+    "mlir_sha256": "6c2ba9d223ea59e6ddf89d2d1157cd25515b19420248ee6bace32aa6b38e35c4",
+    "aux_rvv8masked.helper.c": "c68887d19fcfb4380289f366b9b121fb981122bbe490791b8455cfa129329c1a",
+    "aux_rvv8masked.helper.flags.json": "6070b5818cf1e2ada47c5b993d2b9029b392f3d9380849e00cf0c3ff1a47206e"
+  },
+  "verified_measurement_count": 9,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

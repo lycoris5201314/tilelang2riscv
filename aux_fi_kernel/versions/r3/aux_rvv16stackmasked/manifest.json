@@ -1,0 +1,14 @@
+{
+  "variant": "aux_rvv16stackmasked",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "RVV+AME混合；核内栈分配16份私有计数，RVV掩码屏蔽-1的gather/scatter，保留重复编号计数正确性。没有额外helper对齐选项；E<=1025，分配/清零/计数/归约均计时。",
+  "limitations": "强制走大规模路径，不能直接替代统一入口。",
+  "source_hashes": {
+    "mlir_sha256": "cc1bb6c8337138eb5a21b5a624f3ce6b5f996931d9235162fdc68abc77d31f5d",
+    "aux_rvv16stackmasked.helper.c": "4b6ec2dd2092e80e3f255b1231f451e6a2eabc8764646c8438e339d3e383740b"
+  },
+  "verified_measurement_count": 8,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

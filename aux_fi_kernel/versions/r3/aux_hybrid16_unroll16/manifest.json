@@ -1,0 +1,16 @@
+{
+  "variant": "aux_hybrid16_unroll16",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "在aux_hybrid16_l64上把fast_small的热循环从4组展开到16组（256条路由/迭代），块大小64->256；large/rvv_large/kernel逐字节不变。19个边界前置通过。大N相对aux_hybrid16_unroll8再快3.38%（累计相对aux_hybrid16快10.84%），但路由数在128-255之间时走16条一组的余数循环，比unroll8慢18-19%、比原版慢11%。是取舍不是无条件改进，不单独采用。",
+  "limitations": "每批 256 路由，大 N 比 unroll8 再快约3.38%；128/129 路由用例反而慢约18–19%，未完成本版本完整291回归。",
+  "source_hashes": {
+    "mlir_sha256": "1dec247ec086c87009db145cfcd503bc72e2aedd4fe2b909c33594e48f58e0ba",
+    "aux_hybrid16_unroll16.helper.c": "4b6ec2dd2092e80e3f255b1231f451e6a2eabc8764646c8438e339d3e383740b",
+    "aux_hybrid16_unroll16.policy.json": "621593593b25f143d1dd71f45139d3b6d9c9b14d5d0564e646a7ca7f1b251554",
+    "aux_hybrid16_unroll16.flags.json": "f9dc02e2d8d25c51ff872af0e5cb909e702667ea0295528dcaaa7cfca5da4855"
+  },
+  "verified_measurement_count": 22,
+  "regression_runs": 0,
+  "max_regression_cases": 0
+}

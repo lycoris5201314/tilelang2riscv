@@ -1,0 +1,15 @@
+{
+  "variant": "aux_hybrid16_preload2",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "16路计数每轮展开两批，先加载两批原int64编号，再顺序执行两次gather/add/scatter，仍共用16份私有计数。保留单批和标量尾部。需检查生成汇编的真实加载顺序与溢出。",
+  "limitations": "90% 掩码下降，但普通64K约32.27M周期，比直接版27.05M明显变慢；保留收益和代价，不推荐通用采用。",
+  "source_hashes": {
+    "mlir_sha256": "acfb13e82bba8bb75644830696a7ebdb15e25ff0091039ff5e95e8542ffdc4d9",
+    "aux_hybrid16_preload2.helper.c": "0262732abde4cbdc1e330480929b5968e8e5175656439b4e94eff1f5585d1ace",
+    "aux_hybrid16_preload2.policy.json": "2e95d6a65a04017c6df8520793e36c3c221ec8c038a7f173a872406aa23e024d"
+  },
+  "verified_measurement_count": 6,
+  "regression_runs": 0,
+  "max_regression_cases": 0
+}

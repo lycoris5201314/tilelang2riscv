@@ -1,0 +1,15 @@
+{
+  "variant": "aux_hybrid16_direct",
+  "round": "r3",
+  "role": "对照基线（不计作提升版本）",
+  "change": "在aux_hybrid16_vzero的相同MLIR上，helper把hist-16加(id+1)*16改为hist+id*16，省去每批一次编号向量加1。仅用合法0..E-1编号和负掩码，E<=1025；计数表空间/初始化/归约保持不变。",
+  "limitations": "实验实现。适用输入、已测形状和未覆盖项以 measurements.json 为准。",
+  "source_hashes": {
+    "mlir_sha256": "acfb13e82bba8bb75644830696a7ebdb15e25ff0091039ff5e95e8542ffdc4d9",
+    "aux_hybrid16_direct.helper.c": "1acf7508368c58549e1859fdab28cf751a40e8855d948b76190481271989f8e3",
+    "aux_hybrid16_direct.policy.json": "e8b52ee5b7d060f251e29bd110c616a64946a2f88106295d9bee09e817df2bf9"
+  },
+  "verified_measurement_count": 6,
+  "regression_runs": 0,
+  "max_regression_cases": 0
+}

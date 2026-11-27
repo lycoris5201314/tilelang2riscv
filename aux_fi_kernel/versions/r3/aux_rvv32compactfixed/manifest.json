@@ -1,0 +1,14 @@
+{
+  "variant": "aux_rvv32compactfixed",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "在32路寄存器压紧后保持VL32，用lane<active掩码访存；检验避免每批变更VL是否抵消保留无效微操作的代价。保留32份私有计数和AME归约，未改模拟器。",
+  "limitations": "压紧后固定 VL32，前缀掩码访存；90% 掩码比直接计数更慢。",
+  "source_hashes": {
+    "mlir_sha256": "5f00bab1e56d7dd1dbe0d69ef1b80e46ce009760e2c80d8d64b13c3d9e3e1184",
+    "aux_rvv32compactfixed.helper.c": "bec2c19bb330ac21cab55c73fa743a26adaa15f29203aebe9116276ea7f90017"
+  },
+  "verified_measurement_count": 17,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}

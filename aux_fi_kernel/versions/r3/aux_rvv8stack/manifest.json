@@ -1,0 +1,14 @@
+{
+  "variant": "aux_rvv8stack",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "RVV+AME混合，每批8个编号、每专家8份私有计数。动态栈内分配并初始化，全部计入kernel。AME归约和归一化保持原算法。该实验仅测E<=1025，栈需求4*(8*ceil(E/16)*16+32)字节。",
+  "limitations": "计数表位置改变也会改变内存时序；不是单一指令优化的证明。",
+  "source_hashes": {
+    "mlir_sha256": "80181f34725afe262200d7c10a07f844e625df87ff7215b1b39148033ae0a11a",
+    "aux_rvv8stack.helper.c": "d74e3e77b1caa6e7d3c6f03fdedfe88a91b0ae02153b9b0b3a7a46b2b0271925"
+  },
+  "verified_measurement_count": 2,
+  "regression_runs": 0,
+  "max_regression_cases": 0
+}

@@ -1,0 +1,148 @@
+// Mixed RVV+AME experiment: RVV private histogram, AME reduction and normalization.
+// Reserve histogram[-1] for masked routes; discard it on output. Unroll 16.
+// Original [N,K] int64 route table; -1 is ignored. Output: E FP32 expert frequencies.
+!m = !llvm.target<"riscv.ztt.matrix", i32, 4, 4>
+!wide = !llvm.target<"riscv.ztt.matrix", i64, 4, 4>
+!mf = !llvm.target<"riscv.ztt.matrix", f32, 4, 4>
+module {
+ llvm.func @aux_rvv_count(!llvm.ptr,i64,!llvm.ptr)
+ llvm.func internal @compute(%x: !llvm.ptr, %out: !llvm.ptr, %n: i64, %k: i64, %e: i64, %den: i64, %rounds: i64, %tmp: !llvm.ptr) -> i64 {
+  %z = llvm.mlir.constant(0 : i64) : i64
+  %one = llvm.mlir.constant(1 : i64) : i64
+  %four = llvm.mlir.constant(4 : i64) : i64
+  %lanes = llvm.mlir.constant(8 : i64) : i64
+  %rowstride = llvm.mlir.constant(32 : i64) : i64
+  %sixteen = llvm.mlir.constant(16 : i64) : i64
+  %zi = llvm.mlir.constant(0 : i32) : i32
+  %oi = llvm.mlir.constant(1 : i32) : i32
+  %dtype = llvm.mlir.constant(1073741856 : i64) : i64
+  %count = llvm.mul %n, %k : i64
+  %d = llvm.mul %n, %den : i64
+  %df = llvm.sitofp %d : i64 to f32
+  %histbase = llvm.getelementptr %tmp[%sixteen] : (!llvm.ptr,i64) -> !llvm.ptr,i32
+  %sentidx = llvm.mlir.constant(15 : i64) : i64
+  %sent = llvm.getelementptr %tmp[%sentidx] : (!llvm.ptr,i64) -> !llvm.ptr,i32
+  llvm.store %zi,%sent : i32,!llvm.ptr
+  %sent0 = llvm.getelementptr %tmp[12] : (!llvm.ptr) -> !llvm.ptr,i32
+  %sent1 = llvm.getelementptr %tmp[13] : (!llvm.ptr) -> !llvm.ptr,i32
+  %sent2 = llvm.getelementptr %tmp[14] : (!llvm.ptr) -> !llvm.ptr,i32
+  llvm.store %zi,%sent0 : i32,!llvm.ptr
+  llvm.store %zi,%sent1 : i32,!llvm.ptr
+  llvm.store %zi,%sent2 : i32,!llvm.ptr
+  %padded0 = llvm.add %e,%sentidx : i64
+  %tiles = llvm.udiv %padded0,%sixteen : i64
+  %padded = llvm.mul %tiles,%sixteen : i64
+  %storage = llvm.mul %padded,%lanes : i64
+  %sentextra8 = llvm.getelementptr %tmp[8] : (!llvm.ptr) -> !llvm.ptr,i32
+  llvm.store %zi,%sentextra8 : i32,!llvm.ptr
+  %sentextra9 = llvm.getelementptr %tmp[9] : (!llvm.ptr) -> !llvm.ptr,i32
+  llvm.store %zi,%sentextra9 : i32,!llvm.ptr
+  %sentextra10 = llvm.getelementptr %tmp[10] : (!llvm.ptr) -> !llvm.ptr,i32
+  llvm.store %zi,%sentextra10 : i32,!llvm.ptr
+  %sentextra11 = llvm.getelementptr %tmp[11] : (!llvm.ptr) -> !llvm.ptr,i32
+  llvm.store %zi,%sentextra11 : i32,!llvm.ptr
+  llvm.br ^zero(%z : i64)
+ ^zero(%j: i64):
+  %hp = llvm.getelementptr %histbase[%j] : (!llvm.ptr,i64) -> !llvm.ptr,i32
+  llvm.store %zi,%hp : i32,!llvm.ptr
+  %jn = llvm.add %j,%one : i64
+  %jmore = llvm.icmp "ult" %jn,%storage : i64
+  llvm.cond_br %jmore, ^zero(%jn : i64), ^scan
+ ^scan:
+  llvm.call @aux_rvv_count(%x,%count,%histbase) : (!llvm.ptr,i64,!llvm.ptr) -> ()
+  llvm.br ^acquire
+
+ ^acquire:
+  %owner = ame.acquire %z : (i64) -> i64
+  %ob = llvm.and %owner, %one : i64
+  %yes = llvm.icmp "ne" %ob, %z : i64
+  llvm.cond_br %yes, ^owned, ^fail
+ ^fail:
+  llvm.return %one : i64
+ ^owned:
+  llvm.inline_asm has_side_effects "csrw 0x800, zero", "~{memory}" : () -> ()
+  %seed = llvm.mlir.undef : !m
+  %fdesc = llvm.mlir.constant(540016928 : i64) : i64
+  %fseed = llvm.mlir.undef : !mf
+  %fcfg = ame.msettyp %fseed,%fdesc : (!mf,i64) -> !mf
+  %fc1 = llvm.mlir.constant(1.0 : f32) : f32
+  %inv = llvm.fdiv %fc1,%df : f32
+  %bf = llvm.bitcast %inv : f32 to i32
+  %bi = llvm.zext %bf : i32 to i64
+  %coeff = ame.mbcast.m.x %fcfg,%bi,%fdesc : (!mf,i64,i64) -> !mf
+  %ef = llvm.sitofp %e : i64 to f32
+  %eb = llvm.bitcast %ef : f32 to i32
+  %eu = llvm.zext %eb : i32 to i64
+  %scale_cfg = ame.msettyp %fseed,%fdesc : (!mf,i64) -> !mf
+  %scale = ame.mbcast.m.x %scale_cfg,%eu,%fdesc : (!mf,i64,i64) -> !mf
+  llvm.br ^normal(%z : i64)
+
+ ^normal(%ex: i64):
+  %end = llvm.add %ex,%four : i64
+  %fits = llvm.icmp "ule" %end,%e : i64
+  %have = llvm.icmp "ult" %ex,%e : i64
+  llvm.cond_br %have, ^vector, ^done
+ ^vector:
+  %tileoffset = llvm.mul %ex,%lanes : i64
+  %part = llvm.getelementptr %histbase[%tileoffset] : (!llvm.ptr,i64) -> !llvm.ptr,i32
+  %direct = llvm.getelementptr %out[%ex] : (!llvm.ptr,i64) -> !llvm.ptr,f32
+  %extra = llvm.getelementptr %histbase[%storage] : (!llvm.ptr,i64) -> !llvm.ptr,i32
+  %hcfg = ame.msettyp %seed,%dtype : (!m,i64) -> !m
+  %lo = ame.mls.st %hcfg,%part,%rowstride : (!m,!llvm.ptr,i64) -> !m
+  %part_hi = llvm.getelementptr %part[4] : (!llvm.ptr) -> !llvm.ptr,i32
+  %hi_seed = llvm.mlir.undef : !m
+  %hi_cfg = ame.msettyp %hi_seed,%dtype : (!m,i64) -> !m
+  %hi = ame.mls.st %hi_cfg,%part_hi,%rowstride : (!m,!llvm.ptr,i64) -> !m
+  %h = ame.madd.ew %lo,%lo,%hi : (!m,!m,!m) -> !m
+  %sums = ame.mreduceadd.row %h,%h : (!m,!m) -> !m
+  %fnumcfg = ame.msettyp %fseed,%fdesc : (!mf,i64) -> !mf
+  %fh = ame.mconv.ew %fnumcfg,%sums : (!mf,!m) -> !mf
+  %fnum = ame.mmul.ew %fh,%fh,%scale : (!mf,!mf,!mf) -> !mf
+  %fi = ame.mmul.ew %fnum,%fnum,%coeff : (!mf,!mf,!mf) -> !mf
+  ame.mss.rm %fi,%extra : (!mf,!llvm.ptr) -> ()
+  %st = llvm.inline_asm has_side_effects "csrr $0, 0x800", "=r,~{memory}" : () -> i64
+  %vbit = llvm.and %st,%one : i64
+  %good = llvm.icmp "eq" %vbit,%z : i64
+  llvm.cond_br %good,^advance,^done
+ ^advance:
+  llvm.br ^copy(%ex : i64)
+ ^copy(%jout: i64):
+  %local = llvm.sub %jout,%ex : i64
+  %srcrow = llvm.mul %local,%four : i64
+  %slot = llvm.getelementptr %extra[%srcrow] : (!llvm.ptr,i64) -> !llvm.ptr,f32
+  %value = llvm.load %slot : !llvm.ptr -> f32
+  %dest = llvm.getelementptr %out[%jout] : (!llvm.ptr,i64) -> !llvm.ptr,f32
+  llvm.store %value,%dest : f32,!llvm.ptr
+  %after = llvm.add %jout,%one : i64
+  %moreout = llvm.icmp "ult" %after,%e : i64
+  %intile = llvm.icmp "ult" %after,%end : i64
+  %again = llvm.and %moreout,%intile : i1
+  llvm.cond_br %again,^copy(%after : i64),^normal(%end : i64)
+ ^done:
+  %status = llvm.inline_asm has_side_effects "csrr $0, 0x800", "=r,~{memory}" : () -> i64
+  %bad = llvm.and %status, %one : i64
+  ame.release : () -> ()
+  llvm.return %bad : i64
+ }
+llvm.func @kernel(%x: !llvm.ptr, %out: !llvm.ptr, %n: i64, %k: i64, %e: i64, %den: i64, %rounds: i64, %tmp: !llvm.ptr) -> i64 {
+  %zero = llvm.mlir.constant(0 : i64) : i64
+  %empty = llvm.icmp "eq" %n,%zero : i64
+  %noexperts = llvm.icmp "eq" %e,%zero : i64
+  llvm.cond_br %noexperts,^done,^tokens
+ ^tokens:
+  llvm.cond_br %empty,^zeros(%zero : i64),^run
+ ^zeros(%j: i64):
+  %one = llvm.mlir.constant(1 : i64) : i64
+  %fzero = llvm.mlir.constant(0.0 : f32) : f32
+  %ptr = llvm.getelementptr %out[%j] : (!llvm.ptr,i64) -> !llvm.ptr,f32
+  llvm.store %fzero,%ptr : f32,!llvm.ptr
+  %next = llvm.add %j,%one : i64
+  %more = llvm.icmp "ult" %next,%e : i64
+  llvm.cond_br %more,^zeros(%next : i64),^done
+ ^run:
+  %ret = llvm.call @compute(%x,%out,%n,%k,%e,%den,%rounds,%tmp) : (!llvm.ptr,!llvm.ptr,i64,i64,i64,i64,i64,!llvm.ptr) -> i64
+  llvm.return %ret : i64
+ ^done:
+  llvm.return %zero : i64
+ }
+}

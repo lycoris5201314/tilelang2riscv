@@ -1,0 +1,15 @@
+{
+  "variant": "aux_hybrid16_vzero",
+  "round": "r3",
+  "role": "性能提升版本",
+  "change": "在aux_hybrid16上仅将核内计数表逐项清零改为每16个int32的RVV连续写零。padding计数也完整清零，-1哨兵初始化保留。输入输出、私有计数结构与AME归约不变。",
+  "limitations": "每批 RVV 连续写零；没有把旧 hybrid16 的百万 token 数字移植到本版本。",
+  "source_hashes": {
+    "mlir_sha256": "acfb13e82bba8bb75644830696a7ebdb15e25ff0091039ff5e95e8542ffdc4d9",
+    "aux_hybrid16_vzero.helper.c": "160eb6a2a7074f891492807c99ac9ed8a5168a950b052cea3c01085c3a5f8313",
+    "aux_hybrid16_vzero.policy.json": "3251c94b4246f193865c5ad2ba31ffe2c690833a49bc67894076161048735841"
+  },
+  "verified_measurement_count": 9,
+  "regression_runs": 1,
+  "max_regression_cases": 291
+}
