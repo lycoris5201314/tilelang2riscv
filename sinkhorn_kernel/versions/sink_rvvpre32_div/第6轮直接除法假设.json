@@ -1,0 +1,90 @@
+{
+  "time": "2026-11-25T16:23:56.027433",
+  "candidate": "sink_rvvpre32_div",
+  "baseline": "sink_rvvpre32_exp",
+  "sources": {
+    "AME_gen5/src/arch/riscv/isa/decoder.isa": {
+      "sha256": "9505a2909715b77a476f6774b4687beca0aab84ce7b32aceb91e2f738492152a",
+      "excerpts": [
+        {
+          "start": 4767,
+          "end": 4777,
+          "text": "                format VectorFloatFormat {\n                    0x20: vfdiv_vv({{\n                        auto fd = fdiv<et>(ftype<et>(Vs2_vu[i]),\n                                           ftype<et>(Vs1_vu[i]));\n                        Vd_vu[i] = fd.v;\n                    }}, OPFVV, SimdFloatDivOp);\n                    0x24: vfmul_vv({{\n                        auto fd = fmul<et>(ftype<et>(Vs2_vu[i]),\n                                           ftype<et>(Vs1_vu[i]));\n                        Vd_vu[i] = fd.v;\n                    }}, OPFVV, SimdFloatMultOp);"
+        },
+        {
+          "start": 5894,
+          "end": 5909,
+          "text": "                format VectorFloatFormat{\n                    0x20: vfdiv_vf({{\n                        auto fd = fdiv<et>(ftype<et>(Vs2_vu[i]),\n                                           ftype_freg<et>(freg(Fs1_bits)));\n                        Vd_vu[i] = fd.v;\n                    }}, OPFVF, SimdFloatDivOp);\n                    0x21: vfrdiv_vf({{\n                        auto fd = fdiv<et>(ftype_freg<et>(freg(Fs1_bits)),\n                                           ftype<et>(Vs2_vu[i]));\n                        Vd_vu[i] = fd.v;\n                    }}, OPFVF, SimdFloatDivOp);\n                    0x24: vfmul_vf({{\n                        auto fd = fmul<et>(ftype<et>(Vs2_vu[i]),\n                                           ftype_freg<et>(freg(Fs1_bits)));\n                        Vd_vu[i] = fd.v;\n                    }}, OPFVF, SimdFloatMultOp);"
+        }
+      ]
+    },
+    "AME_gen5/src/cpu/minor/BaseMinorCPU.py": {
+      "sha256": "9821852eaa8f1a4de1a80b354633cbdcc4e30f46de453c4c6cb4f36997a571c6",
+      "excerpts": [
+        {
+          "start": 192,
+          "end": 254,
+          "text": "class MinorDefaultVectorFU(MinorFU):\n    \"\"\"Timing resource for non-memory RISC-V Vector instructions.\"\"\"\n\n    opClasses = minorMakeOpClassSet(\n        [\n            \"SimdPredAlu\",\n            \"SimdAdd\",\n            \"SimdAddAcc\",\n            \"SimdAlu\",\n            \"SimdCmp\",\n            \"SimdCvt\",\n            \"SimdMisc\",\n            \"SimdMult\",\n            \"SimdMultAcc\",\n            \"SimdMatMultAcc\",\n            \"SimdShift\",\n            \"SimdShiftAcc\",\n            \"SimdDiv\",\n            \"SimdSqrt\",\n            \"SimdFloatAdd\",\n            \"SimdFloatAlu\",\n            \"SimdFloatCmp\",\n            \"SimdFloatCvt\",\n            \"SimdFloatDiv\",\n            \"SimdFloatMisc\",\n            \"SimdFloatMult\",\n            \"SimdFloatMultAcc\",\n            \"SimdFloatMatMultAcc\",\n            \"SimdFloatSqrt\",\n            \"SimdReduceAdd\",\n            \"SimdReduceAlu\",\n            \"SimdReduceCmp\",\n            \"SimdFloatReduceAdd\",\n            \"SimdFloatReduceCmp\",\n            \"SimdAes\",\n            \"SimdAesMix\",\n            \"SimdSha1Hash\",\n            \"SimdSha1Hash2\",\n            \"SimdSha256Hash\",\n            \"SimdSha256Hash2\",\n            \"SimdShaSigma2\",\n            \"SimdShaSigma3\",\n            \"SimdSha512Hash\",\n            \"SimdSha3\",\n            \"SimdSm3\",\n            \"SimdSm4e\",\n            \"SimdCrc\",\n            \"SimdExt\",\n            \"SimdFloatExt\",\n            \"SimdConfig\",\n            \"SimdDotProd\",\n            \"SimdBf16Add\",\n            \"SimdBf16Cmp\",\n            \"SimdBf16Cvt\",\n            \"SimdBf16DotProd\",\n            \"SimdBf16MatMultAcc\",\n            \"SimdBf16Mult\",\n            \"SimdBf16MultAcc\",\n        ]\n    )\n\n    timings = [MinorFUTiming(description=\"Vector\", srcRegsRelativeLats=[2])]\n    opLat = 6"
+        }
+      ]
+    },
+    "AME_gen5/example/ame_config.py": {
+      "sha256": "8f7b55f8c97f2eb1163e8c97219826b86423badf08f68b5428bf89bc04c347a6",
+      "excerpts": [
+        {
+          "start": 69,
+          "end": 81,
+          "text": "parser.add_argument(\"--mem-size\", default=\"128MiB\")\nparser.add_argument(\n    \"--matrix-op-lat\",\n    type=int,\n    default=16,\n    help=\"Ztt MatrixUnit operation and issue latency in cycles\",\n)\nparser.add_argument(\n    \"--vector-op-lat\",\n    type=int,\n    default=6,\n    help=\"non-memory RVV VectorUnit operation latency in cycles\",\n)"
+        },
+        {
+          "start": 142,
+          "end": 149,
+          "text": "system.cpu = RiscvMinorCPU(\n    clk_domain=system.cpu_clk_domain,\n    cpu_id=0,\n    executeFuncUnits=makeMinorDefaultFUPool(\n        matrix_op_lat=args.matrix_op_lat,\n        vector_op_lat=args.vector_op_lat,\n    ),\n)"
+        }
+      ]
+    }
+  },
+  "hypothesis": "Current model assigns SimdFloatDiv and SimdFloatMult to the same RVV FU opLat=6. AoS replaces two RVV instructions with one per normalization; SoA replaces one reciprocal plus four multiplies with four divides. It may shorten the critical dependency chain, but only full-kernel measurements decide.",
+  "limits": "Simulator-specific hypothesis, not a real-hardware division throughput claim. Floating-point rounding changes; original tolerances and all saved stress inputs remain mandatory. No vector reciprocal estimate, no convergence shortcut.",
+  "math": "Initial softmax: exp/sum(exp)+eps. First column: value/(column_sum+eps). Then R-1 row/column pairs. FP32, original pairwise sums, no altered epsilon.",
+  "effective_config": {
+    "file": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvpre32_exp/s_scale64k/20261125_161051_227962/m5out/config.json",
+    "sha256": "bf444555e940162cc6963fb8b687297316b5ed56931926b6c6e344c0504fee0e",
+    "cpu_type": "BaseMinorCPU",
+    "functions": [
+      {
+        "name": "funcUnits5",
+        "contains_div_and_mult": true,
+        "opLat": 6,
+        "issueLat": 1,
+        "timings": [
+          {
+            "type": "MinorFUTiming",
+            "cxx_class": "gem5::MinorFUTiming",
+            "name": "timings",
+            "path": "system.cpu.executeFuncUnits.funcUnits5.timings",
+            "description": "Vector",
+            "eventq_index": 0,
+            "extraAssumedLat": 0,
+            "extraCommitLat": 0,
+            "extraCommitLatExpr": null,
+            "mask": 0,
+            "match": 0,
+            "opClasses": {
+              "type": "MinorOpClassSet",
+              "cxx_class": "gem5::MinorOpClassSet",
+              "name": "opClasses",
+              "path": "system.cpu.executeFuncUnits.funcUnits5.timings.opClasses",
+              "eventq_index": 0,
+              "opClasses": []
+            },
+            "srcRegsRelativeLats": [
+              2
+            ],
+            "suppress": false
+          }
+        ]
+      }
+    ]
+  }
+}

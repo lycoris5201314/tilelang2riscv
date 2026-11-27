@@ -1,0 +1,19 @@
+GLM21已完成基础验收：AME32分组与八矩阵准备组合
+
+GLM提供四项文件来源及SHA，主代理逐项审核并原样复制：MLIR来自GLM16，RVV helper及flags来自GLM19。没有额外源码改写。
+生成的compute/kernel指令与16相同，7个helper函数指令与19相同（去注释/局部标签编号）；无向量spill，不声称所有链接后地址不变。
+初始softmax分母不加eps、结果加eps；后续行列归一化分母加eps。模型提及的硬件issue width16不作为事实，真正保持的是AME issueLat/opLat16和固定CPU配置。
+31项普通必需用例（含配对N31/32/33/63/64/65）、126组R3/R20各全过、5主路径压力、固定16K两项均完成；配对输出逐字节同19。
+性能与GLM19同一布局的全kernel三次中位数比较，不相加两项独立优化的百分比。
+
+ordinary s_batch3：3380170 -> 3293885周期，减少2.552682%，最大误差1.78813934e-07。
+ordinary s_batch3_s2：3380170 -> 3301435周期，减少2.329321%，最大误差1.78813934e-07。
+ordinary s_large：7158182 -> 7093452周期，减少0.904280%，最大误差1.78813934e-07。
+ordinary s_large_s2：7147097 -> 7073502周期，减少1.029719%，最大误差1.78813934e-07。
+ordinary s_scale16k：28435407 -> 28327435周期，减少0.379710%，最大误差2.38418579e-07。
+ordinary s_scale16k3：13293853 -> 13182597周期，减少0.836898%，最大误差2.38418579e-07。
+fixed s_scale16k：28447829 -> 28275270周期，减少0.606581%，最大误差2.38418579e-07。
+fixed s_scale16k3：13318991 -> 13142964周期，减少1.321624%，最大误差2.38418579e-07。
+
+仅验证范围.json列出的更大规模视为完成，不外推真实芯片。MLIR与RVV helper必须一起保留，.sink20/.sink3两个段和helper.flags.json不可遗漏。
+复现：.venv-cpu/bin/python -B work/sinkhorn-tuning/bench/bench.py sink_glm21_ame32_prepare8 s_large s_stress256r20

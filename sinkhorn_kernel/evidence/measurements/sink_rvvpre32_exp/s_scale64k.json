@@ -1,0 +1,56 @@
+{
+  "case": "s_scale64k",
+  "variant": "sink_rvvpre32_exp",
+  "harness_revision": "direct-guards-v5",
+  "guest_source_sha256": "caaba87b9ea8cb073ff11d00293e39243c8c2d6a13dff9651b2726e136e36e33",
+  "runtime_source_sha256": "3afcfa497de28607f5ff876ccb73c93613bdd07d35ea30b0317ba2fa394dd384",
+  "config": [
+    "sink",
+    65536,
+    0,
+    0,
+    0,
+    20,
+    "mixed"
+  ],
+  "input_sha256": "8042632e7d2297dda9c86a81ee54e52f7655dda500b92d00f4b01d6026588611",
+  "reference_sha256": "cbd48dd969d7c3a7b744a3aa2b382371224f73517c8e936c1cb68e9190f3022d",
+  "source_sha256": "8998aa9c8a415a8a7cdf1c94d4d88456d69befb6722b323387d5c06016eca2ce",
+  "cpu": "MinorCPU 1GHz, default matrix issue/operation latency 16 cycles; no caches",
+  "timing": "raw fence rw,rw; rdcycle around kernel, final fence inside ROI; host allocation and I/O excluded; any kernel-local scratch allocation included",
+  "extra_llc_flags": [
+    "-align-loops=4"
+  ],
+  "helper_source_sha256": "cc5f61e839da814436a2483ee5b9834355578c68c453f5ba7f6d291f2524c8b5",
+  "rvv_header_sha256": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db",
+  "implementation": "RVV+AME mixed; RVV required, same simulator hardware configuration",
+  "helper_flags": [
+    "-I/home/sun/RuYi_AI_RISCV/work/sinkhorn-tuning/bench/rvv-include",
+    "-target",
+    "riscv64-unknown-elf",
+    "-march=rv64gcv_xxiangshanztt",
+    "-mabi=lp64d",
+    "-mcmodel=medany",
+    "-O2",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-fno-vectorize",
+    "-fno-slp-vectorize",
+    "-ffp-contract=off"
+  ],
+  "passed": true,
+  "cycles": [
+    138524942,
+    138434347,
+    138424807
+  ],
+  "median_cycles": 138434347,
+  "max_abs_error": 2.980232238769531e-07,
+  "mismatches": 0,
+  "atol": 1e-06,
+  "rtol": 1e-05,
+  "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvpre32_exp/s_scale64k/20261125_161051_227962",
+  "output_sha256": "758f22ff1692527f8c803a8950d8ecd71e960543f3f4fb69e9cda1dd2500c10c",
+  "archived_packet_sha256": "a40015b274bf666ed72671e95bb00977d09c8d7dcdf6c23beddfca3b9d8953d7",
+  "publication_recheck": "full packet, source, input, reference, full-output tolerance"
+}

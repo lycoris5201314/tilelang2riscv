@@ -1,0 +1,19 @@
+Sinkhorn 三阶段直接除法候选
+
+RVV先对每行减最大值、乘log2(e)；AME执行exp2；RVV完成softmax和原始全部归一化。
+输入输出：连续FP32[N,4,4]。eps=1e-6，轮数不变，无收敛提前退出，无低精度近似。
+初始softmax为 exp/sum(exp)+eps，分母没有eps；后续每次归一化为 x/(sum(x)+eps)。
+相较sink_rvvpre32_exp，只把倒数再乘替换为直接FP32除法。AME MLIR、准备算法、缓冲区和编译选项都不变。
+主路径和奇数尾部各使用完整VL；20轮且N>=8采用SoA8，其余采用32/16通道。
+
+当前链接相对exp版将input_data和guarded各前移128字节；实测反映整个ELF的综合效果，不能把全部差异归因于除法本身。
+当前固定模拟器给向量浮点除法和乘法相同的延迟/发射配置。因此减少倒数与乘法依赖在本模型有实测收益；真实处理器必须另测。
+所有性能均为完整kernel的3次计时中位数，包含所有权切换、三个阶段和中间读写。
+
+20个前置/规模/第二随机种子/额外轮数用例已核验；原126组压力数据在3轮和20轮各全通过。
+另有5个打包压力用例覆盖完整SoA8主路径以及尾部，不将N<=3回归误当作主循环覆盖。
+使用原容差atol=1e-6、rtol=1e-5。具体新增规模与哈希以验证范围.json为准，运行中的规模不视为完成。
+
+复现：
+.venv-cpu/bin/python -B work/sinkhorn-tuning/bench/bench.py sink_rvvpre32_div s_large s_stress256r20
+本目录的.helper.flags.json、.flags.json和riscv_vector.h均须一起保留。

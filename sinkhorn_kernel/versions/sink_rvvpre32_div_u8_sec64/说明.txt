@@ -1,0 +1,25 @@
+Sinkhorn：R20 SoA8循环展开8次候选
+
+相对已验证的u4_sec64，仅将unroll_count(4)改为unroll_count(8)。
+仍为RVV准备 -> AME exp2 -> RVV初始softmax及全部归一化。
+输入输出FP32[N,4,4]，eps=1e-6，初始softmax分母不加eps，后续归一化分母加eps。
+R20仍执行初始列归一化加19个行/列对，动态归一化向量除法608次/8矩阵，初始阶段32次。
+未改原TileLang/原始IR；源码包包含AME MLIR和RVV helper两部分。
+
+保留-falign-functions=64及.sink20代码段。固定布局N17下公共.text机器码与u4_sec64一致。
+无向量spill；这些是固定编译器版本的检查结果，换工具链需重新核验。
+不是所有循环展开越多越好：完全19次展开在固定16K/R20已实测退化。
+
+已通过20项普通测试、原126组R3/R20各一轮、5项完整主路径压力用例、
+固定数据地址16K/R3及R20；容差仍atol=1e-6、rtol=1e-5。
+更大规模只以验证范围.json中已完成记录为准，不把在途任务计为完成。
+计时含完整kernel、AME状态管理和中间内存；各布局分别比较，不外推真实芯片。
+R3路径算术未改，但普通链接布局仍可能影响性能，不能称为所有规模通用加速。
+
+复现：
+.venv-cpu/bin/python -B work/sinkhorn-tuning/bench/bench.py sink_rvvpre32_div_u8_sec64 s_large s_stress256r20
+
+ordinary s_scale16k：31208994 -> 30820987周期，减少1.243254%。
+ordinary s_scale16k3：16594519 -> 16594937周期，减少-0.002519%。
+fixed s_scale16k：31215828 -> 30806304周期，减少1.311911%。
+fixed s_scale16k3：16583609 -> 16583609周期，减少0.000000%。

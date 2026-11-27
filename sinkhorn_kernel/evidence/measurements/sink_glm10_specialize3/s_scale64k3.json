@@ -1,0 +1,57 @@
+{
+  "case": "s_scale64k3",
+  "variant": "sink_glm10_specialize3",
+  "harness_revision": "direct-guards-v5",
+  "guest_source_sha256": "caaba87b9ea8cb073ff11d00293e39243c8c2d6a13dff9651b2726e136e36e33",
+  "runtime_source_sha256": "3afcfa497de28607f5ff876ccb73c93613bdd07d35ea30b0317ba2fa394dd384",
+  "config": [
+    "sink",
+    65536,
+    0,
+    0,
+    0,
+    3,
+    "mixed"
+  ],
+  "input_sha256": "8042632e7d2297dda9c86a81ee54e52f7655dda500b92d00f4b01d6026588611",
+  "reference_sha256": "bc073da6436e2c126f108b17b29504bd23b5a834f1ac3d75628d68002c3b149f",
+  "source_sha256": "393810136bd0441e7dc897f8975c07e05e937c7ab599f193d885da315be00ee1",
+  "cpu": "MinorCPU 1GHz, default matrix issue/operation latency 16 cycles; no caches",
+  "timing": "raw fence rw,rw; rdcycle around kernel, final fence inside ROI; host allocation and I/O excluded; any kernel-local scratch allocation included",
+  "extra_llc_flags": [
+    "-align-loops=4"
+  ],
+  "helper_source_sha256": "6e2ac1457499edfd90ae47f5d70a64d596944cb9622b2823fe4157184d67e090",
+  "rvv_header_sha256": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db",
+  "implementation": "RVV+AME mixed; RVV required, same simulator hardware configuration",
+  "helper_flags": [
+    "-I/home/sun/RuYi_AI_RISCV/work/sinkhorn-tuning/bench/rvv-include",
+    "-target",
+    "riscv64-unknown-elf",
+    "-march=rv64gcv_xxiangshanztt",
+    "-mabi=lp64d",
+    "-mcmodel=medany",
+    "-O2",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-fno-vectorize",
+    "-fno-slp-vectorize",
+    "-ffp-contract=off",
+    "-falign-functions=64"
+  ],
+  "passed": true,
+  "cycles": [
+    56227848,
+    56238078,
+    56238055
+  ],
+  "median_cycles": 56238055,
+  "max_abs_error": 2.384185791015625e-07,
+  "mismatches": 0,
+  "atol": 1e-06,
+  "rtol": 1e-05,
+  "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm10_specialize3/s_scale64k3/20261127_165827_291589",
+  "output_sha256": "733f06109e98f2eb1f49caf89b86b98b894348600dfe48d46208293fa063e9fb",
+  "archived_packet_sha256": "a2441a13441b14366fbf0506aacdf9101cdfd252577df99f53ad976e414a0083",
+  "publication_recheck": "full packet, source, input, reference, full-output tolerance"
+}

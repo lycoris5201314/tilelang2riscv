@@ -1,0 +1,56 @@
+{
+  "case": "s_batch3",
+  "variant": "sink_rvvpre32_exp",
+  "harness_revision": "direct-guards-v5",
+  "guest_source_sha256": "caaba87b9ea8cb073ff11d00293e39243c8c2d6a13dff9651b2726e136e36e33",
+  "runtime_source_sha256": "3afcfa497de28607f5ff876ccb73c93613bdd07d35ea30b0317ba2fa394dd384",
+  "config": [
+    "sink",
+    4096,
+    0,
+    0,
+    0,
+    3,
+    "mixed"
+  ],
+  "input_sha256": "5387d4afb67a779ffe789f4cc95a795b8332092fb285146cede76615fbe3bce5",
+  "reference_sha256": "613f237901c8d486337d5d9f00fe1408c7de54e3af565bc7570df7e1a1e22bfe",
+  "source_sha256": "8998aa9c8a415a8a7cdf1c94d4d88456d69befb6722b323387d5c06016eca2ce",
+  "cpu": "MinorCPU 1GHz, default matrix issue/operation latency 16 cycles; no caches",
+  "timing": "raw fence rw,rw; rdcycle around kernel, final fence inside ROI; host allocation and I/O excluded; any kernel-local scratch allocation included",
+  "extra_llc_flags": [
+    "-align-loops=4"
+  ],
+  "helper_source_sha256": "cc5f61e839da814436a2483ee5b9834355578c68c453f5ba7f6d291f2524c8b5",
+  "rvv_header_sha256": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db",
+  "implementation": "RVV+AME mixed; RVV required, same simulator hardware configuration",
+  "helper_flags": [
+    "-I/home/sun/RuYi_AI_RISCV/work/sinkhorn-tuning/bench/rvv-include",
+    "-target",
+    "riscv64-unknown-elf",
+    "-march=rv64gcv_xxiangshanztt",
+    "-mabi=lp64d",
+    "-mcmodel=medany",
+    "-O2",
+    "-ffreestanding",
+    "-fno-builtin",
+    "-fno-vectorize",
+    "-fno-slp-vectorize",
+    "-ffp-contract=off"
+  ],
+  "passed": true,
+  "cycles": [
+    4386643,
+    4383414,
+    4384496
+  ],
+  "median_cycles": 4384496,
+  "max_abs_error": 1.7881393432617188e-07,
+  "mismatches": 0,
+  "atol": 1e-06,
+  "rtol": 1e-05,
+  "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvpre32_exp/s_batch3/20261125_155759_398603",
+  "output_sha256": "5381a6b9881a3e4f97d4d9ad18f91987fb6550635f3b0451e960520d6a6cadf3",
+  "archived_packet_sha256": "6f03e48748683517089a413064c3e5bab6ee3ecb23708dd23fcabc3a8607e449",
+  "publication_recheck": "full packet, source, input, reference, full-output tolerance"
+}

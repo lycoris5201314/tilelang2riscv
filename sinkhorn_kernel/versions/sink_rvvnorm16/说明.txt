@@ -1,0 +1,10 @@
+AME+RVV 混合 Sinkhorn 候选：sink_rvvnorm16
+
+AME执行初始Softmax+eps，RVV执行首次列归一化及其余行/列归一化。FP32、eps=1e-6、请求轮数保持不变；没有提前停止。
+输入输出仍连续[N,4,4] FP32；完整kernel计时包含AME申请/释放、两阶段衔接、中间输出读写、RVV与尾部处理。基于VLEN256的当前gem5配置测试。
+树形求和改变FP32舍入顺序，使用原容差atol=1e-6、rtol=1e-5，不要求位一致。原始126压力输入分别在3轮和20轮通过，具体大规模通过范围见验证范围.json。
+32tail16版本用完整VL32处理两矩阵，再用独立VL16路径处理奇数尾部。旧sink_rvvnorm32的部分VL尾部有越界失败，不包含于可采用候选。
+复现：
+.venv-cpu/bin/python -B work/sinkhorn-tuning/bench/bench.py sink_rvvnorm16 s_large
+
+性能限于当前固定模拟器，不代表实际芯片实测。完整调优过程及失败证据均在独立Sinkhorn_tuning目录。

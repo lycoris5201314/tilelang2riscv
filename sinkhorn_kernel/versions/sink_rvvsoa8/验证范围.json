@@ -1,0 +1,530 @@
+{
+  "implementation": "AME initial softmax + RVV SoA8 normalization; fixed VLEN256 gem5 model",
+  "source_hashes": {
+    "sink_rvvsoa8.mlir": "81f2b12839b0a5a9fe48fb2ba7f3b06df3fa409a9121d61849e4e63d2fd64acc",
+    "sink_rvvsoa8.helper.c": "50efb8c01831a40fc3f7c87d44791880a6b8bccd47cd2b55ff343ef62cf6e8eb",
+    "sink_rvvsoa8.helper.flags.json": "3f790685f42551d19f28657c1528b7b7e980969dc3ea9ea5b7152acf8a83806d",
+    "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+  },
+  "recommendation": "20-round large batches only; measured 3-round regression is slower than 32tail16. Not a universal replacement.",
+  "original_regressions": [
+    {
+      "variant": "sink_rvvsoa8",
+      "cases": 126,
+      "passed": 126,
+      "rounds": 3,
+      "scope": "Original 126 guarded input fixtures, repeat=3",
+      "result_file": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/regression/sink_rvvsoa8/20261125_150134_r3/results.json",
+      "object_sha256": "6503195ce1c4e14a25fee60c842b4bbb9c15faab7328fe69d774be79ad12e15a",
+      "source_sha256": "81f2b12839b0a5a9fe48fb2ba7f3b06df3fa409a9121d61849e4e63d2fd64acc"
+    },
+    {
+      "variant": "sink_rvvsoa8",
+      "cases": 126,
+      "passed": 126,
+      "rounds": 20,
+      "scope": "Original 126 guarded input fixtures, repeat=20",
+      "result_file": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/regression/sink_rvvsoa8/20261125_150144_r20/results.json",
+      "object_sha256": "6503195ce1c4e14a25fee60c842b4bbb9c15faab7328fe69d774be79ad12e15a",
+      "source_sha256": "81f2b12839b0a5a9fe48fb2ba7f3b06df3fa409a9121d61849e4e63d2fd64acc"
+    }
+  ],
+  "original_regression_limitation": "Original 126 individual groups each N=1..3 cover only the tail for SoA8. Main path is separately tested using all 252 original matrices repacked into full groups.",
+  "full_group_input_coverage": [
+    {
+      "case": "s_stress256r17",
+      "input_meta": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/inputs/s_stress256r17/meta.json",
+      "input_sha256": "e4c8ca1ad43298c2ec8bbd9643db1914b755b178a6cb9ce870ac6acabc299e92",
+      "rounds": 17,
+      "matrices": 256,
+      "full_groups": 32,
+      "tail_matrices": 0,
+      "original_matrices_in_full_groups": 252,
+      "original_cases_in_full_groups": 126,
+      "original_policies": 21,
+      "scope": "Input coverage proof only; matching simulator output is audited separately by audit.py."
+    },
+    {
+      "case": "s_stress256r20",
+      "input_meta": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/inputs/s_stress256r20/meta.json",
+      "input_sha256": "e4c8ca1ad43298c2ec8bbd9643db1914b755b178a6cb9ce870ac6acabc299e92",
+      "rounds": 20,
+      "matrices": 256,
+      "full_groups": 32,
+      "tail_matrices": 0,
+      "original_matrices_in_full_groups": 252,
+      "original_cases_in_full_groups": 126,
+      "original_policies": 21,
+      "scope": "Input coverage proof only; matching simulator output is audited separately by audit.py."
+    },
+    {
+      "case": "s_stress256r3",
+      "input_meta": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/inputs/s_stress256r3/meta.json",
+      "input_sha256": "e4c8ca1ad43298c2ec8bbd9643db1914b755b178a6cb9ce870ac6acabc299e92",
+      "rounds": 3,
+      "matrices": 256,
+      "full_groups": 32,
+      "tail_matrices": 0,
+      "original_matrices_in_full_groups": 252,
+      "original_cases_in_full_groups": 126,
+      "original_policies": 21,
+      "scope": "Input coverage proof only; matching simulator output is audited separately by audit.py."
+    },
+    {
+      "case": "s_stress257r20",
+      "input_meta": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/inputs/s_stress257r20/meta.json",
+      "input_sha256": "e53e5a13a87974da6fc3d1b4fa3a045c4e503372a4a1122505c4d17ed3edc608",
+      "rounds": 20,
+      "matrices": 257,
+      "full_groups": 32,
+      "tail_matrices": 1,
+      "original_matrices_in_full_groups": 252,
+      "original_cases_in_full_groups": 126,
+      "original_policies": 21,
+      "scope": "Input coverage proof only; matching simulator output is audited separately by audit.py."
+    },
+    {
+      "case": "s_stress263r20",
+      "input_meta": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/inputs/s_stress263r20/meta.json",
+      "input_sha256": "64f3ba1f2ace8f156fedec1b3667f5fbff20eb359ac1d9548d99497a484c15bc",
+      "rounds": 20,
+      "matrices": 263,
+      "full_groups": 32,
+      "tail_matrices": 7,
+      "original_matrices_in_full_groups": 252,
+      "original_cases_in_full_groups": 126,
+      "original_policies": 21,
+      "scope": "Input coverage proof only; matching simulator output is audited separately by audit.py."
+    }
+  ],
+  "results": [
+    {
+      "case": "s_batch3",
+      "config": [
+        "sink",
+        4096,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_batch3/20261125_145452_103323",
+      "cycles": 7791479,
+      "max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "case": "s_check17",
+      "config": [
+        "sink",
+        7,
+        0,
+        0,
+        0,
+        17,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_check17/20261125_145354_578740",
+      "cycles": 23072,
+      "max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "case": "s_empty",
+      "config": [
+        "sink",
+        0,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_empty/20261125_145358_640191",
+      "cycles": 460,
+      "max_abs_error": 0.0
+    },
+    {
+      "case": "s_fifteen20",
+      "config": [
+        "sink",
+        15,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_fifteen20/20261125_145344_780887",
+      "cycles": 45707,
+      "max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "case": "s_five20",
+      "config": [
+        "sink",
+        5,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_five20/20261125_145331_108144",
+      "cycles": 18952,
+      "max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "case": "s_four20",
+      "config": [
+        "sink",
+        4,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_four20/20261125_145326_5028",
+      "cycles": 14613,
+      "max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "case": "s_large",
+      "config": [
+        "sink",
+        4096,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_large/20261125_145434_677030",
+      "cycles": 10649645,
+      "max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "case": "s_large_s2",
+      "config": [
+        "sink",
+        4096,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_large_s2/20261125_150115_63883",
+      "cycles": 10649644,
+      "max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "case": "s_nine20",
+      "config": [
+        "sink",
+        9,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_nine20/20261125_145335_241245",
+      "cycles": 27079,
+      "max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "case": "s_one20",
+      "config": [
+        "sink",
+        1,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_one20/20261125_145312_257546",
+      "cycles": 6579,
+      "max_abs_error": 0.0
+    },
+    {
+      "case": "s_r1",
+      "config": [
+        "sink",
+        1024,
+        0,
+        0,
+        0,
+        1,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_r1/20261125_145403_622366",
+      "cycles": 1881676,
+      "max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_scale16k/20261125_145835_257081",
+      "cycles": 42592163,
+      "max_abs_error": 2.980232238769531e-07
+    },
+    {
+      "case": "s_scale64k",
+      "config": [
+        "sink",
+        65536,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_scale64k/20261125_150544_156650",
+      "cycles": 170363929,
+      "max_abs_error": 2.980232238769531e-07
+    },
+    {
+      "case": "s_scale64kodd",
+      "config": [
+        "sink",
+        65537,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_scale64kodd/20261125_151016_827084",
+      "cycles": 166819720,
+      "max_abs_error": 2.980232238769531e-07
+    },
+    {
+      "case": "s_stress256r17",
+      "config": [
+        "sink",
+        256,
+        0,
+        0,
+        0,
+        17,
+        "stress_pool"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_stress256r17/20261125_150107_137644",
+      "cycles": 663766,
+      "max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "case": "s_stress256r20",
+      "config": [
+        "sink",
+        256,
+        0,
+        0,
+        0,
+        20,
+        "stress_pool"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_stress256r20/20261125_150045_800817",
+      "cycles": 699113,
+      "max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "case": "s_stress256r3",
+      "config": [
+        "sink",
+        256,
+        0,
+        0,
+        0,
+        3,
+        "stress_pool"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_stress256r3/20261125_150039_209173",
+      "cycles": 491959,
+      "max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "case": "s_stress257r20",
+      "config": [
+        "sink",
+        257,
+        0,
+        0,
+        0,
+        20,
+        "stress_pool"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_stress257r20/20261125_150053_201949",
+      "cycles": 689292,
+      "max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "case": "s_stress263r20",
+      "config": [
+        "sink",
+        263,
+        0,
+        0,
+        0,
+        20,
+        "stress_pool"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_stress263r20/20261125_150100_643355",
+      "cycles": 720343,
+      "max_abs_error": 1.7881393432617188e-07
+    },
+    {
+      "case": "s_tail20",
+      "config": [
+        "sink",
+        17,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_tail20/20261125_145349_555251",
+      "cycles": 48148,
+      "max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "case": "s_ten20",
+      "config": [
+        "sink",
+        10,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_ten20/20261125_145340_336527",
+      "cycles": 29369,
+      "max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "case": "s_three20",
+      "config": [
+        "sink",
+        3,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_three20/20261125_145321_662200",
+      "cycles": 13168,
+      "max_abs_error": 1.1920928955078125e-07
+    },
+    {
+      "case": "s_tiny",
+      "config": [
+        "sink",
+        8,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_tiny/20261125_145307_550261",
+      "cycles": 17429,
+      "max_abs_error": 5.960464477539063e-08
+    },
+    {
+      "case": "s_two20",
+      "config": [
+        "sink",
+        2,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_two20/20261125_145316_936773",
+      "cycles": 8729,
+      "max_abs_error": 1.1920928955078125e-07
+    }
+  ],
+  "mixed_comparisons": [
+    {
+      "case": "s_batch3",
+      "candidate": "sink_rvvsoa8",
+      "baseline": "sink_rvvnorm32tail16",
+      "baseline_cycles": 6180290,
+      "candidate_cycles": 7791479,
+      "reduction_percent": -26.06979607753035,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvnorm32tail16/s_batch3/20261125_143424_236936",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_batch3/20261125_145452_103323",
+      "max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "case": "s_large",
+      "candidate": "sink_rvvsoa8",
+      "baseline": "sink_rvvnorm32tail16",
+      "baseline_cycles": 12612064,
+      "candidate_cycles": 10649645,
+      "reduction_percent": 15.55985602356601,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvnorm32tail16/s_large/20261125_143343_656277",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_large/20261125_145434_677030",
+      "max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "case": "s_large_s2",
+      "candidate": "sink_rvvsoa8",
+      "baseline": "sink_rvvnorm32tail16",
+      "baseline_cycles": 12612947,
+      "candidate_cycles": 10649644,
+      "reduction_percent": 15.565775389367765,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvnorm32tail16/s_large_s2/20261125_143551_557032",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_large_s2/20261125_150115_63883",
+      "max_abs_error": 2.384185791015625e-07
+    },
+    {
+      "case": "s_scale16k",
+      "candidate": "sink_rvvsoa8",
+      "baseline": "sink_rvvnorm32tail16",
+      "baseline_cycles": 48015717,
+      "candidate_cycles": 42592163,
+      "reduction_percent": 11.295372304864259,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvnorm32tail16/s_scale16k/20261125_143445_771649",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_scale16k/20261125_145835_257081",
+      "max_abs_error": 2.980232238769531e-07
+    },
+    {
+      "case": "s_scale64k",
+      "candidate": "sink_rvvsoa8",
+      "baseline": "sink_rvvnorm32tail16",
+      "baseline_cycles": 192057670,
+      "candidate_cycles": 170363929,
+      "reduction_percent": 11.295430690167175,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvnorm32tail16/s_scale64k/20261125_144730_915914",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_scale64k/20261125_150544_156650",
+      "max_abs_error": 2.980232238769531e-07
+    },
+    {
+      "case": "s_scale64kodd",
+      "candidate": "sink_rvvsoa8",
+      "baseline": "sink_rvvnorm32tail16",
+      "baseline_cycles": 189939438,
+      "candidate_cycles": 166819720,
+      "reduction_percent": 12.17215247314778,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvnorm32tail16/s_scale64kodd/20261125_143855_587262",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvsoa8/s_scale64kodd/20261125_151016_827084",
+      "max_abs_error": 2.980232238769531e-07
+    }
+  ]
+}

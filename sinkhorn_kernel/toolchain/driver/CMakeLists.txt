@@ -1,0 +1,23 @@
+list(APPEND CMAKE_MODULE_PATH "${LLVM_MAIN_SRC_DIR}/../mlir/cmake/modules")
+set(MLIR_MAIN_INCLUDE_DIR "${LLVM_MAIN_SRC_DIR}/../mlir/include")
+include(AddMLIR)
+include_directories(${MLIR_MAIN_INCLUDE_DIR} ${MLIR_INCLUDE_DIR} ${LLVM_BINARY_DIR}/tools/mlir/include ${BUDDY_SRC}/midend/include ${CMAKE_CURRENT_BINARY_DIR})
+set(LLVM_TARGET_DEFINITIONS "${BUDDY_SRC}/midend/include/Dialect/AME/AME.td")
+file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/AME")
+foreach(pair "AME.h.inc;-gen-op-decls" "AME.cpp.inc;-gen-op-defs" "AMEDialect.h.inc;-gen-dialect-decls" "AMEDialect.cpp.inc;-gen-dialect-defs")
+  list(GET pair 0 out)
+  list(GET pair 1 mode)
+  if(mode MATCHES "dialect")
+    set(selector -dialect=ame)
+  else()
+    set(selector -op-include-regex=ame.*)
+  endif()
+  mlir_tablegen("AME/${out}" ${mode} ${selector} -I ${MLIR_MAIN_INCLUDE_DIR})
+endforeach()
+add_public_tablegen_target(AmeTuningIncGen)
+add_llvm_executable(ame-tuning-translate main.cpp
+  "${BUDDY_SRC}/midend/lib/Dialect/AME/IR/AMEDialect.cpp"
+  "${BUDDY_SRC}/midend/lib/Dialect/AME/Transforms/LegalizeForLLVMExport.cpp")
+add_dependencies(ame-tuning-translate AmeTuningIncGen)
+target_link_libraries(ame-tuning-translate PRIVATE MLIRParser MLIRPass MLIRLLVMCommonConversion
+  MLIRLLVMDialect MLIRFuncDialect MLIRBuiltinToLLVMIRTranslation MLIRLLVMToLLVMIRTranslation MLIRTargetLLVMIRExport)

@@ -1,0 +1,15 @@
+Sinkhorn 三阶段混合候选
+
+RVV先计算行最大值、相减、乘log2(e)；AME只执行exp2；RVV随后完成初始softmax+eps及原有全部归一化。
+输入输出仍为连续FP32[N,4,4]；eps=1e-6；实际轮数不变。20轮的结束阶段采用SoA8，其余轮数用32/16通道路径。完整kernel计时包含全部调用、AME所有权切换和中间读写。
+初始softmax的分母不加eps；其输出才加eps。后续行/列归一化的分母都加eps。常量log2(e)保持同一FP32位模式。
+
+每矩阵AME指令从9条变为3条（load、exp2、store），普通运算移到了RVV；不能把它们当作被消除的冗余计算，更不能据此单独归因TileLang编译器。整个ELF中的RVV代码也必须纳入对比。
+复用out作中间结果，没有额外N规模缓冲；代价是每矩阵多128字节中间数据读写。性能结果按完整kernel测得。
+
+原126组压力输入在3轮/20轮各全通过；所有252个原始压力矩阵另被打包进入主循环，包含21种策略及奇数尾部。已验证1/3/10/17/20轮的相应用例、4K/16K、两个随机种子。具体范围以验证范围.json为准，不将正在运行的64K/262K算为完成。
+FP32树形求和、乘后加的舍入可与原AME版本不同，保持原容差atol=1e-6、rtol=1e-5，不要求位相同。
+
+复现：
+.venv-cpu/bin/python -B work/sinkhorn-tuning/bench/bench.py sink_rvvpre32_exp s_large s_stress256r20
+保留本目录.flags.json和.helper.flags.json的编译选项。

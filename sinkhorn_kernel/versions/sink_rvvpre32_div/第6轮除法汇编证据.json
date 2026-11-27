@@ -1,0 +1,348 @@
+{
+  "runs": [
+    {
+      "variant": "sink_rvvpre32_exp",
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvpre32_exp/s_tiny/20261125_155418_656356",
+      "helper_asm_sha256": "00a225c0bad82b6a0f8cc567c4c24d0f32a58f9114a9a8a855fcf595c2d10178",
+      "functions": {
+        "sink_rvv_soa8": {
+          "instruction_sites": 260,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "addi": 21,
+            "sd": 9,
+            "li": 4,
+            "bgeu": 2,
+            "slli": 2,
+            "add": 2,
+            "sub": 1,
+            "ld": 18,
+            "tail": 1,
+            "auipc": 1,
+            "flw": 1,
+            "lui": 1,
+            "fmv.w.x": 1,
+            "vsetivli": 1,
+            "j": 2,
+            "vsse32.v": 16,
+            "bltu": 1,
+            "vlse32.v": 16,
+            "vfadd.vv": 48,
+            "vfrdiv.vf": 16,
+            "vfmul.vv": 64,
+            "vfadd.vf": 28,
+            "mv": 2,
+            "blt": 1,
+            "bnez": 1
+          }
+        },
+        "sink_rvv_tail32": {
+          "instruction_sites": 64,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "li": 5,
+            "slli": 3,
+            "bgeu": 2,
+            "add": 2,
+            "mv": 3,
+            "tail": 1,
+            "vsetvli": 1,
+            "vid.v": 1,
+            "addi": 3,
+            "lui": 1,
+            "auipc": 1,
+            "vxor.vi": 4,
+            "flw": 1,
+            "fmv.w.x": 1,
+            "j": 2,
+            "vse32.v": 1,
+            "bltu": 1,
+            "vle32.v": 1,
+            "vrgather.vv": 8,
+            "vfadd.vv": 8,
+            "vfrdiv.vf": 4,
+            "vfmul.vv": 4,
+            "vfadd.vf": 4,
+            "blt": 1,
+            "bnez": 1
+          }
+        },
+        "sink_rvv_tail": {
+          "instruction_sites": 45,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "vsetivli": 1,
+            "vid.v": 1,
+            "vle32.v": 1,
+            "lui": 1,
+            "vxor.vi": 4,
+            "vrgather.vv": 8,
+            "vfadd.vv": 8,
+            "fmv.w.x": 1,
+            "vfrdiv.vf": 4,
+            "auipc": 1,
+            "flw": 1,
+            "vfmul.vv": 4,
+            "vfadd.vf": 4,
+            "li": 1,
+            "blt": 1,
+            "addi": 2,
+            "bnez": 1,
+            "vse32.v": 1
+          }
+        },
+        "sink_rvv_prepare": {
+          "instruction_sites": 33,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "li": 3,
+            "slli": 2,
+            "bgeu": 3,
+            "j": 1,
+            "auipc": 1,
+            "flw": 1,
+            "vsetvli": 1,
+            "vid.v": 1,
+            "vxor.vi": 2,
+            "mv": 3,
+            "vle32.v": 1,
+            "addi": 4,
+            "vrgather.vv": 2,
+            "vfmax.vv": 2,
+            "vfsub.vv": 1,
+            "vfmul.vf": 1,
+            "vse32.v": 1,
+            "add": 2,
+            "tail": 1
+          }
+        },
+        "prepare_tail16": {
+          "instruction_sites": 14,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "vsetivli": 1,
+            "vid.v": 1,
+            "vle32.v": 1,
+            "auipc": 1,
+            "vxor.vi": 2,
+            "vrgather.vv": 2,
+            "vfmax.vv": 2,
+            "flw": 1,
+            "vfsub.vv": 1,
+            "vfmul.vf": 1,
+            "vse32.v": 1
+          }
+        },
+        "sink_rvv_finish": {
+          "instruction_sites": 7,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "li": 3,
+            "bltu": 1,
+            "bne": 1,
+            "tail": 2
+          }
+        }
+      },
+      "effective_RVV_FU": {
+        "opLat": 6,
+        "issueLat": 1,
+        "timings": [
+          {
+            "type": "MinorFUTiming",
+            "cxx_class": "gem5::MinorFUTiming",
+            "name": "timings",
+            "path": "system.cpu.executeFuncUnits.funcUnits5.timings",
+            "description": "Vector",
+            "eventq_index": 0,
+            "extraAssumedLat": 0,
+            "extraCommitLat": 0,
+            "extraCommitLatExpr": null,
+            "mask": 0,
+            "match": 0,
+            "opClasses": {
+              "type": "MinorOpClassSet",
+              "cxx_class": "gem5::MinorOpClassSet",
+              "name": "opClasses",
+              "path": "system.cpu.executeFuncUnits.funcUnits5.timings.opClasses",
+              "eventq_index": 0,
+              "opClasses": []
+            },
+            "srcRegsRelativeLats": [
+              2
+            ],
+            "suppress": false
+          }
+        ]
+      }
+    },
+    {
+      "variant": "sink_rvvpre32_div",
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvpre32_div/s_tiny/20261125_162405_712932",
+      "helper_asm_sha256": "382b36cb6d749d8cdc2c6e3fcc44c7d6d78f3fe849ea949daa8dd2ce57cb0311",
+      "functions": {
+        "sink_rvv_soa8": {
+          "instruction_sites": 242,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "addi": 21,
+            "sd": 9,
+            "li": 4,
+            "bgeu": 2,
+            "slli": 2,
+            "add": 2,
+            "sub": 1,
+            "ld": 18,
+            "tail": 1,
+            "auipc": 1,
+            "flw": 1,
+            "vsetivli": 1,
+            "j": 2,
+            "vsse32.v": 16,
+            "bltu": 1,
+            "vlse32.v": 16,
+            "vfadd.vv": 48,
+            "vfdiv.vv": 64,
+            "vfadd.vf": 28,
+            "mv": 2,
+            "blt": 1,
+            "bnez": 1
+          }
+        },
+        "sink_rvv_tail32": {
+          "instruction_sites": 58,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "li": 5,
+            "slli": 3,
+            "bgeu": 2,
+            "add": 2,
+            "mv": 3,
+            "tail": 1,
+            "vsetvli": 1,
+            "vid.v": 1,
+            "auipc": 1,
+            "vxor.vi": 4,
+            "flw": 1,
+            "addi": 3,
+            "j": 2,
+            "vse32.v": 1,
+            "bltu": 1,
+            "vle32.v": 1,
+            "vrgather.vv": 8,
+            "vfadd.vv": 8,
+            "vfdiv.vv": 4,
+            "vfadd.vf": 4,
+            "blt": 1,
+            "bnez": 1
+          }
+        },
+        "sink_rvv_tail": {
+          "instruction_sites": 39,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "vsetivli": 1,
+            "vle32.v": 1,
+            "vid.v": 1,
+            "vxor.vi": 4,
+            "vrgather.vv": 8,
+            "vfadd.vv": 8,
+            "vfdiv.vv": 4,
+            "auipc": 1,
+            "flw": 1,
+            "vfadd.vf": 4,
+            "li": 1,
+            "blt": 1,
+            "addi": 2,
+            "bnez": 1,
+            "vse32.v": 1
+          }
+        },
+        "sink_rvv_prepare": {
+          "instruction_sites": 33,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "li": 3,
+            "slli": 2,
+            "bgeu": 3,
+            "j": 1,
+            "auipc": 1,
+            "flw": 1,
+            "vsetvli": 1,
+            "vid.v": 1,
+            "vxor.vi": 2,
+            "mv": 3,
+            "vle32.v": 1,
+            "addi": 4,
+            "vrgather.vv": 2,
+            "vfmax.vv": 2,
+            "vfsub.vv": 1,
+            "vfmul.vf": 1,
+            "vse32.v": 1,
+            "add": 2,
+            "tail": 1
+          }
+        },
+        "prepare_tail16": {
+          "instruction_sites": 14,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "vsetivli": 1,
+            "vid.v": 1,
+            "vle32.v": 1,
+            "auipc": 1,
+            "vxor.vi": 2,
+            "vrgather.vv": 2,
+            "vfmax.vv": 2,
+            "flw": 1,
+            "vfsub.vv": 1,
+            "vfmul.vf": 1,
+            "vse32.v": 1
+          }
+        },
+        "sink_rvv_finish": {
+          "instruction_sites": 7,
+          "vector_spill_reload_sites": [],
+          "counts": {
+            "li": 3,
+            "bltu": 1,
+            "bne": 1,
+            "tail": 2
+          }
+        }
+      },
+      "effective_RVV_FU": {
+        "opLat": 6,
+        "issueLat": 1,
+        "timings": [
+          {
+            "type": "MinorFUTiming",
+            "cxx_class": "gem5::MinorFUTiming",
+            "name": "timings",
+            "path": "system.cpu.executeFuncUnits.funcUnits5.timings",
+            "description": "Vector",
+            "eventq_index": 0,
+            "extraAssumedLat": 0,
+            "extraCommitLat": 0,
+            "extraCommitLatExpr": null,
+            "mask": 0,
+            "match": 0,
+            "opClasses": {
+              "type": "MinorOpClassSet",
+              "cxx_class": "gem5::MinorOpClassSet",
+              "name": "opClasses",
+              "path": "system.cpu.executeFuncUnits.funcUnits5.timings.opClasses",
+              "eventq_index": 0,
+              "opClasses": []
+            },
+            "srcRegsRelativeLats": [
+              2
+            ],
+            "suppress": false
+          }
+        ]
+      }
+    }
+  ],
+  "scope": "Static instruction sites, not dynamic instruction counts or cycles. The compiler may reschedule and change code layout."
+}

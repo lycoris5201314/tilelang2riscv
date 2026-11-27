@@ -1,0 +1,23 @@
+Sinkhorn 混合分流+代码布局候选
+
+算法与sink_rvvhybrid20完全相同：20轮且N>=8采用SoA8，其余轮数/较小批次采用32/16通道。仅为AME MLIR的llc添加-align-loops=4；源码、RVV helper、FP32、eps和实际轮数不变。
+本轮比较中输入/输出地址保持相同，但AME循环与RVV函数入口都会受代码布局影响，不能把收益仅归因于AME指令执行。候选包含.flags.json，复现时必须保留该编译选项。
+原始126组3轮/20轮回归、所有原始压力矩阵进入完整主路径的打包验证、新seed与4K/16K完整输出均通过。具体范围以验证范围.json为准，未完成的64K不计为通过。
+3轮4K相对旧32tail16仅多约0.016%，处于本次样本差异范围；16K略快。20轮保留SoA8收益。所有数据仅为固定MinorCPU/无缓存/VLEN256模拟器。
+
+s_batch3 对sink_rvvhybrid20: 6221392 -> 6181279周期，减少0.64476%。
+s_batch3 对sink_rvvnorm32tail16: 6180290 -> 6181279周期，减少-0.01600%。
+s_batch3_s2 对sink_rvvnorm32tail16: 6180425 -> 6179540周期，减少0.01432%。
+s_large 对sink_rvvhybrid20: 10649403 -> 10650006周期，减少-0.00566%。
+s_large 对sink_rvvnorm32tail16: 12612064 -> 10650006周期，减少15.55699%。
+s_large_s2 对sink_rvvhybrid20: 10649488 -> 10650005周期，减少-0.00485%。
+s_large_s2 对sink_rvvnorm32tail16: 12612947 -> 10650005周期，减少15.56291%。
+s_scale16k 对sink_rvvhybrid20: 42592994 -> 42591058周期，减少0.00455%。
+s_scale16k 对sink_rvvnorm32tail16: 48015717 -> 42591058周期，减少11.29767%。
+s_scale16k3 对sink_rvvhybrid20: 24735344 -> 24553773周期，减少0.73405%。
+s_scale16k3 对sink_rvvnorm32tail16: 24588218 -> 24553773周期，减少0.14009%。
+s_scale64k 对sink_rvvnorm32tail16: 192057670 -> 170353574周期，减少11.30082%。
+s_scale64k3 对sink_rvvnorm32tail16: 98340270 -> 98204352周期，减少0.13821%。
+s_scale64kodd 对sink_rvvnorm32tail16: 189939438 -> 166819516周期，减少12.17226%。
+
+复现：.venv-cpu/bin/python -B work/sinkhorn-tuning/bench/bench.py sink_rvvhybrid20_a4 s_large s_batch3

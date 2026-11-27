@@ -1,0 +1,3382 @@
+{
+  "snapshot": "2026-11-27 paused publication",
+  "unit": "complete-kernel median of three cycles",
+  "main_cases": {
+    "s_batch3": "4K / R3",
+    "s_large": "4K / R20",
+    "s_scale16k3": "16K / R3",
+    "s_scale16k": "16K / R20",
+    "s_scale64k3": "64K / R3",
+    "s_scale64k": "64K / R20",
+    "s_scale64kodd3": "65,537 / R3",
+    "s_scale64kodd": "65,537 / R20",
+    "s_scale256k3": "262,144 / R3",
+    "s_scale256k": "262,144 / R20"
+  },
+  "variants": [
+    {
+      "variant": "sink_loopalign4",
+      "baseline": "sink_finalstatus",
+      "title": "纯 AME 热点循环对齐",
+      "change": "MLIR 与纯 AME 基线相同；仅增加 llc 的 -align-loops=4。",
+      "limits": "仅 4K/3 轮约 3.16% 改善；20 轮几乎不变，未用大规模结果外推。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_finalstatus",
+          "baseline_cycles": 13877179,
+          "candidate_cycles": 13438469,
+          "reduction_percent": 3.1613773952184374,
+          "speedup": 1.0326458319024288,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_finalstatus",
+          "baseline_cycles": 73259130,
+          "candidate_cycles": 73259082,
+          "reduction_percent": 6.552084361362195e-05,
+          "speedup": 1.0000006552088654,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 6,
+      "source_hashes": {
+        "sink_loopalign4.mlir": "1a4c4411b0e79c7d0182d7a087ba3a2b401bef44fdaeaf827e421a82d37eea3a",
+        "sink_loopalign4.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 13438469,
+        "s_large": 73259082
+      }
+    },
+    {
+      "variant": "sink_rvvnorm16",
+      "baseline": "sink_finalstatus",
+      "title": "把归一化交给 RVV",
+      "change": "AME 保留初始 softmax+eps；RVV 用完整 VL16 处理后续行列归一化，一次一个 4×4 矩阵。",
+      "limits": "改变 FP32 求和顺序，按原容差验收，不要求与纯 AME 位相同。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_finalstatus",
+          "baseline_cycles": 13877179,
+          "candidate_cycles": 6799495,
+          "reduction_percent": 51.002325472633885,
+          "speedup": 2.040913185464509,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_finalstatus",
+          "baseline_cycles": 73259130,
+          "candidate_cycles": 18586531,
+          "reduction_percent": 74.629058521443,
+          "speedup": 3.941517112580072,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_finalstatus",
+          "baseline_cycles": 301833032,
+          "candidate_cycles": 74331206,
+          "reduction_percent": 75.37340247107215,
+          "speedup": 4.060650273856717,
+          "bitwise_equal": false
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 3,
+      "source_hashes": {
+        "sink_rvvnorm16.mlir": "81f2b12839b0a5a9fe48fb2ba7f3b06df3fa409a9121d61849e4e63d2fd64acc",
+        "sink_rvvnorm16.helper.c": "62a3223d8ad35e5633bea5cca0e7cd2f995ae64fe450754f0031160315a76c54",
+        "sink_rvvnorm16.helper.flags.json": "3f790685f42551d19f28657c1528b7b7e980969dc3ea9ea5b7152acf8a83806d",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 6799495,
+        "s_large": 18586531,
+        "s_scale16k": 74331206
+      }
+    },
+    {
+      "variant": "sink_rvvnorm32tail16",
+      "baseline": "sink_rvvnorm16",
+      "title": "双矩阵归一化与独立奇数尾部",
+      "change": "主循环完整 VL32 处理两个矩阵，奇数尾部使用独立的完整 VL16 路径。",
+      "limits": "修复了旧部分 VL 方案的越界问题；失败的 sink_rvvnorm32 未收录。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_rvvnorm16",
+          "baseline_cycles": 6799495,
+          "candidate_cycles": 6180290,
+          "reduction_percent": 9.106632183713643,
+          "speedup": 1.1001902823330296,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_rvvnorm16",
+          "baseline_cycles": 18586531,
+          "candidate_cycles": 12612064,
+          "reduction_percent": 32.14406712043253,
+          "speedup": 1.4737104886242252,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_rvvnorm16",
+          "baseline_cycles": 74331206,
+          "candidate_cycles": 48015717,
+          "reduction_percent": 35.403016332063814,
+          "speedup": 1.548059898803552,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 8,
+      "source_hashes": {
+        "sink_rvvnorm32tail16.mlir": "81f2b12839b0a5a9fe48fb2ba7f3b06df3fa409a9121d61849e4e63d2fd64acc",
+        "sink_rvvnorm32tail16.helper.c": "3ce84ddb8319a6b68db70f5f727163507c3d8fc86557c404a8720f782bc28f81",
+        "sink_rvvnorm32tail16.helper.flags.json": "3f790685f42551d19f28657c1528b7b7e980969dc3ea9ea5b7152acf8a83806d",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 6180290,
+        "s_large": 12612064,
+        "s_scale16k": 48015717,
+        "s_scale16k3": 24588218,
+        "s_scale64k": 192057670,
+        "s_scale64kodd": 189939438
+      }
+    },
+    {
+      "variant": "sink_rvvsoa8",
+      "baseline": "sink_rvvnorm32tail16",
+      "title": "八矩阵 SoA 归一化",
+      "change": "内部用 16 个向量寄存器保存八矩阵的同位置元素，归一化主循环移除 gather。",
+      "limits": "20 轮明显获益，但 4K/3 轮退化约 26%；这是长迭代分支，不能通用替换。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_rvvnorm32tail16",
+          "baseline_cycles": 6180290,
+          "candidate_cycles": 7791479,
+          "reduction_percent": -26.06979607753034,
+          "speedup": 0.7932114044073019,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_rvvnorm32tail16",
+          "baseline_cycles": 12612064,
+          "candidate_cycles": 10649645,
+          "reduction_percent": 15.559856023566008,
+          "speedup": 1.1842708371969206,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_rvvnorm32tail16",
+          "baseline_cycles": 48015717,
+          "candidate_cycles": 42592163,
+          "reduction_percent": 11.295372304864259,
+          "speedup": 1.1273368999832198,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_rvvnorm32tail16",
+          "baseline_cycles": 192057670,
+          "candidate_cycles": 170363929,
+          "reduction_percent": 11.295430690167178,
+          "speedup": 1.1273376419958006,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_rvvnorm32tail16",
+          "baseline_cycles": 189939438,
+          "candidate_cycles": 166819720,
+          "reduction_percent": 12.172152473147783,
+          "speedup": 1.1385910370788297,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 24,
+      "source_hashes": {
+        "sink_rvvsoa8.mlir": "81f2b12839b0a5a9fe48fb2ba7f3b06df3fa409a9121d61849e4e63d2fd64acc",
+        "sink_rvvsoa8.helper.c": "50efb8c01831a40fc3f7c87d44791880a6b8bccd47cd2b55ff343ef62cf6e8eb",
+        "sink_rvvsoa8.helper.flags.json": "3f790685f42551d19f28657c1528b7b7e980969dc3ea9ea5b7152acf8a83806d",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 7791479,
+        "s_large": 10649645,
+        "s_scale16k": 42592163,
+        "s_scale64k": 170363929,
+        "s_scale64kodd": 166819720
+      }
+    },
+    {
+      "variant": "sink_rvvhybrid20",
+      "baseline": "sink_rvvnorm32tail16",
+      "title": "按实际轮数选择布局",
+      "change": "R=20 且 N>=8 使用 SoA8；其他轮数与小批次走 32/16 通道路径。",
+      "limits": "从 SoA8 与 32tail16 两条路线组合；表中以 32tail16 为比较基线，短迭代仍有约 0.6% 布局影响。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_rvvnorm32tail16",
+          "baseline_cycles": 6180290,
+          "candidate_cycles": 6221392,
+          "reduction_percent": -0.6650496983151276,
+          "speedup": 0.9933934399246985,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_rvvnorm32tail16",
+          "baseline_cycles": 12612064,
+          "candidate_cycles": 10649403,
+          "reduction_percent": 15.561774821313941,
+          "speedup": 1.1842977488972857,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_rvvnorm32tail16",
+          "baseline_cycles": 24588218,
+          "candidate_cycles": 24735344,
+          "reduction_percent": -0.598359750999442,
+          "speedup": 0.9940519929700593,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_rvvnorm32tail16",
+          "baseline_cycles": 48015717,
+          "candidate_cycles": 42592994,
+          "reduction_percent": 11.293641621554876,
+          "speedup": 1.1273149053574398,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 14,
+      "source_hashes": {
+        "sink_rvvhybrid20.mlir": "81f2b12839b0a5a9fe48fb2ba7f3b06df3fa409a9121d61849e4e63d2fd64acc",
+        "sink_rvvhybrid20.helper.c": "14967046e2808014df37d6bb5b65c8908f2212fa4276394c14a71961d215ed75",
+        "sink_rvvhybrid20.helper.flags.json": "3f790685f42551d19f28657c1528b7b7e980969dc3ea9ea5b7152acf8a83806d",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 6221392,
+        "s_large": 10649403,
+        "s_scale16k": 42592994,
+        "s_scale16k3": 24735344
+      }
+    },
+    {
+      "variant": "sink_rvvhybrid20_a4",
+      "baseline": "sink_rvvhybrid20",
+      "title": "混合分流加循环对齐",
+      "change": "算法与 helper 不变，AME 的 llc 增加 -align-loops=4。",
+      "limits": "独立增量不足 1%，保留以说明短迭代恢复和后续三阶段方案的直接来源。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_rvvhybrid20",
+          "baseline_cycles": 6221392,
+          "candidate_cycles": 6181279,
+          "reduction_percent": 0.644759243590502,
+          "speedup": 1.00648943365928,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_rvvhybrid20",
+          "baseline_cycles": 10649403,
+          "candidate_cycles": 10650006,
+          "reduction_percent": -0.0056622892381854644,
+          "speedup": 0.9999433803135885,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_rvvhybrid20",
+          "baseline_cycles": 24735344,
+          "candidate_cycles": 24553773,
+          "reduction_percent": 0.7340548811449722,
+          "speedup": 1.0073948309288352,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_rvvhybrid20",
+          "baseline_cycles": 42592994,
+          "candidate_cycles": 42591058,
+          "reduction_percent": 0.004545348467402879,
+          "speedup": 1.0000454555507872,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "小幅增量／组合来源",
+      "published_case_count": 20,
+      "source_hashes": {
+        "sink_rvvhybrid20_a4.mlir": "81f2b12839b0a5a9fe48fb2ba7f3b06df3fa409a9121d61849e4e63d2fd64acc",
+        "sink_rvvhybrid20_a4.helper.c": "14967046e2808014df37d6bb5b65c8908f2212fa4276394c14a71961d215ed75",
+        "sink_rvvhybrid20_a4.helper.flags.json": "3f790685f42551d19f28657c1528b7b7e980969dc3ea9ea5b7152acf8a83806d",
+        "sink_rvvhybrid20_a4.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 6181279,
+        "s_large": 10650006,
+        "s_scale16k": 42591058,
+        "s_scale16k3": 24553773,
+        "s_scale256k": 681410178,
+        "s_scale64k": 170353574,
+        "s_scale64k3": 98204352,
+        "s_scale64kodd": 166819516
+      }
+    },
+    {
+      "variant": "sink_rvvpre32_exp",
+      "baseline": "sink_rvvhybrid20_a4",
+      "title": "RVV—AME—RVV 三阶段",
+      "change": "RVV 先减行最大值并乘 log2(e)，AME 仅做 exp2，RVV 完成 softmax 与全部归一化。",
+      "limits": "每矩阵 AME 数据指令从 9 条降至 3 条，普通运算转移到 RVV；多出中间内存访问，不能称为删掉数学冗余。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_rvvhybrid20_a4",
+          "baseline_cycles": 6181279,
+          "candidate_cycles": 4384496,
+          "reduction_percent": 29.068142693445807,
+          "speedup": 1.4098037722009553,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_rvvhybrid20_a4",
+          "baseline_cycles": 10650006,
+          "candidate_cycles": 8645996,
+          "reduction_percent": 18.816984704046178,
+          "speedup": 1.2317847475293766,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_rvvhybrid20_a4",
+          "baseline_cycles": 24553773,
+          "candidate_cycles": 17569128,
+          "reduction_percent": 28.446320653041795,
+          "speedup": 1.397552172196594,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_rvvhybrid20_a4",
+          "baseline_cycles": 42591058,
+          "candidate_cycles": 34628120,
+          "reduction_percent": 18.696267183595204,
+          "speedup": 1.2299558278069962,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_rvvhybrid20_a4",
+          "baseline_cycles": 98204352,
+          "candidate_cycles": 70203030,
+          "reduction_percent": 28.513320876044272,
+          "speedup": 1.3988620149301247,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_rvvhybrid20_a4",
+          "baseline_cycles": 170353574,
+          "candidate_cycles": 138434347,
+          "reduction_percent": 18.73704569297736,
+          "speedup": 1.230573031127889,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_rvvhybrid20_a4",
+          "baseline_cycles": 166819516,
+          "candidate_cycles": 146511294,
+          "reduction_percent": 12.173768685433664,
+          "speedup": 1.1386119898715794,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_rvvhybrid20_a4",
+          "baseline_cycles": 681410178,
+          "candidate_cycles": 553743591,
+          "reduction_percent": 18.735644274453442,
+          "speedup": 1.2305518096732246,
+          "bitwise_equal": false
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 24,
+      "source_hashes": {
+        "sink_rvvpre32_exp.mlir": "8998aa9c8a415a8a7cdf1c94d4d88456d69befb6722b323387d5c06016eca2ce",
+        "sink_rvvpre32_exp.helper.c": "cc5f61e839da814436a2483ee5b9834355578c68c453f5ba7f6d291f2524c8b5",
+        "sink_rvvpre32_exp.helper.flags.json": "3f790685f42551d19f28657c1528b7b7e980969dc3ea9ea5b7152acf8a83806d",
+        "sink_rvvpre32_exp.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 4384496,
+        "s_large": 8645996,
+        "s_scale16k": 34628120,
+        "s_scale16k3": 17569128,
+        "s_scale256k": 553743591,
+        "s_scale64k": 138434347,
+        "s_scale64k3": 70203030,
+        "s_scale64kodd": 146511294
+      }
+    },
+    {
+      "variant": "sink_rvvpre32_div",
+      "baseline": "sink_rvvpre32_exp",
+      "title": "直接向量除法",
+      "change": "把倒数再乘替换为直接 FP32 除法，AME 与其他数学步骤保持。",
+      "limits": "当前模拟器给向量浮点乘除相同延迟配置；收益不能直接推及真实处理器。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_rvvpre32_exp",
+          "baseline_cycles": 4384496,
+          "candidate_cycles": 4077718,
+          "reduction_percent": 6.9968817396571925,
+          "speedup": 1.0752327649925768,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_rvvpre32_exp",
+          "baseline_cycles": 8645996,
+          "candidate_cycles": 8555942,
+          "reduction_percent": 1.0415688371819742,
+          "speedup": 1.0105253167915351,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_rvvpre32_exp",
+          "baseline_cycles": 17569128,
+          "candidate_cycles": 16727403,
+          "reduction_percent": 4.790932139603059,
+          "speedup": 1.050320124409031,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_rvvpre32_exp",
+          "baseline_cycles": 34628120,
+          "candidate_cycles": 34210100,
+          "reduction_percent": 1.20716920237079,
+          "speedup": 1.0122191984238573,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_rvvpre32_exp",
+          "baseline_cycles": 70203030,
+          "candidate_cycles": 66814004,
+          "reduction_percent": 4.827463999773229,
+          "speedup": 1.0507232884890418,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_rvvpre32_exp",
+          "baseline_cycles": 138434347,
+          "candidate_cycles": 136839846,
+          "reduction_percent": 1.1518102512521693,
+          "speedup": 1.0116523150720296,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_rvvpre32_exp",
+          "baseline_cycles": 146511294,
+          "candidate_cycles": 137891711,
+          "reduction_percent": 5.883220852584921,
+          "speedup": 1.0625097979964873,
+          "bitwise_equal": false
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_rvvpre32_exp",
+          "baseline_cycles": 553743591,
+          "candidate_cycles": 547687368,
+          "reduction_percent": 1.093687240526455,
+          "speedup": 1.0110578102652168,
+          "bitwise_equal": false
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 24,
+      "source_hashes": {
+        "sink_rvvpre32_div.mlir": "8998aa9c8a415a8a7cdf1c94d4d88456d69befb6722b323387d5c06016eca2ce",
+        "sink_rvvpre32_div.helper.c": "059a0c072cf0174b19e5eed7db0a0bafe6bc79892e24c5375802cd43351fd89d",
+        "sink_rvvpre32_div.helper.flags.json": "3f790685f42551d19f28657c1528b7b7e980969dc3ea9ea5b7152acf8a83806d",
+        "sink_rvvpre32_div.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 4077718,
+        "s_large": 8555942,
+        "s_scale16k": 34210100,
+        "s_scale16k3": 16727403,
+        "s_scale256k": 547687368,
+        "s_scale64k": 136839846,
+        "s_scale64k3": 66814004,
+        "s_scale64kodd": 137891711
+      }
+    },
+    {
+      "variant": "sink_rvvpre32_div_u4",
+      "baseline": "sink_rvvpre32_div",
+      "title": "R20 循环展开四次",
+      "change": "将 R20 SoA8 的边界常量化并要求四次展开，仍执行完整 19 个行列归一化对。",
+      "limits": "20 轮获益；普通布局短迭代退化约 7%，因此只保留为 R20 专用历史版本。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_rvvpre32_div",
+          "baseline_cycles": 4077718,
+          "candidate_cycles": 4364179,
+          "reduction_percent": -7.025032138073304,
+          "speedup": 0.9343608500017987,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_rvvpre32_div",
+          "baseline_cycles": 8555942,
+          "candidate_cycles": 7794224,
+          "reduction_percent": 8.902795273740752,
+          "speedup": 1.0977285230704172,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_rvvpre32_div",
+          "baseline_cycles": 16727403,
+          "candidate_cycles": 17983483,
+          "reduction_percent": -7.509115431726013,
+          "speedup": 0.9301536860240033,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_rvvpre32_div",
+          "baseline_cycles": 34210100,
+          "candidate_cycles": 31534845,
+          "reduction_percent": 7.820073603994142,
+          "speedup": 1.0848348866151079,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_rvvpre32_div",
+          "baseline_cycles": 136839846,
+          "candidate_cycles": 126134057,
+          "reduction_percent": 7.823590359784532,
+          "speedup": 1.0848762757230588,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_rvvpre32_div",
+          "baseline_cycles": 137891711,
+          "candidate_cycles": 124458883,
+          "reduction_percent": 9.74157757749485,
+          "speedup": 1.107929845393197,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_rvvpre32_div",
+          "baseline_cycles": 547687368,
+          "candidate_cycles": 504557905,
+          "reduction_percent": 7.874832526719879,
+          "speedup": 1.0854797092119683,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 23,
+      "source_hashes": {
+        "sink_rvvpre32_div_u4.mlir": "8998aa9c8a415a8a7cdf1c94d4d88456d69befb6722b323387d5c06016eca2ce",
+        "sink_rvvpre32_div_u4.helper.c": "5f0285d382bcbe9798d7b5e3c02efd3527527c9cfa474c83b9c619d7608fc483",
+        "sink_rvvpre32_div_u4.helper.flags.json": "3f790685f42551d19f28657c1528b7b7e980969dc3ea9ea5b7152acf8a83806d",
+        "sink_rvvpre32_div_u4.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 4364179,
+        "s_large": 7794224,
+        "s_scale16k": 31534845,
+        "s_scale16k3": 17983483,
+        "s_scale256k": 504557905,
+        "s_scale64k": 126134057,
+        "s_scale64kodd": 124458883
+      }
+    },
+    {
+      "variant": "sink_rvvpre32_div_u4_sec64",
+      "baseline": "sink_rvvpre32_div_u4",
+      "title": "独立代码段与函数对齐",
+      "change": "helper 使用 -falign-functions=64，SoA8 放入 .sink20 段，减少长循环体对公共短路径位置的影响。",
+      "limits": "算术不变；固定地址恢复短迭代性能，但普通布局并非每个规模都优于早期 div。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_rvvpre32_div_u4",
+          "baseline_cycles": 4364179,
+          "candidate_cycles": 4149675,
+          "reduction_percent": 4.915105452824002,
+          "speedup": 1.0516917589931742,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_rvvpre32_div_u4",
+          "baseline_cycles": 7794224,
+          "candidate_cycles": 7808736,
+          "reduction_percent": -0.18618915750945828,
+          "speedup": 0.9981415686226298,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_rvvpre32_div_u4",
+          "baseline_cycles": 17983483,
+          "candidate_cycles": 16594519,
+          "reduction_percent": 7.723553885529293,
+          "speedup": 1.0837001663018977,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_rvvpre32_div_u4",
+          "baseline_cycles": 31534845,
+          "candidate_cycles": 31208994,
+          "reduction_percent": 1.033304587354084,
+          "speedup": 1.0104409325081096,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_rvvpre32_div_u4",
+          "baseline_cycles": 126134057,
+          "candidate_cycles": 124838143,
+          "reduction_percent": 1.02741006736983,
+          "speedup": 1.010380753581059,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_rvvpre32_div_u4",
+          "baseline_cycles": 124458883,
+          "candidate_cycles": 124842681,
+          "reduction_percent": -0.30837332840276255,
+          "speedup": 0.9969257468926032,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 23,
+      "source_hashes": {
+        "sink_rvvpre32_div_u4_sec64.mlir": "8998aa9c8a415a8a7cdf1c94d4d88456d69befb6722b323387d5c06016eca2ce",
+        "sink_rvvpre32_div_u4_sec64.helper.c": "aa4535d0e37db86385af5c3474ff5f7c96ea43ad837e87f8513bc5e171b95b71",
+        "sink_rvvpre32_div_u4_sec64.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "sink_rvvpre32_div_u4_sec64.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 4149675,
+        "s_large": 7808736,
+        "s_scale16k": 31208994,
+        "s_scale16k3": 16594519,
+        "s_scale64k": 124838143,
+        "s_scale64k3": 66337294,
+        "s_scale64kodd": 124842681
+      }
+    },
+    {
+      "variant": "sink_rvvpre32_div_u8_sec64",
+      "baseline": "sink_rvvpre32_div_u4_sec64",
+      "title": "R20 循环展开八次",
+      "change": "只将 SoA8 的 unroll_count 从 4 改为 8，保持对齐与独立代码段。",
+      "limits": "作为 GLM 协作前统一比较基线；不宣称短迭代同步加速。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_rvvpre32_div_u4_sec64",
+          "baseline_cycles": 4149675,
+          "candidate_cycles": 4152506,
+          "reduction_percent": -0.06822221017308584,
+          "speedup": 0.9993182430079571,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_rvvpre32_div_u4_sec64",
+          "baseline_cycles": 7808736,
+          "candidate_cycles": 7705537,
+          "reduction_percent": 1.3215839285641107,
+          "speedup": 1.0133928368652307,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_rvvpre32_div_u4_sec64",
+          "baseline_cycles": 16594519,
+          "candidate_cycles": 16594937,
+          "reduction_percent": -0.002518903982694527,
+          "speedup": 0.9999748115946449,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_rvvpre32_div_u4_sec64",
+          "baseline_cycles": 31208994,
+          "candidate_cycles": 30820987,
+          "reduction_percent": 1.2432537876741556,
+          "speedup": 1.012589051739323,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_rvvpre32_div_u4_sec64",
+          "baseline_cycles": 66337294,
+          "candidate_cycles": 66295485,
+          "reduction_percent": 0.0630248800923354,
+          "speedup": 1.0006306462649757,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_rvvpre32_div_u4_sec64",
+          "baseline_cycles": 124838143,
+          "candidate_cycles": 123298585,
+          "reduction_percent": 1.2332432724507925,
+          "speedup": 1.012486420667358,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_rvvpre32_div_u4_sec64",
+          "baseline_cycles": 124842681,
+          "candidate_cycles": 123189009,
+          "reduction_percent": 1.324604683874099,
+          "speedup": 1.0134238599159442,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 24,
+      "source_hashes": {
+        "sink_rvvpre32_div_u8_sec64.mlir": "8998aa9c8a415a8a7cdf1c94d4d88456d69befb6722b323387d5c06016eca2ce",
+        "sink_rvvpre32_div_u8_sec64.helper.c": "34f8825727eede0823911e17ce9748efbd2a6da7fe4640ffa1961dfdee6e62eb",
+        "sink_rvvpre32_div_u8_sec64.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_rvvpre32_div_u8_sec64.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 4152506,
+        "s_large": 7705537,
+        "s_scale16k": 30820987,
+        "s_scale16k3": 16594937,
+        "s_scale256k": 493190846,
+        "s_scale64k": 123298585,
+        "s_scale64k3": 66295485,
+        "s_scale64kodd": 123189009
+      }
+    },
+    {
+      "variant": "sink_rvvpre32_div_u10_sec64",
+      "baseline": "sink_rvvpre32_div_u4_sec64",
+      "title": "R20 循环展开十次",
+      "change": "从四次展开分支改为十次，保留完整 19 对归一化与全部尾部。",
+      "limits": "16K/20 轮固定布局减少约 1.96%；未独立完成 64K/262K，后续 GLM04/06 另行验证组合。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_rvvpre32_div_u4_sec64",
+          "baseline_cycles": 4149675,
+          "candidate_cycles": 4148293,
+          "reduction_percent": 0.03330381294920687,
+          "speedup": 1.0003331490808387,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_rvvpre32_div_u4_sec64",
+          "baseline_cycles": 7808736,
+          "candidate_cycles": 7652376,
+          "reduction_percent": 2.002372727160964,
+          "speedup": 1.0204328694774016,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_rvvpre32_div_u4_sec64",
+          "baseline_cycles": 16594519,
+          "candidate_cycles": 16576454,
+          "reduction_percent": 0.10886124508941777,
+          "speedup": 1.001089798819458,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_rvvpre32_div_u4_sec64",
+          "baseline_cycles": 31208994,
+          "candidate_cycles": 30621252,
+          "reduction_percent": 1.8832455797838277,
+          "speedup": 1.0191939245331967,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 20,
+      "source_hashes": {
+        "sink_rvvpre32_div_u10_sec64.mlir": "8998aa9c8a415a8a7cdf1c94d4d88456d69befb6722b323387d5c06016eca2ce",
+        "sink_rvvpre32_div_u10_sec64.helper.c": "c016948b40a896148f1ae90f8a7c4e8298610a7c18434641bd755440891ca16f",
+        "sink_rvvpre32_div_u10_sec64.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_rvvpre32_div_u10_sec64.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 4148293,
+        "s_large": 7652376,
+        "s_scale16k": 30621252,
+        "s_scale16k3": 16576454
+      }
+    },
+    {
+      "variant": "sink_glm01_inplace4",
+      "baseline": "sink_rvvpre32_div_u8_sec64",
+      "title": "私有 AME 原地计算与四矩阵分组",
+      "change": "缩减私有 compute 参数，循环携带原地指针并按四矩阵分组；公开八参数 ABI 与 RVV helper 不变。",
+      "limits": "组循环 18 条、尾部 6 条机器指令；必要 AME load/exp2/store 仍是每矩阵三条。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_rvvpre32_div_u8_sec64",
+          "baseline_cycles": 4152506,
+          "candidate_cycles": 3876286,
+          "reduction_percent": 6.651886836527147,
+          "speedup": 1.0712589318744798,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_rvvpre32_div_u8_sec64",
+          "baseline_cycles": 7705537,
+          "candidate_cycles": 7432810,
+          "reduction_percent": 3.5393639664568477,
+          "speedup": 1.0366923142122562,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_rvvpre32_div_u8_sec64",
+          "baseline_cycles": 16594937,
+          "candidate_cycles": 15277505,
+          "reduction_percent": 7.938758670792182,
+          "speedup": 1.0862334523863681,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_rvvpre32_div_u8_sec64",
+          "baseline_cycles": 30820987,
+          "candidate_cycles": 29493438,
+          "reduction_percent": 4.307289055992918,
+          "speedup": 1.0450116734441064,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_rvvpre32_div_u8_sec64",
+          "baseline_cycles": 66295485,
+          "candidate_cycles": 61068371,
+          "reduction_percent": 7.884570118161139,
+          "speedup": 1.085594456089225,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_rvvpre32_div_u8_sec64",
+          "baseline_cycles": 123298585,
+          "candidate_cycles": 118050606,
+          "reduction_percent": 4.256317296747566,
+          "speedup": 1.0444553329950717,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_rvvpre32_div_u8_sec64",
+          "baseline_cycles": 123189009,
+          "candidate_cycles": 118056204,
+          "reduction_percent": 4.166609539005221,
+          "speedup": 1.0434776388371763,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_rvvpre32_div_u8_sec64",
+          "baseline_cycles": 493190846,
+          "candidate_cycles": 472228402,
+          "reduction_percent": 4.250371670523665,
+          "speedup": 1.0443904769624595,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 27,
+      "source_hashes": {
+        "sink_glm01_inplace4.mlir": "393810136bd0441e7dc897f8975c07e05e937c7ab599f193d885da315be00ee1",
+        "sink_glm01_inplace4.helper.c": "34f8825727eede0823911e17ce9748efbd2a6da7fe4640ffa1961dfdee6e62eb",
+        "sink_glm01_inplace4.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm01_inplace4.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3876286,
+        "s_large": 7432810,
+        "s_scale16k": 29493438,
+        "s_scale16k3": 15277505,
+        "s_scale256k": 472228402,
+        "s_scale64k": 118050606,
+        "s_scale64k3": 61068371,
+        "s_scale64kodd": 118056204
+      }
+    },
+    {
+      "variant": "sink_glm03_prepare16",
+      "baseline": "sink_glm01_inplace4",
+      "title": "准备阶段拆成两个完整 m2 向量",
+      "change": "以两个 VL16/m2 替换一个 VL32/m4；其余计算保持。",
+      "limits": "分组 gather 微操作由 40 降至 24，但这是模型内部操作数，不是周期；独立收益约 0.3%～0.7%。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm01_inplace4",
+          "baseline_cycles": 3876286,
+          "candidate_cycles": 3849141,
+          "reduction_percent": 0.7002837251946837,
+          "speedup": 1.0070522228206242,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm01_inplace4",
+          "baseline_cycles": 7432810,
+          "candidate_cycles": 7401934,
+          "reduction_percent": 0.41540144306123794,
+          "speedup": 1.0041713422464993,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm01_inplace4",
+          "baseline_cycles": 15277505,
+          "candidate_cycles": 15167714,
+          "reduction_percent": 0.7186448310768021,
+          "speedup": 1.0072384671810135,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm01_inplace4",
+          "baseline_cycles": 29493438,
+          "candidate_cycles": 29387858,
+          "reduction_percent": 0.35797793393906807,
+          "speedup": 1.0035926401985473,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm01_inplace4",
+          "baseline_cycles": 61068371,
+          "candidate_cycles": 60639500,
+          "reduction_percent": 0.7022800722816072,
+          "speedup": 1.007072469265083,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm01_inplace4",
+          "baseline_cycles": 118050606,
+          "candidate_cycles": 117554296,
+          "reduction_percent": 0.4204213911447435,
+          "speedup": 1.004221963951024,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm01_inplace4",
+          "baseline_cycles": 118056204,
+          "candidate_cycles": 117549523,
+          "reduction_percent": 0.4291862543708419,
+          "speedup": 1.0043103620250335,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm01_inplace4",
+          "baseline_cycles": 472228402,
+          "candidate_cycles": 470217372,
+          "reduction_percent": 0.42585960342131224,
+          "speedup": 1.0042768092370693,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "小幅增量／组合来源",
+      "published_case_count": 24,
+      "source_hashes": {
+        "sink_glm03_prepare16.mlir": "393810136bd0441e7dc897f8975c07e05e937c7ab599f193d885da315be00ee1",
+        "sink_glm03_prepare16.helper.c": "771e384ba7a72f7d54f07fd544ac1a6514430e32abbf3321bb74b01d094697a4",
+        "sink_glm03_prepare16.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm03_prepare16.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3849141,
+        "s_large": 7401934,
+        "s_scale16k": 29387858,
+        "s_scale16k3": 15167714,
+        "s_scale256k": 470217372,
+        "s_scale64k": 117554296,
+        "s_scale64k3": 60639500,
+        "s_scale64kodd": 117549523
+      }
+    },
+    {
+      "variant": "sink_glm04_prepare16_u10",
+      "baseline": "sink_glm03_prepare16",
+      "title": "m2 准备与十次展开组合",
+      "change": "只把 GLM03 的 R20 pragma 展开次数 8 改为 10。",
+      "limits": "独立 R20 收益约 0.7%；R3 有微小退化，收益以实测而非相加获得。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 3849141,
+          "candidate_cycles": 3848142,
+          "reduction_percent": 0.02595384268853752,
+          "speedup": 1.0002596058045674,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 7401934,
+          "candidate_cycles": 7353697,
+          "reduction_percent": 0.6516810336325615,
+          "speedup": 1.0065595577299418,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 15167714,
+          "candidate_cycles": 15169473,
+          "reduction_percent": -0.011597001367509963,
+          "speedup": 0.9998840434338094,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 29387858,
+          "candidate_cycles": 29191687,
+          "reduction_percent": 0.6675239821833902,
+          "speedup": 1.006720098088199,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 60639500,
+          "candidate_cycles": 60672437,
+          "reduction_percent": -0.054316081102251834,
+          "speedup": 0.9994571340524858,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 117554296,
+          "candidate_cycles": 116748878,
+          "reduction_percent": 0.6851455262851475,
+          "speedup": 1.0068987215448872,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 117549523,
+          "candidate_cycles": 116740225,
+          "reduction_percent": 0.6884740825362601,
+          "speedup": 1.0069324690782462,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 470217372,
+          "candidate_cycles": 467029828,
+          "reduction_percent": 0.6778873324994892,
+          "speedup": 1.0068251400850567,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "小幅增量／组合来源",
+      "published_case_count": 24,
+      "source_hashes": {
+        "sink_glm04_prepare16_u10.mlir": "393810136bd0441e7dc897f8975c07e05e937c7ab599f193d885da315be00ee1",
+        "sink_glm04_prepare16_u10.helper.c": "1cd94af65d9352da48bc080e03ed61430d90fb4b2badb0178dbf45c318280808",
+        "sink_glm04_prepare16_u10.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm04_prepare16_u10.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3848142,
+        "s_large": 7353697,
+        "s_scale16k": 29191687,
+        "s_scale16k3": 15169473,
+        "s_scale256k": 467029828,
+        "s_scale64k": 116748878,
+        "s_scale64k3": 60672437,
+        "s_scale64kodd": 116740225
+      }
+    },
+    {
+      "variant": "sink_glm05_finish16pair",
+      "baseline": "sink_glm03_prepare16",
+      "title": "两个 m2 矩阵交错归一化",
+      "change": "替换短迭代双矩阵路径，使用两个完整 VL16/m2 向量及成对 softmax/归一化。",
+      "limits": "主要改善 R3；R20 SoA8 主路径保持，不把其微小差异当作算法收益。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 3849141,
+          "candidate_cycles": 3750984,
+          "reduction_percent": 2.5501014382169944,
+          "speedup": 1.0261683334293081,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 7401934,
+          "candidate_cycles": 7400918,
+          "reduction_percent": 0.013726142383868864,
+          "speedup": 1.0001372802671236,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 15167714,
+          "candidate_cycles": 14768926,
+          "reduction_percent": 2.629189870009416,
+          "speedup": 1.0270018280273054,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 29387858,
+          "candidate_cycles": 29382057,
+          "reduction_percent": 0.019739444773416288,
+          "speedup": 1.000197433419995,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 60639500,
+          "candidate_cycles": 59112102,
+          "reduction_percent": 2.5188169427518368,
+          "speedup": 1.0258390067062748,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 117554296,
+          "candidate_cycles": 117530192,
+          "reduction_percent": 0.020504567523419136,
+          "speedup": 1.0002050877275859,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 117549523,
+          "candidate_cycles": 117538411,
+          "reduction_percent": 0.009453037082932271,
+          "speedup": 1.0000945393076652,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm03_prepare16",
+          "baseline_cycles": 470217372,
+          "candidate_cycles": 470198571,
+          "reduction_percent": 0.00399836354833781,
+          "speedup": 1.0000399852342383,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 24,
+      "source_hashes": {
+        "sink_glm05_finish16pair.mlir": "393810136bd0441e7dc897f8975c07e05e937c7ab599f193d885da315be00ee1",
+        "sink_glm05_finish16pair.helper.c": "f23c872f060b31fd132b2e93e08d6d994ce7e49df25efefe6aa21ef319de02b3",
+        "sink_glm05_finish16pair.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm05_finish16pair.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3750984,
+        "s_large": 7400918,
+        "s_scale16k": 29382057,
+        "s_scale16k3": 14768926,
+        "s_scale256k": 470198571,
+        "s_scale64k": 117530192,
+        "s_scale64k3": 59112102,
+        "s_scale64kodd": 117538411
+      }
+    },
+    {
+      "variant": "sink_glm06_pair10",
+      "baseline": "sink_glm05_finish16pair",
+      "title": "双矩阵归一化与十次展开组合",
+      "change": "在 GLM05 上仅把 R20 展开次数 8 改为 10。",
+      "limits": "独立 R20 收益约 0.7%，R3 基本持平；是后续 R3 专用循环的直接基线。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm05_finish16pair",
+          "baseline_cycles": 3750984,
+          "candidate_cycles": 3748013,
+          "reduction_percent": 0.0792058830429562,
+          "speedup": 1.0007926866849182,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm05_finish16pair",
+          "baseline_cycles": 7400918,
+          "candidate_cycles": 7351678,
+          "reduction_percent": 0.6653228694062007,
+          "speedup": 1.0066977906268473,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm05_finish16pair",
+          "baseline_cycles": 14768926,
+          "candidate_cycles": 14770040,
+          "reduction_percent": -0.007542863983474492,
+          "speedup": 0.9999245770492159,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm05_finish16pair",
+          "baseline_cycles": 29382057,
+          "candidate_cycles": 29181817,
+          "reduction_percent": 0.6815043616585456,
+          "speedup": 1.006861807131475,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm05_finish16pair",
+          "baseline_cycles": 59112102,
+          "candidate_cycles": 59075022,
+          "reduction_percent": 0.0627282717843463,
+          "speedup": 1.0006276764484319,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm05_finish16pair",
+          "baseline_cycles": 117530192,
+          "candidate_cycles": 116723870,
+          "reduction_percent": 0.6860552052871657,
+          "speedup": 1.0069079443647644,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm05_finish16pair",
+          "baseline_cycles": 117538411,
+          "candidate_cycles": 116749121,
+          "reduction_percent": 0.671516649991125,
+          "speedup": 1.0067605648182996,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm05_finish16pair",
+          "baseline_cycles": 470198571,
+          "candidate_cycles": 466958617,
+          "reduction_percent": 0.689060792573102,
+          "speedup": 1.00693841784271,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "小幅增量／组合来源",
+      "published_case_count": 24,
+      "source_hashes": {
+        "sink_glm06_pair10.mlir": "393810136bd0441e7dc897f8975c07e05e937c7ab599f193d885da315be00ee1",
+        "sink_glm06_pair10.helper.c": "5764b32b5092c96929e604a72057eed14250b72404ec229460efbc2f6958eb20",
+        "sink_glm06_pair10.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm06_pair10.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3748013,
+        "s_large": 7351678,
+        "s_scale16k": 29181817,
+        "s_scale16k3": 14770040,
+        "s_scale256k": 466958617,
+        "s_scale64k": 116723870,
+        "s_scale64k3": 59075022,
+        "s_scale64kodd": 116749121
+      }
+    },
+    {
+      "variant": "sink_glm10_specialize3",
+      "baseline": "sink_glm06_pair10",
+      "title": "三轮专用双矩阵循环",
+      "change": "增加 .sink3 段，公开 rounds==3 时使用常量轮数的双矩阵路径，保留其他轮数与尾部。",
+      "limits": "每两矩阵仍 12 次 m2 向量除法，向量类型配置移到批循环外，无向量 spill。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm06_pair10",
+          "baseline_cycles": 3748013,
+          "candidate_cycles": 3567174,
+          "reduction_percent": 4.824929902857861,
+          "speedup": 1.0506953123116507,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm06_pair10",
+          "baseline_cycles": 7351678,
+          "candidate_cycles": 7353033,
+          "reduction_percent": -0.018431166326925635,
+          "speedup": 0.9998157223012599,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm06_pair10",
+          "baseline_cycles": 14770040,
+          "candidate_cycles": 14057342,
+          "reduction_percent": 4.825294989045392,
+          "speedup": 1.050699342734921,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm06_pair10",
+          "baseline_cycles": 29181817,
+          "candidate_cycles": 29186304,
+          "reduction_percent": -0.01537601308376377,
+          "speedup": 0.9998462635077056,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm06_pair10",
+          "baseline_cycles": 59075022,
+          "candidate_cycles": 56238055,
+          "reduction_percent": 4.802312219198158,
+          "speedup": 1.0504456813095688,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm06_pair10",
+          "baseline_cycles": 116723870,
+          "candidate_cycles": 116759251,
+          "reduction_percent": -0.030311709164543635,
+          "speedup": 0.9996969747604839,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm06_pair10",
+          "baseline_cycles": 116749121,
+          "candidate_cycles": 116756976,
+          "reduction_percent": -0.006728102047123764,
+          "speedup": 0.99993272350596,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm06_pair10",
+          "baseline_cycles": 466958617,
+          "candidate_cycles": 467028780,
+          "reduction_percent": -0.015025528482752038,
+          "speedup": 0.9998497672884313,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 24,
+      "source_hashes": {
+        "sink_glm10_specialize3.mlir": "393810136bd0441e7dc897f8975c07e05e937c7ab599f193d885da315be00ee1",
+        "sink_glm10_specialize3.helper.c": "6e2ac1457499edfd90ae47f5d70a64d596944cb9622b2823fe4157184d67e090",
+        "sink_glm10_specialize3.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm10_specialize3.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3567174,
+        "s_large": 7353033,
+        "s_scale16k": 29186304,
+        "s_scale16k3": 14057342,
+        "s_scale256k": 467028780,
+        "s_scale64k": 116759251,
+        "s_scale64k3": 56238055,
+        "s_scale64kodd": 116756976
+      }
+    },
+    {
+      "variant": "sink_glm11_ame8",
+      "baseline": "sink_glm10_specialize3",
+      "title": "AME 每组八矩阵",
+      "change": "只把 AME 串行循环从四矩阵组改为八矩阵组，RVV helper 不变。",
+      "limits": "组8为34条指令，对照两组4共36条；仍一个 m0，不是八路并行 AME。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm10_specialize3",
+          "baseline_cycles": 3567174,
+          "candidate_cycles": 3484428,
+          "reduction_percent": 2.319651354265309,
+          "speedup": 1.023747369726107,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm10_specialize3",
+          "baseline_cycles": 7353033,
+          "candidate_cycles": 7269772,
+          "reduction_percent": 1.132335459394783,
+          "speedup": 1.0114530414433904,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm10_specialize3",
+          "baseline_cycles": 14057342,
+          "candidate_cycles": 13825081,
+          "reduction_percent": 1.6522398046515478,
+          "speedup": 1.0167999739025038,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm10_specialize3",
+          "baseline_cycles": 29186304,
+          "candidate_cycles": 28965595,
+          "reduction_percent": 0.7562074320886948,
+          "speedup": 1.0076196950209377,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm10_specialize3",
+          "baseline_cycles": 56238055,
+          "candidate_cycles": 55324076,
+          "reduction_percent": 1.625196675098383,
+          "speedup": 1.0165204566633883,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm10_specialize3",
+          "baseline_cycles": 116759251,
+          "candidate_cycles": 115856675,
+          "reduction_percent": 0.773023115744379,
+          "speedup": 1.0077904531612012,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm10_specialize3",
+          "baseline_cycles": 116756976,
+          "candidate_cycles": 115857990,
+          "reduction_percent": 0.7699634152909202,
+          "speedup": 1.0077593785288352,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm10_specialize3",
+          "baseline_cycles": 467028780,
+          "candidate_cycles": 463439102,
+          "reduction_percent": 0.7686202978754328,
+          "speedup": 1.007745738295514,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 33,
+      "source_hashes": {
+        "sink_glm11_ame8.mlir": "c12af993e73b034f23946e2b930593c75f69965ba6cf7380f54a9176482dc9fa",
+        "sink_glm11_ame8.helper.c": "6e2ac1457499edfd90ae47f5d70a64d596944cb9622b2823fe4157184d67e090",
+        "sink_glm11_ame8.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm11_ame8.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3484428,
+        "s_large": 7269772,
+        "s_scale16k": 28965595,
+        "s_scale16k3": 13825081,
+        "s_scale256k": 463439102,
+        "s_scale64k": 115856675,
+        "s_scale64k3": 55324076,
+        "s_scale64kodd": 115857990
+      }
+    },
+    {
+      "variant": "sink_glm13_ame16",
+      "baseline": "sink_glm11_ame8",
+      "title": "AME 每组十六矩阵",
+      "change": "AME 组8改组16，整数索引、单 m0、状态管理与 helper 不变。",
+      "limits": "每组66条，对照两组8共68条；独立大规模收益小于1%，保留作为组合来源。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 3484428,
+          "candidate_cycles": 3434062,
+          "reduction_percent": 1.445459627806917,
+          "speedup": 1.0146665960020524,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 7269772,
+          "candidate_cycles": 7218612,
+          "reduction_percent": 0.7037359631086092,
+          "speedup": 1.0070872350529436,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 13825081,
+          "candidate_cycles": 13737122,
+          "reduction_percent": 0.6362277371105457,
+          "speedup": 1.00640301512937,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 28965595,
+          "candidate_cycles": 28866719,
+          "reduction_percent": 0.3413567026674232,
+          "speedup": 1.0034252593791486,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 55324076,
+          "candidate_cycles": 54944361,
+          "reduction_percent": 0.6863467543497699,
+          "speedup": 1.0069109002832883,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 115856675,
+          "candidate_cycles": 115469166,
+          "reduction_percent": 0.33447274401755445,
+          "speedup": 1.0033559521855384,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 115857990,
+          "candidate_cycles": 115505057,
+          "reduction_percent": 0.30462551611675637,
+          "speedup": 1.003055563186294,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 463439102,
+          "candidate_cycles": 461861422,
+          "reduction_percent": 0.34042876252595533,
+          "speedup": 1.0034159163871452,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 42,
+      "source_hashes": {
+        "sink_glm13_ame16.mlir": "68df67d965bdff094650f3eec123914f5cf116e7b52e82ecf57146042257422f",
+        "sink_glm13_ame16.helper.c": "6e2ac1457499edfd90ae47f5d70a64d596944cb9622b2823fe4157184d67e090",
+        "sink_glm13_ame16.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm13_ame16.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3434062,
+        "s_large": 7218612,
+        "s_scale16k": 28866719,
+        "s_scale16k3": 13737122,
+        "s_scale256k": 461861422,
+        "s_scale64k": 115469166,
+        "s_scale64k3": 54944361,
+        "s_scale64kodd": 115505057
+      }
+    },
+    {
+      "variant": "sink_glm15_prepare4",
+      "baseline": "sink_glm11_ame8",
+      "title": "准备阶段每组四矩阵",
+      "change": "两个完整 m2 矩阵改为四个；先加载四个再存储，原双矩阵与奇数尾部保留。",
+      "limits": "准备循环45条/4矩阵，对照原两组共48条；不减少数学运算。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 3484428,
+          "candidate_cycles": 3384897,
+          "reduction_percent": 2.856451618457893,
+          "speedup": 1.0294044397805902,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 7269772,
+          "candidate_cycles": 7168844,
+          "reduction_percent": 1.3883241455165307,
+          "speedup": 1.0140786994388495,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 13825081,
+          "candidate_cycles": 13404988,
+          "reduction_percent": 3.0386295747561984,
+          "speedup": 1.0313385584530177,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 28965595,
+          "candidate_cycles": 28563593,
+          "reduction_percent": 1.3878603218749692,
+          "speedup": 1.014073929704852,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 55324076,
+          "candidate_cycles": 53750551,
+          "reduction_percent": 2.8441957168882497,
+          "speedup": 1.029274583622408,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 115856675,
+          "candidate_cycles": 114267941,
+          "reduction_percent": 1.3712925906081803,
+          "speedup": 1.0139035847333593,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 115857990,
+          "candidate_cycles": 114244193,
+          "reduction_percent": 1.3929095438303392,
+          "speedup": 1.0141258558323398,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm11_ame8",
+          "baseline_cycles": 463439102,
+          "candidate_cycles": 457062647,
+          "reduction_percent": 1.3758992222456015,
+          "speedup": 1.0139509431406237,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 44,
+      "source_hashes": {
+        "sink_glm15_prepare4.mlir": "c12af993e73b034f23946e2b930593c75f69965ba6cf7380f54a9176482dc9fa",
+        "sink_glm15_prepare4.helper.c": "6d3ab7653b5beba878b4810ded05687f3fd4750546632fdfb4bc01ce15e948c5",
+        "sink_glm15_prepare4.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm15_prepare4.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3384897,
+        "s_large": 7168844,
+        "s_scale16k": 28563593,
+        "s_scale16k3": 13404988,
+        "s_scale256k": 457062647,
+        "s_scale64k": 114267941,
+        "s_scale64k3": 53750551,
+        "s_scale64kodd": 114244193,
+        "s_scale64kodd3": 53702138
+      }
+    },
+    {
+      "variant": "sink_glm16_ame32",
+      "baseline": "sink_glm13_ame16",
+      "title": "AME 每组三十二矩阵",
+      "change": "组16改组32，helper 不变；指针加2048在汇编中拆成2047+1。",
+      "limits": "实际131条/32矩阵，对照两组16共132条；小幅增量，保留作为 GLM21 组成部分。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm13_ame16",
+          "baseline_cycles": 3434062,
+          "candidate_cycles": 3421542,
+          "reduction_percent": 0.3645828176660759,
+          "speedup": 1.0036591688776582,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm13_ame16",
+          "baseline_cycles": 7218612,
+          "candidate_cycles": 7205674,
+          "reduction_percent": 0.17923113196830637,
+          "speedup": 1.0017955294674725,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm13_ame16",
+          "baseline_cycles": 13737122,
+          "candidate_cycles": 13678602,
+          "reduction_percent": 0.42599898290194993,
+          "speedup": 1.0042782149813263,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm13_ame16",
+          "baseline_cycles": 28866719,
+          "candidate_cycles": 28812972,
+          "reduction_percent": 0.18619019362747807,
+          "speedup": 1.0018653750817514,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm13_ame16",
+          "baseline_cycles": 54944361,
+          "candidate_cycles": 54714610,
+          "reduction_percent": 0.4181521011774075,
+          "speedup": 1.0041990795511473,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm13_ame16",
+          "baseline_cycles": 115469166,
+          "candidate_cycles": 115239521,
+          "reduction_percent": 0.19887993302038745,
+          "speedup": 1.0019927625349987,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm13_ame16",
+          "baseline_cycles": 115505057,
+          "candidate_cycles": 115282943,
+          "reduction_percent": 0.19229807401419663,
+          "speedup": 1.0019266857196731,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm13_ame16",
+          "baseline_cycles": 461861422,
+          "candidate_cycles": 460949276,
+          "reduction_percent": 0.19749343776107803,
+          "speedup": 1.001978842461616,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "小幅增量／组合来源",
+      "published_case_count": 35,
+      "source_hashes": {
+        "sink_glm16_ame32.mlir": "2604a7d0dc6d94843173448f5e6034c317b90555dddc4e035d8d45af6fc64573",
+        "sink_glm16_ame32.helper.c": "6e2ac1457499edfd90ae47f5d70a64d596944cb9622b2823fe4157184d67e090",
+        "sink_glm16_ame32.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm16_ame32.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3421542,
+        "s_large": 7205674,
+        "s_scale16k": 28812972,
+        "s_scale16k3": 13678602,
+        "s_scale256k": 460949276,
+        "s_scale64k": 115239521,
+        "s_scale64k3": 54714610,
+        "s_scale64kodd": 115282943
+      }
+    },
+    {
+      "variant": "sink_glm18_ame16_prepare4",
+      "baseline": "sink_glm15_prepare4",
+      "title": "组16 AME 与四矩阵准备组合",
+      "change": "精确组合 GLM13 MLIR 与 GLM15 helper/flags，源文件逐字节复用。",
+      "limits": "组合单独验收；64K/20轮是当前已收录版本中最低周期，不把两项改动百分比相加。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 3384897,
+          "candidate_cycles": 3334385,
+          "reduction_percent": 1.4922758358673838,
+          "speedup": 1.0151488205471173,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 7168844,
+          "candidate_cycles": 7117379,
+          "reduction_percent": 0.7178981715880552,
+          "speedup": 1.0072308921584758,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 13404988,
+          "candidate_cycles": 13327478,
+          "reduction_percent": 0.5782176007915859,
+          "speedup": 1.005815804010331,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 28563593,
+          "candidate_cycles": 28463273,
+          "reduction_percent": 0.35121631931949177,
+          "speedup": 1.0035245419597387,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 53750551,
+          "candidate_cycles": 53335344,
+          "reduction_percent": 0.7724702208168992,
+          "speedup": 1.0077848377616163,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 114267941,
+          "candidate_cycles": 113778055,
+          "reduction_percent": 0.4287169224480907,
+          "speedup": 1.0043056281811111,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 114244193,
+          "candidate_cycles": 113843388,
+          "reduction_percent": 0.3508318361529325,
+          "speedup": 1.0035206699927097,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 457062647,
+          "candidate_cycles": 455357916,
+          "reduction_percent": 0.3729753483880734,
+          "speedup": 1.0037437166240017,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 33,
+      "source_hashes": {
+        "sink_glm18_ame16_prepare4.mlir": "68df67d965bdff094650f3eec123914f5cf116e7b52e82ecf57146042257422f",
+        "sink_glm18_ame16_prepare4.helper.c": "6d3ab7653b5beba878b4810ded05687f3fd4750546632fdfb4bc01ce15e948c5",
+        "sink_glm18_ame16_prepare4.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm18_ame16_prepare4.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3334385,
+        "s_large": 7117379,
+        "s_scale16k": 28463273,
+        "s_scale16k3": 13327478,
+        "s_scale256k": 455357916,
+        "s_scale64k": 113778055,
+        "s_scale64k3": 53335344,
+        "s_scale64kodd": 113843388
+      }
+    },
+    {
+      "variant": "sink_glm19_prepare8",
+      "baseline": "sink_glm15_prepare4",
+      "title": "准备阶段每组八矩阵",
+      "change": "准备主循环4改8个完整 m2 矩阵，保留4/2/1尾部，AME仍组8。",
+      "limits": "准备循环85条/8矩阵，对照两组4共90条；不是每个大规模用例都优于 GLM18。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 3384897,
+          "candidate_cycles": 3380170,
+          "reduction_percent": 0.1396497441428794,
+          "speedup": 1.0013984503737978,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 7168844,
+          "candidate_cycles": 7158182,
+          "reduction_percent": 0.1487269077134333,
+          "speedup": 1.0014894843411357,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 13404988,
+          "candidate_cycles": 13293853,
+          "reduction_percent": 0.8290570644300465,
+          "speedup": 1.0083598788101538,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 28563593,
+          "candidate_cycles": 28435407,
+          "reduction_percent": 0.4487740740459367,
+          "speedup": 1.0045079713471308,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 53750551,
+          "candidate_cycles": 53164062,
+          "reduction_percent": 1.091131140218451,
+          "speedup": 1.0110316815144786,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 114267941,
+          "candidate_cycles": 113788944,
+          "reduction_percent": 0.41918756547822983,
+          "speedup": 1.0042095214452469,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 114244193,
+          "candidate_cycles": 114047066,
+          "reduction_percent": 0.17254881392527321,
+          "speedup": 1.001728470594763,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 457062647,
+          "candidate_cycles": 454994243,
+          "reduction_percent": 0.4525427780144108,
+          "speedup": 1.0045460003765367,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 36,
+      "source_hashes": {
+        "sink_glm19_prepare8.mlir": "c12af993e73b034f23946e2b930593c75f69965ba6cf7380f54a9176482dc9fa",
+        "sink_glm19_prepare8.helper.c": "661e6c55b3f47c2d83b234440073df9d08e9729e57339aa2d826a57bcdaec360",
+        "sink_glm19_prepare8.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm19_prepare8.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3380170,
+        "s_large": 7158182,
+        "s_scale16k": 28435407,
+        "s_scale16k3": 13293853,
+        "s_scale256k": 454994243,
+        "s_scale64k": 113788944,
+        "s_scale64k3": 53164062,
+        "s_scale64kodd": 114047066
+      }
+    },
+    {
+      "variant": "sink_glm20_r3quad",
+      "baseline": "sink_glm15_prepare4",
+      "title": "三轮专用四矩阵循环",
+      "change": "R3 主路径两个 m2 矩阵改为四个，保留双矩阵与单矩阵尾部；准备仍4矩阵，AME仍组8。",
+      "limits": "160条/4矩阵对照两组2共164条；24次m2除法、48次gather保持，无向量spill。262K/R3尚未完成。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 3384897,
+          "candidate_cycles": 3219639,
+          "reduction_percent": 4.882216504667646,
+          "speedup": 1.0513281147358446,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 7168844,
+          "candidate_cycles": 7166266,
+          "reduction_percent": 0.035961167518779875,
+          "speedup": 1.0003597410422667,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 13404988,
+          "candidate_cycles": 12777489,
+          "reduction_percent": 4.681085876391683,
+          "speedup": 1.0491097272711407,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 28563593,
+          "candidate_cycles": 28566866,
+          "reduction_percent": -0.011458642475405668,
+          "speedup": 0.9998854267037903,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 53750551,
+          "candidate_cycles": 51092352,
+          "reduction_percent": 4.945435815160295,
+          "speedup": 1.0520273366941495,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 114267941,
+          "candidate_cycles": 114235189,
+          "reduction_percent": 0.028662457477902747,
+          "speedup": 1.0002867067519798,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd3",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 53702138,
+          "candidate_cycles": 51081196,
+          "reduction_percent": 4.880517047570806,
+          "speedup": 1.0513093311284254,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 38,
+      "source_hashes": {
+        "sink_glm20_r3quad.mlir": "c12af993e73b034f23946e2b930593c75f69965ba6cf7380f54a9176482dc9fa",
+        "sink_glm20_r3quad.helper.c": "6c67479ed4eb7843222db75f97e99055d49e5e245e46f32c60e9068905264ddd",
+        "sink_glm20_r3quad.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm20_r3quad.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3219639,
+        "s_large": 7166266,
+        "s_scale16k": 28566866,
+        "s_scale16k3": 12777489,
+        "s_scale64k": 114235189,
+        "s_scale64k3": 51092352,
+        "s_scale64kodd3": 51081196
+      }
+    },
+    {
+      "variant": "sink_glm21_ame32_prepare8",
+      "baseline": "sink_glm19_prepare8",
+      "title": "组32 AME 与八矩阵准备组合",
+      "change": "精确组合 GLM16 MLIR 与 GLM19 helper/flags；不含 GLM20 的 R3 四矩阵路径。",
+      "limits": "基础31项、原126两轮、主路径压力与固定16K已验收。64K扩展暂停，未纳入本次验收表。",
+      "comparisons": [
+        {
+          "case": "s_batch3",
+          "baseline": "sink_glm19_prepare8",
+          "baseline_cycles": 3380170,
+          "candidate_cycles": 3293885,
+          "reduction_percent": 2.5526822615430587,
+          "speedup": 1.026195510772234,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_large",
+          "baseline": "sink_glm19_prepare8",
+          "baseline_cycles": 7158182,
+          "candidate_cycles": 7093452,
+          "reduction_percent": 0.9042798855910621,
+          "speedup": 1.0091253172644292,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k3",
+          "baseline": "sink_glm19_prepare8",
+          "baseline_cycles": 13293853,
+          "candidate_cycles": 13182597,
+          "reduction_percent": 0.8368980761258605,
+          "speedup": 1.0084396117092862,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale16k",
+          "baseline": "sink_glm19_prepare8",
+          "baseline_cycles": 28435407,
+          "candidate_cycles": 28327435,
+          "reduction_percent": 0.3797097048760371,
+          "speedup": 1.0038115699497678,
+          "bitwise_equal": true
+        }
+      ],
+      "role": "主要收益版本",
+      "published_case_count": 31,
+      "source_hashes": {
+        "sink_glm21_ame32_prepare8.mlir": "2604a7d0dc6d94843173448f5e6034c317b90555dddc4e035d8d45af6fc64573",
+        "sink_glm21_ame32_prepare8.helper.c": "661e6c55b3f47c2d83b234440073df9d08e9729e57339aa2d826a57bcdaec360",
+        "sink_glm21_ame32_prepare8.flags.json": "bc36022cbc72c07d349ab7608f16941f61973ec8a0b6f27beac3de0db40bbd4e",
+        "sink_glm21_ame32_prepare8.helper.flags.json": "f3c4b4e09adfdff7a83c2c97d47edc0b89f364f643425508b8454c339328b6b4",
+        "riscv_vector.h": "b46793a5e137910e5250acc97e802312357c73a93bb7e4ad50c91f9bb785b3db"
+      },
+      "ordinary_cycles": {
+        "s_batch3": 3293885,
+        "s_large": 7093452,
+        "s_scale16k": 28327435,
+        "s_scale16k3": 13182597
+      }
+    }
+  ],
+  "baseline_cycles": {
+    "s_batch3": 13877179,
+    "s_batch3_s2": 13877040,
+    "s_large": 73259130,
+    "s_large_s2": 73259130,
+    "s_scale16k": 301833032,
+    "s_scale16k3": 53748393,
+    "s_scale64k": 1207323956
+  },
+  "fixed_comparisons": [
+    {
+      "variant": "sink_rvvpre32_div_u4_sec64",
+      "baseline": "sink_rvvpre32_div",
+      "candidate": "sink_rvvpre32_div_u4_sec64",
+      "case": "s_scale16k3",
+      "baseline_cycles": 16713005,
+      "candidate_cycles": 16583609,
+      "reduction_percent": 0.7742234266070014,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div/s_scale16k3/20261126_160105_71475",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_scale16k3/20261126_163449_538883"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u4_sec64",
+      "baseline": "sink_rvvpre32_div",
+      "candidate": "sink_rvvpre32_div_u4_sec64",
+      "case": "s_scale16k",
+      "baseline_cycles": 34215209,
+      "candidate_cycles": 31215828,
+      "reduction_percent": 8.766221477706015,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div/s_scale16k/20261126_160252_820494",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_scale16k/20261126_163642_100269"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u4_sec64",
+      "baseline": "sink_rvvpre32_div_u4",
+      "candidate": "sink_rvvpre32_div_u4_sec64",
+      "case": "s_scale16k3",
+      "baseline_cycles": 17964323,
+      "candidate_cycles": 16583609,
+      "reduction_percent": 7.685867149015301,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4/s_scale16k3/20261126_161725_455797",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_scale16k3/20261126_163449_538883"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u4_sec64",
+      "baseline": "sink_rvvpre32_div_u4",
+      "candidate": "sink_rvvpre32_div_u4_sec64",
+      "case": "s_scale16k",
+      "baseline_cycles": 31549822,
+      "candidate_cycles": 31215828,
+      "reduction_percent": 1.058624039146716,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4/s_scale16k/20261126_161601_224925",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_scale16k/20261126_163642_100269"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u4_sec64",
+      "baseline": "sink_rvvpre32_div_sec64",
+      "candidate": "sink_rvvpre32_div_u4_sec64",
+      "case": "s_scale16k3",
+      "baseline_cycles": 16583959,
+      "candidate_cycles": 16583609,
+      "reduction_percent": 0.0021104731385279685,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_sec64/s_scale16k3/20261126_163403_567711",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_scale16k3/20261126_163449_538883"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u4_sec64",
+      "baseline": "sink_rvvpre32_div_sec64",
+      "candidate": "sink_rvvpre32_div_u4_sec64",
+      "case": "s_scale16k",
+      "baseline_cycles": 34496739,
+      "candidate_cycles": 31215828,
+      "reduction_percent": 9.510785932548583,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_sec64/s_scale16k/20261126_163539_619426",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_scale16k/20261126_163642_100269"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u8_sec64",
+      "baseline": "sink_rvvpre32_div",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u8_sec64",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 34215209,
+      "candidate_cycles": 30806304,
+      "reduction_percent": 9.963127800856043,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div/s_scale16k/20261126_160252_820494",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_scale16k/20261126_164646_53107"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u8_sec64",
+      "baseline": "sink_rvvpre32_div_u4_sec64",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u8_sec64",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 31215828,
+      "candidate_cycles": 30806304,
+      "reduction_percent": 1.3119113803420457,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_scale16k/20261126_163642_100269",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_scale16k/20261126_164646_53107"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u8_sec64",
+      "baseline": "sink_rvvpre32_div",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u8_sec64",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 16713005,
+      "candidate_cycles": 16583609,
+      "reduction_percent": 0.7742234266070014,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div/s_scale16k3/20261126_160105_71475",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_scale16k3/20261126_165431_562080"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u8_sec64",
+      "baseline": "sink_rvvpre32_div_u4_sec64",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u8_sec64",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 16583609,
+      "candidate_cycles": 16583609,
+      "reduction_percent": 0.0,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_scale16k3/20261126_163449_538883",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_scale16k3/20261126_165431_562080"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u8_sec64",
+      "baseline": "sink_rvvpre32_div_u4_sec64",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u8_sec64",
+      "case": "s_tail20",
+      "config": [
+        "sink",
+        17,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 37349,
+      "candidate_cycles": 37177,
+      "reduction_percent": 0.4605210313529118,
+      "max_abs_error": 1.1920928955078125e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_tail20/20261126_163212_856329",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_tail20/20261126_164412_29950"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u10_sec64",
+      "baseline": "sink_rvvpre32_div",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u10_sec64",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 34215209,
+      "candidate_cycles": 30603353,
+      "reduction_percent": 10.556287994616664,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div/s_scale16k/20261126_160252_820494",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u10_sec64/s_scale16k/20261126_165743_699760"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u10_sec64",
+      "baseline": "sink_rvvpre32_div_u4_sec64",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u10_sec64",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 31215828,
+      "candidate_cycles": 30603353,
+      "reduction_percent": 1.9620655265014886,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_scale16k/20261126_163642_100269",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u10_sec64/s_scale16k/20261126_165743_699760"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u10_sec64",
+      "baseline": "sink_rvvpre32_div_u8_sec64",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u10_sec64",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 30806304,
+      "candidate_cycles": 30603353,
+      "reduction_percent": 0.6587969786963077,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_scale16k/20261126_164646_53107",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u10_sec64/s_scale16k/20261126_165743_699760"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u10_sec64",
+      "baseline": "sink_rvvpre32_div",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u10_sec64",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 16713005,
+      "candidate_cycles": 16581661,
+      "reduction_percent": 0.7858790205591437,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div/s_scale16k3/20261126_160105_71475",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u10_sec64/s_scale16k3/20261126_171223_990167"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u10_sec64",
+      "baseline": "sink_rvvpre32_div_u4_sec64",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u10_sec64",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 16583609,
+      "candidate_cycles": 16581661,
+      "reduction_percent": 0.011746538404278084,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_scale16k3/20261126_163449_538883",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u10_sec64/s_scale16k3/20261126_171223_990167"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u10_sec64",
+      "baseline": "sink_rvvpre32_div_u8_sec64",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u10_sec64",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 16583609,
+      "candidate_cycles": 16581661,
+      "reduction_percent": 0.011746538404278084,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_scale16k3/20261126_165431_562080",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u10_sec64/s_scale16k3/20261126_171223_990167"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u10_sec64",
+      "baseline": "sink_rvvpre32_div_u8_sec64",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u10_sec64",
+      "case": "s_stress256r20",
+      "config": [
+        "sink",
+        256,
+        0,
+        0,
+        0,
+        20,
+        "stress_pool"
+      ],
+      "baseline_cycles": 491953,
+      "candidate_cycles": 489262,
+      "reduction_percent": 0.5470034739090912,
+      "max_abs_error": 1.7881393432617188e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_stress256r20/20261126_164417_385223",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u10_sec64/s_stress256r20/20261126_165354_298952"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u10_sec64",
+      "baseline": "sink_rvvpre32_div_u4_sec64",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u10_sec64",
+      "case": "s_tail20",
+      "config": [
+        "sink",
+        17,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 37349,
+      "candidate_cycles": 36702,
+      "reduction_percent": 1.7323087632868384,
+      "max_abs_error": 1.1920928955078125e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u4_sec64/s_tail20/20261126_163212_856329",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u10_sec64/s_tail20/20261126_165347_935228"
+    },
+    {
+      "variant": "sink_rvvpre32_div_u10_sec64",
+      "baseline": "sink_rvvpre32_div_u8_sec64",
+      "scope": "fixed",
+      "candidate": "sink_rvvpre32_div_u10_sec64",
+      "case": "s_tail20",
+      "config": [
+        "sink",
+        17,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 37177,
+      "candidate_cycles": 36702,
+      "reduction_percent": 1.2776716787260889,
+      "max_abs_error": 1.1920928955078125e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_tail20/20261126_164412_29950",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u10_sec64/s_tail20/20261126_165347_935228"
+    },
+    {
+      "variant": "sink_glm01_inplace4",
+      "baseline": "sink_rvvpre32_div_u8_sec64",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 30806304,
+      "candidate_cycles": 29495268,
+      "reduction_percent": 4.255739344778265,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_scale16k/20261126_164646_53107",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm01_inplace4/s_scale16k/20261127_151539_564187"
+    },
+    {
+      "variant": "sink_glm01_inplace4",
+      "baseline": "sink_rvvpre32_div_u8_sec64",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 16583609,
+      "candidate_cycles": 15275817,
+      "reduction_percent": 7.8860518238219495,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_scale16k3/20261126_165431_562080",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm01_inplace4/s_scale16k3/20261127_151501_671190"
+    },
+    {
+      "variant": "sink_glm01_inplace4",
+      "baseline": "sink_rvvpre32_div_u8_sec64",
+      "scope": "fixed",
+      "case": "s_tail20",
+      "config": [
+        "sink",
+        17,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 37177,
+      "candidate_cycles": 35655,
+      "reduction_percent": 4.093929042149713,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 1.1920928955078125e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_tail20/20261126_164412_29950",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm01_inplace4/s_tail20/20261127_151457_610165"
+    },
+    {
+      "variant": "sink_glm03_prepare16",
+      "baseline": "sink_glm01_inplace4",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 29495268,
+      "candidate_cycles": 29392043,
+      "reduction_percent": 0.34997139202125327,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm01_inplace4/s_scale16k/20261127_151539_564187",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm03_prepare16/s_scale16k/20261127_153517_960448"
+    },
+    {
+      "variant": "sink_glm03_prepare16",
+      "baseline": "sink_glm01_inplace4",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 15275817,
+      "candidate_cycles": 15170858,
+      "reduction_percent": 0.6870925463430155,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm01_inplace4/s_scale16k3/20261127_151501_671190",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm03_prepare16/s_scale16k3/20261127_153427_355048"
+    },
+    {
+      "variant": "sink_glm03_prepare16",
+      "baseline": "sink_glm01_inplace4",
+      "scope": "fixed",
+      "case": "s_tail20",
+      "config": [
+        "sink",
+        17,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 35655,
+      "candidate_cycles": 35407,
+      "reduction_percent": 0.6955546206703134,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 1.1920928955078125e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm01_inplace4/s_tail20/20261127_151457_610165",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm03_prepare16/s_tail20/20261127_154027_193833"
+    },
+    {
+      "variant": "sink_glm04_prepare16_u10",
+      "baseline": "sink_glm03_prepare16",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 29392043,
+      "candidate_cycles": 29191098,
+      "reduction_percent": 0.6836714276717726,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm03_prepare16/s_scale16k/20261127_153517_960448",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm04_prepare16_u10/s_scale16k/20261127_154534_765937"
+    },
+    {
+      "variant": "sink_glm04_prepare16_u10",
+      "baseline": "sink_glm03_prepare16",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 15170858,
+      "candidate_cycles": 15171347,
+      "reduction_percent": -0.003223285064035686,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm03_prepare16/s_scale16k3/20261127_153427_355048",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm04_prepare16_u10/s_scale16k3/20261127_154443_604589"
+    },
+    {
+      "variant": "sink_glm04_prepare16_u10",
+      "baseline": "sink_glm03_prepare16",
+      "scope": "fixed",
+      "case": "s_tail20",
+      "config": [
+        "sink",
+        17,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 35407,
+      "candidate_cycles": 35345,
+      "reduction_percent": 0.175106617335552,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 1.1920928955078125e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm03_prepare16/s_tail20/20261127_154027_193833",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm04_prepare16_u10/s_tail20/20261127_154035_536171"
+    },
+    {
+      "variant": "sink_glm05_finish16pair",
+      "baseline": "sink_glm03_prepare16",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 29392043,
+      "candidate_cycles": 29395043,
+      "reduction_percent": -0.010206844076821042,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm03_prepare16/s_scale16k/20261127_153517_960448",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm05_finish16pair/s_scale16k/20261127_160056_191608"
+    },
+    {
+      "variant": "sink_glm05_finish16pair",
+      "baseline": "sink_glm03_prepare16",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 15170858,
+      "candidate_cycles": 14783054,
+      "reduction_percent": 2.5562430285749116,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm03_prepare16/s_scale16k3/20261127_153427_355048",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm05_finish16pair/s_scale16k3/20261127_160018_539950"
+    },
+    {
+      "variant": "sink_glm05_finish16pair",
+      "baseline": "sink_glm03_prepare16",
+      "scope": "fixed",
+      "case": "s_tail20",
+      "config": [
+        "sink",
+        17,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 35407,
+      "candidate_cycles": 35587,
+      "reduction_percent": -0.5083740503290413,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 1.1920928955078125e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm03_prepare16/s_tail20/20261127_154027_193833",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm05_finish16pair/s_tail20/20261127_160235_296570"
+    },
+    {
+      "variant": "sink_glm06_pair10",
+      "baseline": "sink_glm05_finish16pair",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 29395043,
+      "candidate_cycles": 29190060,
+      "reduction_percent": 0.6973386635290901,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm05_finish16pair/s_scale16k/20261127_160056_191608",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm06_pair10/s_scale16k/20261127_160757_271926"
+    },
+    {
+      "variant": "sink_glm06_pair10",
+      "baseline": "sink_glm05_finish16pair",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 14783054,
+      "candidate_cycles": 14782122,
+      "reduction_percent": 0.006304515968080793,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm05_finish16pair/s_scale16k3/20261127_160018_539950",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm06_pair10/s_scale16k3/20261127_160710_792198"
+    },
+    {
+      "variant": "sink_glm06_pair10",
+      "baseline": "sink_glm05_finish16pair",
+      "scope": "fixed",
+      "case": "s_tail20",
+      "config": [
+        "sink",
+        17,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 35587,
+      "candidate_cycles": 35259,
+      "reduction_percent": 0.9216848849298853,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 1.1920928955078125e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm05_finish16pair/s_tail20/20261127_160235_296570",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm06_pair10/s_tail20/20261127_160241_357777"
+    },
+    {
+      "variant": "sink_glm10_specialize3",
+      "baseline": "sink_glm06_pair10",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 29190060,
+      "candidate_cycles": 29189536,
+      "reduction_percent": 0.0017951316304221088,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm06_pair10/s_scale16k/20261127_160757_271926",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm10_specialize3/s_scale16k/20261127_165043_967197"
+    },
+    {
+      "variant": "sink_glm10_specialize3",
+      "baseline": "sink_glm06_pair10",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 14782122,
+      "candidate_cycles": 14048537,
+      "reduction_percent": 4.962650152664139,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm06_pair10/s_scale16k3/20261127_160710_792198",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm10_specialize3/s_scale16k3/20261127_165005_360850"
+    },
+    {
+      "variant": "sink_glm10_specialize3",
+      "baseline": "sink_glm06_pair10",
+      "scope": "fixed",
+      "case": "s_tail20",
+      "config": [
+        "sink",
+        17,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 35259,
+      "candidate_cycles": 35245,
+      "reduction_percent": 0.0397061743101057,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 1.1920928955078125e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm06_pair10/s_tail20/20261127_160241_357777",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm10_specialize3/s_tail20/20261127_170723_878567"
+    },
+    {
+      "variant": "sink_glm11_ame8",
+      "baseline": "sink_glm10_specialize3",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 29189536,
+      "candidate_cycles": 28965199,
+      "reduction_percent": 0.7685528128984265,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm10_specialize3/s_scale16k/20261127_165043_967197",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm11_ame8/s_scale16k/20261127_170802_140670"
+    },
+    {
+      "variant": "sink_glm11_ame8",
+      "baseline": "sink_glm10_specialize3",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 14048537,
+      "candidate_cycles": 13824362,
+      "reduction_percent": 1.5957177605041672,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm10_specialize3/s_scale16k3/20261127_165005_360850",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm11_ame8/s_scale16k3/20261127_170723_590997"
+    },
+    {
+      "variant": "sink_glm11_ame8",
+      "baseline": "sink_glm10_specialize3",
+      "scope": "fixed",
+      "case": "s_tail20",
+      "config": [
+        "sink",
+        17,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 35245,
+      "candidate_cycles": 34912,
+      "reduction_percent": 0.9448148673570689,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 1.1920928955078125e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm10_specialize3/s_tail20/20261127_170723_878567",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm11_ame8/s_tail20/20261127_173227_429739"
+    },
+    {
+      "variant": "sink_glm13_ame16",
+      "baseline": "sink_glm11_ame8",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 28965199,
+      "candidate_cycles": 28878650,
+      "reduction_percent": 0.2988034019721364,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm11_ame8/s_scale16k/20261127_170802_140670",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm13_ame16/s_scale16k/20261127_173331_714988"
+    },
+    {
+      "variant": "sink_glm13_ame16",
+      "baseline": "sink_glm11_ame8",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 13824362,
+      "candidate_cycles": 13727493,
+      "reduction_percent": 0.7007122643345132,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm11_ame8/s_scale16k3/20261127_170723_590997",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm13_ame16/s_scale16k3/20261127_173252_156430"
+    },
+    {
+      "variant": "sink_glm15_prepare4",
+      "baseline": "sink_glm11_ame8",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 28965199,
+      "candidate_cycles": 28560837,
+      "reduction_percent": 1.3960270046824097,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm11_ame8/s_scale16k/20261127_170802_140670",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm15_prepare4/s_scale16k/20261127_174200_385896"
+    },
+    {
+      "variant": "sink_glm15_prepare4",
+      "baseline": "sink_glm11_ame8",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 13824362,
+      "candidate_cycles": 13416142,
+      "reduction_percent": 2.95290299834452,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm11_ame8/s_scale16k3/20261127_170723_590997",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm15_prepare4/s_scale16k3/20261127_174125_506591"
+    },
+    {
+      "variant": "sink_glm16_ame32",
+      "baseline": "sink_glm13_ame16",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 28878650,
+      "candidate_cycles": 28822945,
+      "reduction_percent": 0.1928933658602472,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm13_ame16/s_scale16k/20261127_173331_714988",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm16_ame32/s_scale16k/20261127_174732_47830"
+    },
+    {
+      "variant": "sink_glm16_ame32",
+      "baseline": "sink_glm13_ame16",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 13727493,
+      "candidate_cycles": 13675402,
+      "reduction_percent": 0.37946477189971795,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm13_ame16/s_scale16k3/20261127_173252_156430",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm16_ame32/s_scale16k3/20261127_174654_256009"
+    },
+    {
+      "variant": "sink_glm18_ame16_prepare4",
+      "baseline": "sink_glm15_prepare4",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 28560837,
+      "candidate_cycles": 28465983,
+      "reduction_percent": 0.33211211562181875,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm15_prepare4/s_scale16k/20261127_174200_385896",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm18_ame16_prepare4/s_scale16k/20261127_180230_661024"
+    },
+    {
+      "variant": "sink_glm18_ame16_prepare4",
+      "baseline": "sink_glm15_prepare4",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 13416142,
+      "candidate_cycles": 13324492,
+      "reduction_percent": 0.6831323043539617,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm15_prepare4/s_scale16k3/20261127_174125_506591",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm18_ame16_prepare4/s_scale16k3/20261127_180147_148846"
+    },
+    {
+      "variant": "sink_glm19_prepare8",
+      "baseline": "sink_glm15_prepare4",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 28560837,
+      "candidate_cycles": 28447829,
+      "reduction_percent": 0.39567467858172556,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm15_prepare4/s_scale16k/20261127_174200_385896",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm19_prepare8/s_scale16k/20261127_180735_324632"
+    },
+    {
+      "variant": "sink_glm19_prepare8",
+      "baseline": "sink_glm15_prepare4",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 13416142,
+      "candidate_cycles": 13318991,
+      "reduction_percent": 0.7241351500304583,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm15_prepare4/s_scale16k3/20261127_174125_506591",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm19_prepare8/s_scale16k3/20261127_180655_738348"
+    },
+    {
+      "variant": "sink_glm20_r3quad",
+      "baseline": "sink_glm15_prepare4",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 28560837,
+      "candidate_cycles": 28535190,
+      "reduction_percent": 0.08979778848917652,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm15_prepare4/s_scale16k/20261127_174200_385896",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm20_r3quad/s_scale16k/20261127_182118_313583"
+    },
+    {
+      "variant": "sink_glm20_r3quad",
+      "baseline": "sink_glm15_prepare4",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 13416142,
+      "candidate_cycles": 12757366,
+      "reduction_percent": 4.910323698124241,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm15_prepare4/s_scale16k3/20261127_174125_506591",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm20_r3quad/s_scale16k3/20261127_182040_627526"
+    },
+    {
+      "variant": "sink_glm21_ame32_prepare8",
+      "baseline": "sink_glm19_prepare8",
+      "scope": "fixed",
+      "case": "s_scale16k",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 28447829,
+      "candidate_cycles": 28275270,
+      "reduction_percent": 0.6065805583969186,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm19_prepare8/s_scale16k/20261127_180735_324632",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm21_ame32_prepare8/s_scale16k/20261127_183538_326812"
+    },
+    {
+      "variant": "sink_glm21_ame32_prepare8",
+      "baseline": "sink_glm19_prepare8",
+      "scope": "fixed",
+      "case": "s_scale16k3",
+      "config": [
+        "sink",
+        16384,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 13318991,
+      "candidate_cycles": 13142964,
+      "reduction_percent": 1.3216241380446858,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm19_prepare8/s_scale16k3/20261127_180655_738348",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm21_ame32_prepare8/s_scale16k3/20261127_183502_260238"
+    }
+  ]
+}

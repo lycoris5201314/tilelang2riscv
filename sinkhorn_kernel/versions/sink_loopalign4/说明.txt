@@ -1,0 +1,8 @@
+Sinkhorn 第1轮候选：热点循环4字节对齐
+
+纯AME，算法、FP32、eps=1e-6和迭代次数均保持。MLIR与sink_finalstatus相同，变化只有LLVM llc参数-align-loops=4。
+目前N4096、3轮减少约3.1614%周期；20轮没有显著收益。两种轮数完整输出正确，126项原始3轮回归通过，另测17轮回退、20轮奇数批和空输入。更大规模正在验证。
+复现（WSL工作根目录）：
+.venv-cpu/bin/python -B work/sinkhorn-tuning/bench/bench.py sink_loopalign4 s_batch3
+
+这是当前无缓存gem5模型的结果，不表示真实芯片已获得相同加速。详细实验论证和失败/无收益结论见上级调优日志与reports。
