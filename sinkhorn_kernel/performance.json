@@ -1,5 +1,5 @@
 {
-  "snapshot": "2026-11-27 paused publication",
+  "snapshot": "2026-11-30 large-scale extension of Nov27 accepted versions",
   "unit": "complete-kernel median of three cycles",
   "main_cases": {
     "s_batch3": "4K / R3",
@@ -787,7 +787,7 @@
         }
       ],
       "role": "主要收益版本",
-      "published_case_count": 24,
+      "published_case_count": 26,
       "source_hashes": {
         "sink_rvvpre32_div_u8_sec64.mlir": "8998aa9c8a415a8a7cdf1c94d4d88456d69befb6722b323387d5c06016eca2ce",
         "sink_rvvpre32_div_u8_sec64.helper.c": "34f8825727eede0823911e17ce9748efbd2a6da7fe4640ffa1961dfdee6e62eb",
@@ -803,7 +803,9 @@
         "s_scale256k": 493190846,
         "s_scale64k": 123298585,
         "s_scale64k3": 66295485,
-        "s_scale64kodd": 123189009
+        "s_scale64kodd": 123189009,
+        "s_scale64kodd3": 66382751,
+        "s_scale256k3": 265494870
       }
     },
     {
@@ -1747,7 +1749,7 @@
         }
       ],
       "role": "主要收益版本",
-      "published_case_count": 44,
+      "published_case_count": 45,
       "source_hashes": {
         "sink_glm15_prepare4.mlir": "c12af993e73b034f23946e2b930593c75f69965ba6cf7380f54a9176482dc9fa",
         "sink_glm15_prepare4.helper.c": "6d3ab7653b5beba878b4810ded05687f3fd4750546632fdfb4bc01ce15e948c5",
@@ -1764,7 +1766,8 @@
         "s_scale64k": 114267941,
         "s_scale64k3": 53750551,
         "s_scale64kodd": 114244193,
-        "s_scale64kodd3": 53702138
+        "s_scale64kodd3": 53702138,
+        "s_scale256k3": 215041875
       }
     },
     {
@@ -2136,10 +2139,19 @@
           "reduction_percent": 4.880517047570806,
           "speedup": 1.0513093311284254,
           "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k3",
+          "baseline": "sink_glm15_prepare4",
+          "baseline_cycles": 215041875,
+          "candidate_cycles": 204365347,
+          "reduction_percent": 4.964859983665972,
+          "speedup": 1.052242359855656,
+          "bitwise_equal": true
         }
       ],
       "role": "主要收益版本",
-      "published_case_count": 38,
+      "published_case_count": 39,
       "source_hashes": {
         "sink_glm20_r3quad.mlir": "c12af993e73b034f23946e2b930593c75f69965ba6cf7380f54a9176482dc9fa",
         "sink_glm20_r3quad.helper.c": "6c67479ed4eb7843222db75f97e99055d49e5e245e46f32c60e9068905264ddd",
@@ -2154,7 +2166,8 @@
         "s_scale16k3": 12777489,
         "s_scale64k": 114235189,
         "s_scale64k3": 51092352,
-        "s_scale64kodd3": 51081196
+        "s_scale64kodd3": 51081196,
+        "s_scale256k3": 204365347
       }
     },
     {
@@ -2199,10 +2212,46 @@
           "reduction_percent": 0.3797097048760371,
           "speedup": 1.0038115699497678,
           "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k3",
+          "baseline": "sink_glm19_prepare8",
+          "baseline_cycles": 53164062,
+          "candidate_cycles": 52627226,
+          "reduction_percent": 1.0097723533615621,
+          "speedup": 1.010200727661382,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64k",
+          "baseline": "sink_glm19_prepare8",
+          "baseline_cycles": 113788944,
+          "candidate_cycles": 113271506,
+          "reduction_percent": 0.4547348642237158,
+          "speedup": 1.0045681214832616,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale64kodd",
+          "baseline": "sink_glm19_prepare8",
+          "baseline_cycles": 114047066,
+          "candidate_cycles": 113517828,
+          "reduction_percent": 0.46405227119126413,
+          "speedup": 1.0046621575599561,
+          "bitwise_equal": true
+        },
+        {
+          "case": "s_scale256k",
+          "baseline": "sink_glm19_prepare8",
+          "baseline_cycles": 454994243,
+          "candidate_cycles": 453152804,
+          "reduction_percent": 0.4047169889136378,
+          "speedup": 1.0040636160335885,
+          "bitwise_equal": true
         }
       ],
       "role": "主要收益版本",
-      "published_case_count": 31,
+      "published_case_count": 35,
       "source_hashes": {
         "sink_glm21_ame32_prepare8.mlir": "2604a7d0dc6d94843173448f5e6034c317b90555dddc4e035d8d45af6fc64573",
         "sink_glm21_ame32_prepare8.helper.c": "661e6c55b3f47c2d83b234440073df9d08e9729e57339aa2d826a57bcdaec360",
@@ -2214,7 +2263,11 @@
         "s_batch3": 3293885,
         "s_large": 7093452,
         "s_scale16k": 28327435,
-        "s_scale16k3": 13182597
+        "s_scale16k3": 13182597,
+        "s_scale64k3": 52627226,
+        "s_scale64k": 113271506,
+        "s_scale64kodd": 113517828,
+        "s_scale256k": 453152804
       }
     }
   ],

@@ -606,6 +606,66 @@
       "median_cycles": 8074,
       "max_abs_error": 2.60770320892334e-08,
       "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm21_ame32_prepare8/s_two20/20261127_182530_797732"
+    },
+    {
+      "case": "s_scale64k3",
+      "config": [
+        "sink",
+        65536,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "median_cycles": 52627226,
+      "max_abs_error": 2.384185791015625e-07,
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm21_ame32_prepare8/s_scale64k3/20261127_184400_675867"
+    },
+    {
+      "case": "s_scale64k",
+      "config": [
+        "sink",
+        65536,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "median_cycles": 113271506,
+      "max_abs_error": 2.384185791015625e-07,
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm21_ame32_prepare8/s_scale64k/20261127_184602_961187"
+    },
+    {
+      "case": "s_scale64kodd",
+      "config": [
+        "sink",
+        65537,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "median_cycles": 113517828,
+      "max_abs_error": 2.384185791015625e-07,
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm21_ame32_prepare8/s_scale64kodd/20261130_112029_457767"
+    },
+    {
+      "case": "s_scale256k",
+      "config": [
+        "sink",
+        262144,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "median_cycles": 453152804,
+      "max_abs_error": 2.980232238769531e-07,
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm21_ame32_prepare8/s_scale256k/20261130_112823_913061"
     }
   ],
   "comparisons": [
@@ -1268,7 +1328,97 @@
       "max_abs_error": 2.384185791015625e-07,
       "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm19_prepare8/s_scale16k3/20261127_180655_738348",
       "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm21_ame32_prepare8/s_scale16k3/20261127_183502_260238"
+    },
+    {
+      "scope": "ordinary",
+      "case": "s_scale256k",
+      "config": [
+        "sink",
+        262144,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 454994243,
+      "candidate_cycles": 453152804,
+      "reduction_percent": 0.4047169889136337,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.980232238769531e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm19_prepare8/s_scale256k/20261127_182057_819159",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm21_ame32_prepare8/s_scale256k/20261130_112823_913061"
+    },
+    {
+      "scope": "ordinary",
+      "case": "s_scale64k",
+      "config": [
+        "sink",
+        65536,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 113788944,
+      "candidate_cycles": 113271506,
+      "reduction_percent": 0.4547348642237159,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm19_prepare8/s_scale64k/20261127_181429_206482",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm21_ame32_prepare8/s_scale64k/20261127_184602_961187"
+    },
+    {
+      "scope": "ordinary",
+      "case": "s_scale64k3",
+      "config": [
+        "sink",
+        65536,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 53164062,
+      "candidate_cycles": 52627226,
+      "reduction_percent": 1.00977235336156,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm19_prepare8/s_scale64k3/20261127_181215_235612",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm21_ame32_prepare8/s_scale64k3/20261127_184400_675867"
+    },
+    {
+      "scope": "ordinary",
+      "case": "s_scale64kodd",
+      "config": [
+        "sink",
+        65537,
+        0,
+        0,
+        0,
+        20,
+        "mixed"
+      ],
+      "baseline_cycles": 114047066,
+      "candidate_cycles": 113517828,
+      "reduction_percent": 0.464052271191262,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm19_prepare8/s_scale64kodd/20261127_181749_754113",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm21_ame32_prepare8/s_scale64kodd/20261130_112029_457767"
     }
   ],
-  "scope": "AME+RVV mixed. Exact GLM16 group32 MLIR plus GLM19 eight-matrix preparation helper, sameflags. Compared to15 isolatesAMEgroup8->32. Numerical/composition speed measured, not summed. Larger scope only audited listed runs; layouts separate."
+  "scope": "AME+RVV mixed. Exact GLM16 group32 MLIR plus GLM19 eight-matrix preparation helper, sameflags. Compared to19 isolates AME group8->32. Numerical/composition speed measured, not summed. Larger scope only audited listed runs; layouts separate.",
+  "publication_scale_extension_20261130": {
+    "cases": [
+      "s_scale64k3",
+      "s_scale64k",
+      "s_scale64kodd",
+      "s_scale256k"
+    ],
+    "scope": "Additional complete-kernel ordinary-layout runs; same archived sources/flags/hardware/reference/tolerance; full packet and output rechecked.",
+    "source_snapshot_unchanged": true
+  }
 }

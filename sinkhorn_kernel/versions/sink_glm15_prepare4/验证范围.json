@@ -892,6 +892,21 @@
       "median_cycles": 7786,
       "max_abs_error": 2.60770320892334e-08,
       "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm15_prepare4/s_two20/20261127_173723_468573"
+    },
+    {
+      "case": "s_scale256k3",
+      "config": [
+        "sink",
+        262144,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "median_cycles": 215041875,
+      "max_abs_error": 2.384185791015625e-07,
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm15_prepare4/s_scale256k3/20261130_112714_492698"
     }
   ],
   "comparisons": [
@@ -1596,5 +1611,12 @@
       "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm15_prepare4/s_scale16k3/20261127_174125_506591"
     }
   ],
-  "scope": "AME+RVV mixed. Only GLM11 preparation main loop two->four fullm2 matrices; original pair/odd tails and FP math preserved. Other6functions normalized assembly unchanged, linked addresses not asserted. Same AME/state/flags. Larger-scale scope only listed audited results; layouts separate."
+  "scope": "AME+RVV mixed. Only GLM11 preparation main loop two->four fullm2 matrices; original pair/odd tails and FP math preserved. Other6functions normalized assembly unchanged, linked addresses not asserted. Same AME/state/flags. Larger-scale scope only listed audited results; layouts separate.",
+  "publication_scale_extension_20261130": {
+    "cases": [
+      "s_scale256k3"
+    ],
+    "scope": "Additional complete-kernel ordinary-layout runs; same archived sources/flags/hardware/reference/tolerance; full packet and output rechecked.",
+    "source_snapshot_unchanged": true
+  }
 }

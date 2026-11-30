@@ -489,6 +489,36 @@
       "cycles": 7861,
       "max_abs_error": 2.60770320892334e-08,
       "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvpre32_div_u8_sec64/s_two20/20261126_165110_1955"
+    },
+    {
+      "case": "s_scale64kodd3",
+      "config": [
+        "sink",
+        65537,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "median_cycles": 66382751,
+      "max_abs_error": 2.384185791015625e-07,
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvpre32_div_u8_sec64/s_scale64kodd3/20261127_183556_439584"
+    },
+    {
+      "case": "s_scale256k3",
+      "config": [
+        "sink",
+        262144,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "median_cycles": 265494870,
+      "max_abs_error": 2.384185791015625e-07,
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_rvvpre32_div_u8_sec64/s_scale256k3/20261127_184236_79194"
     }
   ],
   "fixed_runs": [
@@ -1628,5 +1658,13 @@
       "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_rvvpre32_div_u8_sec64/s_tail20/20261126_164412_29950"
     }
   ],
-  "scope": "AME+RVV mixed. Only R20 SoA8 unroll factor changed versus u4_sec64. Same FP32 and original mathematical operations. Ordinary and fixed addresses remain separate. No hardware extrapolation."
+  "scope": "AME+RVV mixed. Only R20 SoA8 unroll factor changed versus u4_sec64. Same FP32 and original mathematical operations. Ordinary and fixed addresses remain separate. No hardware extrapolation.",
+  "publication_scale_extension_20261130": {
+    "cases": [
+      "s_scale64kodd3",
+      "s_scale256k3"
+    ],
+    "scope": "Additional complete-kernel ordinary-layout runs; same archived sources/flags/hardware/reference/tolerance; full packet and output rechecked.",
+    "source_snapshot_unchanged": true
+  }
 }

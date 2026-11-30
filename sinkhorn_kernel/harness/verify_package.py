@@ -28,5 +28,5 @@ def main():
   for f in (P/'evidence/measurements'/variant).glob('*.json'):
    r=json.loads(f.read_text());assert r['passed'] and saved[r['case']]==r['median_cycles']
    assert sorted(r['cycles'])[1]==r['median_cycles']
- print(json.dumps({'package_files_verified':len(manifest['files']),'optimization_versions':26,'baseline_versions':1,'archived_runs_rechecked_at_publication':659,'new_simulations':0},ensure_ascii=False))
+ print(json.dumps({'package_files_verified':len(manifest['files']),'optimization_versions':26,'baseline_versions':1,'archived_runs_rechecked_at_publication':json.loads((P/'evidence/publication_recheck.json').read_text())['checked_runs'],'new_simulations':0},ensure_ascii=False))
 if __name__=='__main__':main()

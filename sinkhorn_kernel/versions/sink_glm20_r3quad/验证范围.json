@@ -975,6 +975,21 @@
       "median_cycles": 7729,
       "max_abs_error": 2.60770320892334e-08,
       "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm20_r3quad/s_two20/20261127_181720_534374"
+    },
+    {
+      "case": "s_scale256k3",
+      "config": [
+        "sink",
+        262144,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "median_cycles": 204365347,
+      "max_abs_error": 2.384185791015625e-07,
+      "run_dir": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm20_r3quad/s_scale256k3/20261130_115202_594950"
     }
   ],
   "comparisons": [
@@ -1777,7 +1792,34 @@
       "max_abs_error": 2.384185791015625e-07,
       "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm15_prepare4/s_scale16k3/20261127_174125_506591",
       "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/fixed_address/runs/sink_glm20_r3quad/s_scale16k3/20261127_182040_627526"
+    },
+    {
+      "scope": "ordinary",
+      "case": "s_scale256k3",
+      "config": [
+        "sink",
+        262144,
+        0,
+        0,
+        0,
+        3,
+        "mixed"
+      ],
+      "baseline_cycles": 215041875,
+      "candidate_cycles": 204365347,
+      "reduction_percent": 4.964859983665971,
+      "bitwise_equal_to_baseline": true,
+      "max_abs_error": 2.384185791015625e-07,
+      "baseline_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm15_prepare4/s_scale256k3/20261130_112714_492698",
+      "candidate_run": "/home/sun/RuYi_AI_RISCV/outputs/Sinkhorn_tuning/runs/sink_glm20_r3quad/s_scale256k3/20261130_115202_594950"
     }
   ],
-  "scope": "AME+RVV mixed. Only R3specialization main2->4fullm2 matrices with newinlinequadhelpers, originalpair/oddtail retained. Prepare4,AMEgroup8,R20/sourceflags unchanged. 10explicitR3boundarycases included. Other6functions normalizedasm unchanged; no linkedaddressclaim. Larger scope only auditedlistedruns,layouts separate."
+  "scope": "AME+RVV mixed. Only R3specialization main2->4fullm2 matrices with newinlinequadhelpers, originalpair/oddtail retained. Prepare4,AMEgroup8,R20/sourceflags unchanged. 10explicitR3boundarycases included. Other6functions normalizedasm unchanged; no linkedaddressclaim. Larger scope only auditedlistedruns,layouts separate.",
+  "publication_scale_extension_20261130": {
+    "cases": [
+      "s_scale256k3"
+    ],
+    "scope": "Additional complete-kernel ordinary-layout runs; same archived sources/flags/hardware/reference/tolerance; full packet and output rechecked.",
+    "source_snapshot_unchanged": true
+  }
 }
