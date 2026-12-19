@@ -1,0 +1,32 @@
+{
+  "id": 63,
+  "name": "rvv8masked",
+  "old": "r3/aux_rvv8masked",
+  "change": "撤去采样，对 8 路的有效编号做掩码读写，保留旧版代码块对齐",
+  "reason": "无效编号接近一半，跳过其计数槽访问可能抵消掩码成本",
+  "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+  "previous_best": {
+    "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+    "id": 59,
+    "name": "rvv8",
+    "score": 9.616072901894292,
+    "median": 836302,
+    "source": {
+      "count_helper.c": "f57f7ab6501bdb10936da212bd11c7d98d82d98faeb57cca21bfc3fbfbc94329",
+      "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+      "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+      "kernel.c": "3ca9cbaaa7e844d263796b5f41fedac16991386304a8b8e488543e20cbc54b71"
+    },
+    "path": "outputs/aux_fi_kernel/iterations/iter-000059",
+    "elf_sha256": "8cc781a2972b1df61f70cf27b173c14782de5a401018a71202195c4d40bc7b31",
+    "result_sha256": "074ee01a0b84549724a6fd6e2e8046d5b92230b14a7ac061d7fdca599e690393"
+  },
+  "started": "2026-12-19T16:59:50.267090+08:00",
+  "scope_sha256": "aed057b3fa339c22f92593945d58720bb62ff46c847b0c672c0ee311f5879704",
+  "original": {
+    "aux_rvv8masked.helper.c": "c68887d19fcfb4380289f366b9b121fb981122bbe490791b8455cfa129329c1a",
+    "aux_rvv8masked.mlir": "6c2ba9d223ea59e6ddf89d2d1157cd25515b19420248ee6bace32aa6b38e35c4"
+  },
+  "control": "pre-run best",
+  "case": "aux_send4001_ep8_e9_k2_q1"
+}
