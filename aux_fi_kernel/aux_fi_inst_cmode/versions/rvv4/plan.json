@@ -1,0 +1,31 @@
+{
+  "id": 58,
+  "name": "rvv4",
+  "old": "r3/aux_rvv4",
+  "change": "把标量更新换成 4 路 RVV 分散读写，每位专家保留 4 份私有计数，最后相加",
+  "reason": "同一批重复编号不会覆盖，需权衡额外读写和归约",
+  "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+  "previous_best": {
+    "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+    "id": 55,
+    "name": "direct4",
+    "score": 5.701195473322506,
+    "median": 1410571,
+    "source": {
+      "build.json": "fc10d6fc8e5afb55a9e18404aa531fab5082be6a890bccae1c1204a3c4e69973",
+      "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+      "kernel.c": "02357f26cfb22b052bb25693b5f9321ddb4d6d21100951d327c484da1effc51e"
+    },
+    "path": "outputs/aux_fi_kernel/iterations/iter-000055",
+    "elf_sha256": "d64a7eeefb6742f82ae4437f6e7832842ed2ecb341de273d3260a83b40ecca8c",
+    "result_sha256": "bb831d6a0a231355f4989db300f310f8573489ae05c2472d4efcbb9bc9ea90d0"
+  },
+  "started": "2026-12-19T16:58:02.841855+08:00",
+  "scope_sha256": "aed057b3fa339c22f92593945d58720bb62ff46c847b0c672c0ee311f5879704",
+  "original": {
+    "aux_rvv4.mlir": "da8fd6d5763a56605cb0ff2b28cf06e68a3c196ff7ba4a52de2798cca82f9b60",
+    "aux_rvv4.helper.c": "17bf53d0fed13b87111d07d4ef030ee6d3e14532f1bc18c68eb8a2bf1449e9c0"
+  },
+  "control": "pre-run best",
+  "case": "aux_send4001_ep8_e9_k2_q1"
+}
