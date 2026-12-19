@@ -1,0 +1,33 @@
+{
+  "contract": "bdlv1-mini-docs-20261203-v1",
+  "documents": {
+    "硬件信息.md": "5e7c52a6c23ac6208e5563ef9a8c0fd19c6292c3c98d773963e7f4d1fa6b678a",
+    "支持指令集.md": "d4dc1c65b666259648a6a058cfa31f244dde696e17d5fbf8fca4b9f1073221f5"
+  },
+  "status": "passed",
+  "tile": "Scalar ld (XLEN 64) or two e32 fields per ID. VLEN 256, LMUL<=4, NF*EMUL<=8, v0-v31. No matrix instructions.",
+  "resources": "Single hart, no SPM banks, no DMA, no shared state or events. Up to 32 i32 bins per expert; <=4KiB scratch for E9. Input 119968 B, output 36 B. 128MiB DDR.",
+  "order": "Synchronous, no async work. ROI fences in driver. No SFU approximations. FP32, atol 1e-7, rtol 1e-6. int32 counts <=14996.",
+  "actual": [
+    "vfcvt.f.x.v v8,v8",
+    "vfmul.vf v8,v8,fa4",
+    "vfmul.vf v8,v8,fa5",
+    "vle32.v v8,(a3)",
+    "vse32.v v8,(a2)",
+    "vsetvli a0,a5,e32,m2,ta,ma"
+  ],
+  "elf_loads": [
+    [
+      2147483648,
+      2147487380
+    ],
+    [
+      2147487424,
+      2147608032
+    ],
+    [
+      2147608032,
+      2154022192
+    ]
+  ]
+}
