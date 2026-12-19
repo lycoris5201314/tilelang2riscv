@@ -1,0 +1,2104 @@
+{
+  "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+  "base": 8041941,
+  "case": "aux_send4001_ep8_e9_k2_q1",
+  "rows": [
+    {
+      "id": 52,
+      "name": "bucket_scatter",
+      "old": "r1/aux_bucket_scatter",
+      "change": "按每四位专家建桶，凑满 16 条后分四列累加，末尾合并私有计数",
+      "reason": "直编版为每批重复清零和更新，将有效编号归组后可复用小计数表，代价是分桶搬运",
+      "cycles": [
+        3887383,
+        3882556,
+        3878571
+      ],
+      "median": 3882556,
+      "speedup": 2.071300710150736,
+      "previous": 50,
+      "previous_change": -0.5172115786474931,
+      "control": 50,
+      "control_reduction": 0.5172115786474931,
+      "accepted": true,
+      "milestone": true,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 298639,
+        "simOps": 298644,
+        "system.cpu.numCycles": 3882987,
+        "system.cpu.ipc": 0.07691,
+        "system.mem_ctrl.readReqs": 111076,
+        "system.mem_ctrl.writeReqs": 24259,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "fc10d6fc8e5afb55a9e18404aa531fab5082be6a890bccae1c1204a3c4e69973",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "3a55d325cf2e6b7d1a95e111493304604e2ad22786a1298e9a983a0450ddd3c8"
+      },
+      "elf_sha256": "6a80438a0b55b7205338a719036e295f650fac0e9066e5f0d9d0d1df3c826908",
+      "code_sha256": "66a900c2d7995777a2ddac4d63b4cada8f9bd988e97f47e50349a8091ba48520",
+      "guest_packet_hex": "17513b00000000003c3e3b0000000000ab2e3b0000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 53,
+      "name": "hist_normalize",
+      "old": "r1/aux_hist_normalize",
+      "change": "取消分桶与四列合并，单遍过滤负编号，直接建立整数直方图，末尾用 RVV 做 FP32 归一化",
+      "reason": "避免把每条有效路由先写入桶再读出",
+      "cycles": [
+        2095080,
+        2093751,
+        2090311
+      ],
+      "median": 2093751,
+      "speedup": 3.840925210304377,
+      "previous": 52,
+      "previous_change": -0.4607287055228566,
+      "control": 52,
+      "control_reduction": 0.4607287055228566,
+      "accepted": true,
+      "milestone": true,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 107519,
+        "simOps": 107524,
+        "system.cpu.numCycles": 2094168,
+        "system.cpu.ipc": 0.051342,
+        "system.mem_ctrl.readReqs": 61740,
+        "system.mem_ctrl.writeReqs": 7922,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "fc10d6fc8e5afb55a9e18404aa531fab5082be6a890bccae1c1204a3c4e69973",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "88bd2c6f4ebad170e3b5a14459370f19e63311ae5443dbac53a4ee6f325a935e"
+      },
+      "elf_sha256": "5ea7667dba27c82f88f45e7c5b7118e9d5060ed2393d684748fc10caac43b94a",
+      "code_sha256": "d68095f99305746de6c64901c6db61952ee14099aae1a52a9c1b3ca777625880",
+      "guest_packet_hex": "e8f71f0000000000b7f21f000000000047e51f0000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 54,
+      "name": "direct1",
+      "old": "r1/aux_direct1",
+      "change": "给无效编号单独留一个哨兵槽，顺序逐条更新",
+      "reason": "避免随机有效性分支，但无效路由也会读写计数表",
+      "cycles": [
+        2420544,
+        2420250,
+        2420241
+      ],
+      "median": 2420250,
+      "speedup": 3.3227728540440036,
+      "previous": 53,
+      "previous_change": 0.1559397464168375,
+      "control": 53,
+      "control_reduction": -0.1559397464168375,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 150100,
+        "simOps": 150105,
+        "system.cpu.numCycles": 2420644,
+        "system.cpu.ipc": 0.062008,
+        "system.mem_ctrl.readReqs": 75054,
+        "system.mem_ctrl.writeReqs": 15019,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "fc10d6fc8e5afb55a9e18404aa531fab5082be6a890bccae1c1204a3c4e69973",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "afe7b7d40b425c198c1ee1b8a52f12980e5e81a16e76d37e8dcd04805b1f3a2b"
+      },
+      "elf_sha256": "e4f5ecb528889100487354b67bc9972cf6028bb4eb97695532d96c2601129c73",
+      "code_sha256": "fe20a8ef86772745d2889ab169fdbceabef7794e8645bc5bab2aefd858fed21c",
+      "guest_packet_hex": "40ef2400000000001aee24000000000011ee240000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 55,
+      "name": "direct4",
+      "old": "r1/aux_direct4",
+      "change": "沿用哨兵，将连续四个编号预读后再顺序累计，保留标量尾部",
+      "reason": "减少分支与地址递推，给独立加载留出空间",
+      "cycles": [
+        1409400,
+        1410571,
+        1410795
+      ],
+      "median": 1410571,
+      "speedup": 5.701195473322506,
+      "previous": 54,
+      "previous_change": -0.41717963020349136,
+      "control": 53,
+      "control_reduction": 0.32629476953085634,
+      "accepted": true,
+      "milestone": true,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 138858,
+        "simOps": 138863,
+        "system.cpu.numCycles": 1410993,
+        "system.cpu.ipc": 0.098412,
+        "system.mem_ctrl.readReqs": 47859,
+        "system.mem_ctrl.writeReqs": 15020,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "fc10d6fc8e5afb55a9e18404aa531fab5082be6a890bccae1c1204a3c4e69973",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "02357f26cfb22b052bb25693b5f9321ddb4d6d21100951d327c484da1effc51e"
+      },
+      "elf_sha256": "d64a7eeefb6742f82ae4437f6e7832842ed2ecb341de273d3260a83b40ecca8c",
+      "code_sha256": "0cf3bd2ab52b80a36a5b5c37750724cb5729fd6291954bb2bb332509a79fe595",
+      "guest_packet_hex": "78811500000000000b86150000000000eb86150000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 56,
+      "name": "pointer16",
+      "old": "r2/aux_pointer16",
+      "change": "从每组 4 个编号扩大到 16 个，先全部读入再更新，用指针和剩余长度推进",
+      "reason": "减少循环控制，避免把展开宽度继续加大造成寄存器溢出",
+      "cycles": [
+        1412388,
+        1412371,
+        1412805
+      ],
+      "median": 1412388,
+      "speedup": 5.693861035352891,
+      "previous": 55,
+      "previous_change": 0.001288130834959711,
+      "control": 55,
+      "control_reduction": -0.001288130834959711,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 123895,
+        "simOps": 123900,
+        "system.cpu.numCycles": 1412797,
+        "system.cpu.ipc": 0.087695,
+        "system.mem_ctrl.readReqs": 36811,
+        "system.mem_ctrl.writeReqs": 15031,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "fc10d6fc8e5afb55a9e18404aa531fab5082be6a890bccae1c1204a3c4e69973",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "7fcf28d8d7a8d0585d619120086a9a66dbd12ecba6b40f65876b6cd80412910a"
+      },
+      "elf_sha256": "217fe23349ea5f01c6e960f75370c0d3a0ea18ac875a0a7882a66c412bf496d6",
+      "code_sha256": "bfeed0939f358cb1c8c5069edf1d3f493127eb8ba4795893ecca4c04cd317493",
+      "guest_packet_hex": "248d150000000000138d150000000000c58e150000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 57,
+      "name": "refined",
+      "old": "r3/aux_refined",
+      "change": "保留 16 路扫描，在大专家路径提取公共比例 E/(N×q)，用标量逐项乘",
+      "reason": "只有九个输出，测试省去向量配置和第二次乘法能否抵消标量循环开销",
+      "cycles": [
+        1414802,
+        1414696,
+        1414770
+      ],
+      "median": 1414770,
+      "speedup": 5.684274475709833,
+      "previous": 56,
+      "previous_change": 0.0016865054078625263,
+      "control": 55,
+      "control_reduction": -0.002976808682441323,
+      "accepted": false,
+      "milestone": false,
+      "error": 0.0,
+      "sample": {
+        "simInsts": 123945,
+        "simOps": 123945,
+        "system.cpu.numCycles": 1415132,
+        "system.cpu.ipc": 0.087585,
+        "system.mem_ctrl.readReqs": 36890,
+        "system.mem_ctrl.writeReqs": 15041,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "fc10d6fc8e5afb55a9e18404aa531fab5082be6a890bccae1c1204a3c4e69973",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "a764cb5315e16c5ce46e9c6774333d9edc1a939c70e6b784e5d35e28200042b6"
+      },
+      "elf_sha256": "e899135b989a98378f2c6269dee7857927009b4aa6adeb4e7c37c22c3027615d",
+      "code_sha256": "820feba2122d7f0fc1ca67313a69989b45f0fe15b699aed3e7feb3443825c02f",
+      "guest_packet_hex": "929615000000000028961500000000007296150000000000e6f8873fe80c873ff598803f86e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f86e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f86e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 58,
+      "name": "rvv4",
+      "old": "r3/aux_rvv4",
+      "change": "把标量更新换成 4 路 RVV 分散读写，每位专家保留 4 份私有计数，最后相加",
+      "reason": "同一批重复编号不会覆盖，需权衡额外读写和归约",
+      "cycles": [
+        1074964,
+        1075007,
+        1074339
+      ],
+      "median": 1074964,
+      "speedup": 7.481125879564339,
+      "previous": 57,
+      "previous_change": -0.24018462364907367,
+      "control": 55,
+      "control_reduction": 0.23792279863969978,
+      "accepted": true,
+      "milestone": true,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 56667,
+        "simOps": 105409,
+        "system.cpu.numCycles": 1075373,
+        "system.cpu.ipc": 0.052695,
+        "system.mem_ctrl.readReqs": 37829,
+        "system.mem_ctrl.writeReqs": 15087,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "1b54392b44cf077214e7b8084c225f694e124130f323b57f23b6a65217d80b53",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "ec76b77b8a077196ac6ad18a7f9311869a1171cfbb455a290bf4373f4eb326f4"
+      },
+      "elf_sha256": "8e149f48efd442107987e397801a269af38c178daf2e883e4f2d2aaabca58961",
+      "code_sha256": "0f89f68600c9d080695cbe2a0d9b4752bec05f65af9360496f6ae577526637ec",
+      "guest_packet_hex": "14671000000000003f67100000000000a364100000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 59,
+      "name": "rvv8",
+      "old": "r3/aux_rvv8",
+      "change": "计数宽度和每位专家的私有槽都从 4 增至 8",
+      "reason": "提高每次循环处理量，摊薄地址与分支成本",
+      "cycles": [
+        836302,
+        837013,
+        835876
+      ],
+      "median": 836302,
+      "speedup": 9.616072901894292,
+      "previous": 58,
+      "previous_change": -0.22201859783211342,
+      "control": 58,
+      "control_reduction": 0.22201859783211342,
+      "accepted": true,
+      "milestone": true,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 28850,
+        "simOps": 68209,
+        "system.cpu.numCycles": 836711,
+        "system.cpu.ipc": 0.03448,
+        "system.mem_ctrl.readReqs": 26712,
+        "system.mem_ctrl.writeReqs": 15153,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "f57f7ab6501bdb10936da212bd11c7d98d82d98faeb57cca21bfc3fbfbc94329",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "3ca9cbaaa7e844d263796b5f41fedac16991386304a8b8e488543e20cbc54b71"
+      },
+      "elf_sha256": "8cc781a2972b1df61f70cf27b173c14782de5a401018a71202195c4d40bc7b31",
+      "code_sha256": "cf3204260e78e84b5844ca2f6b601cc642f08669db7d5920a6d9b6ca4a3ff091",
+      "guest_packet_hex": "cec20c000000000095c50c000000000024c10c0000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 60,
+      "name": "adaptive8",
+      "old": "r3/aux_adaptive8",
+      "change": "长输入先分 128 桶轮转抽样，负值达到 86 则回到标量，否则走 8 路",
+      "reason": "当无效路由很多时避免为哨兵做向量读写",
+      "cycles": [
+        855079,
+        855629,
+        855036
+      ],
+      "median": 855079,
+      "speedup": 9.404909955688305,
+      "previous": 59,
+      "previous_change": 0.02245241551496946,
+      "control": 59,
+      "control_reduction": -0.02245241551496946,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 30781,
+        "simOps": 70140,
+        "system.cpu.numCycles": 855474,
+        "system.cpu.ipc": 0.035981,
+        "system.mem_ctrl.readReqs": 25342,
+        "system.mem_ctrl.writeReqs": 15152,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "f57f7ab6501bdb10936da212bd11c7d98d82d98faeb57cca21bfc3fbfbc94329",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "bed1edddf9e392f1b18617e928a3f2315f904b5fc8b86247e9aedfa58d5d9d87"
+      },
+      "elf_sha256": "eb2e88e3888d97c4bfeea3b5075f38126181302803d991a2b33be5ee556ba548",
+      "code_sha256": "0240757c0f459daba778551727d6d419d68f2f461c9844e6a31b4edb7807b7cb",
+      "guest_packet_hex": "270c0d00000000004d0e0d0000000000fc0b0d0000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 61,
+      "name": "adaptive8_t60",
+      "old": "r3/aux_adaptive8_t60",
+      "change": "抽样阈值从 86 降为 77，其他条件不变",
+      "reason": "更早转入标量，检查本例能否改变所选路径",
+      "cycles": [
+        855079,
+        855629,
+        855036
+      ],
+      "median": 855079,
+      "speedup": 9.404909955688305,
+      "previous": 60,
+      "previous_change": 0.0,
+      "control": 59,
+      "control_reduction": -0.02245241551496946,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 30781,
+        "simOps": 70140,
+        "system.cpu.numCycles": 855474,
+        "system.cpu.ipc": 0.035981,
+        "system.mem_ctrl.readReqs": 25342,
+        "system.mem_ctrl.writeReqs": 15152,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "f57f7ab6501bdb10936da212bd11c7d98d82d98faeb57cca21bfc3fbfbc94329",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "d3764b1bfdb5d29e8172f40a1d3f887f7a600cb0aeda63f9c87a90d84e7e75d4"
+      },
+      "elf_sha256": "c8f034f24ee4271235821bcc67c58679837387c2906f7cef6f36695a183bca13",
+      "code_sha256": "480305411acfaf7a87ac9d6dee2ba0530a0827632a1688219b0658762ca37231",
+      "guest_packet_hex": "270c0d00000000004d0e0d0000000000fc0b0d0000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 63,
+      "name": "rvv8masked",
+      "old": "r3/aux_rvv8masked",
+      "change": "撤去采样，对 8 路的有效编号做掩码读写，保留旧版代码块对齐",
+      "reason": "无效编号接近一半，跳过其计数槽访问可能抵消掩码成本",
+      "cycles": [
+        693792,
+        693384,
+        692818
+      ],
+      "median": 693384,
+      "speedup": 11.59810581149839,
+      "previous": 61,
+      "previous_change": -0.18909948671409305,
+      "control": 59,
+      "control_reduction": 0.17089281144849588,
+      "accepted": true,
+      "milestone": true,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 23378,
+        "simOps": 66485,
+        "system.cpu.numCycles": 693781,
+        "system.cpu.ipc": 0.033697,
+        "system.mem_ctrl.readReqs": 17748,
+        "system.mem_ctrl.writeReqs": 8059,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "047fd8ddeaed011e112dcd3fae8fd0157652503419b94b3218260e20767c8986",
+        "build.json": "2c35347365aee1e365a34c858cbf5abdc53f1e78bec65381a2b348df5a0bf4fb",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "0afb4f0bee82bb94963d9320ef86a4f6de22a0e198f0814bb3c7f3f8b64c6e11"
+      },
+      "elf_sha256": "d567bddbc46da4d96de2d80a2a1537de4502656922e4af25c915132635041482",
+      "code_sha256": "9cc892ca47430d3f0f7e060ba5aed0c143d9942e767a88f2685b4323052ac597",
+      "guest_packet_hex": "20960a000000000088940a000000000052920a0000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 64,
+      "name": "rvv8stack",
+      "old": "r3/aux_rvv8stack",
+      "change": "改为核内栈分配 8 份计数，恢复无掩码哨兵更新",
+      "reason": "隔离临时区放置与无条件更新的组合代价",
+      "cycles": [
+        834669,
+        834081,
+        834001
+      ],
+      "median": 834081,
+      "speedup": 9.641678685883026,
+      "previous": 63,
+      "previous_change": 0.20291353708767446,
+      "control": 63,
+      "control_reduction": -0.20291353708767446,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 28858,
+        "simOps": 68217,
+        "system.cpu.numCycles": 834495,
+        "system.cpu.ipc": 0.034581,
+        "system.mem_ctrl.readReqs": 26700,
+        "system.mem_ctrl.writeReqs": 15154,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "f57f7ab6501bdb10936da212bd11c7d98d82d98faeb57cca21bfc3fbfbc94329",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "dd803a3f81c71520ee6cec54aa5679625836b802ebae5d08a32e72c9618acc59"
+      },
+      "elf_sha256": "2b10af98565b5cf99c389a031655afb69cdc17cbb8b974d3e34d8dab5cc2f8c6",
+      "code_sha256": "ac720d4e0df4ec49aa9e4d840fba8359b91abfbf8055692d5d02fc90c842c9aa",
+      "guest_packet_hex": "6dbc0c000000000021ba0c0000000000d1b90c0000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 65,
+      "name": "rvv16stack",
+      "old": "r3/aux_rvv16stack",
+      "change": "保留栈上哨兵，批宽与私有计数翻倍到 16",
+      "reason": "降低循环次数，观察更宽的分散访问能否获益",
+      "cycles": [
+        821566,
+        820914,
+        820359
+      ],
+      "median": 820914,
+      "speedup": 9.79632580270284,
+      "previous": 64,
+      "previous_change": -0.01578623658853273,
+      "control": 63,
+      "control_reduction": -0.18392405939565948,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 15354,
+        "simOps": 63148,
+        "system.cpu.numCycles": 821300,
+        "system.cpu.ipc": 0.018695,
+        "system.mem_ctrl.readReqs": 22370,
+        "system.mem_ctrl.writeReqs": 15290,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "151ac3032f35b66504dad9459dcd19345a3b301b440a6024e8b8d46f84dd6368",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "b37908afd084011faa58fd3d892fffdd555d31a12eda98f713615b0574f02722"
+      },
+      "elf_sha256": "505b0183c5cb30a68f5f35f85cc15e82262a41e4304b3c6acfff8f9ebb232b06",
+      "code_sha256": "b0c9625df89186c2a9dcd70112fd8934754d40943b449458b5c4a90ab8c94e91",
+      "guest_packet_hex": "3e890c0000000000b2860c000000000087840c0000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 66,
+      "name": "rvv16stackmasked",
+      "old": "r3/aux_rvv16stackmasked",
+      "change": "每批仍读 16 个编号，用掩码阻止负编号的读写",
+      "reason": "减少无效路由对栈计数表的访问",
+      "cycles": [
+        645481,
+        645616,
+        645387
+      ],
+      "median": 645481,
+      "speedup": 12.458834574526593,
+      "previous": 65,
+      "previous_change": -0.21370448061550906,
+      "control": 63,
+      "control_reduction": 0.06908581680569492,
+      "accepted": true,
+      "milestone": true,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 12542,
+        "simOps": 57525,
+        "system.cpu.numCycles": 645876,
+        "system.cpu.ipc": 0.019419,
+        "system.mem_ctrl.readReqs": 16213,
+        "system.mem_ctrl.writeReqs": 8194,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "1be7e39635847bd9e236636ae47130eb5721920177fc904726c54219c9544bd9",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "4d7f2b3f4ce28185088f34a8ccfd483cf432d20e5e2d55278ea4b48c7d33a2a6"
+      },
+      "elf_sha256": "32124ceed9c261017f8d9afe3667f2c31c7a424eeec7c53f59561685738a4b62",
+      "code_sha256": "86421e2a9f5510b1fb37222f01e15aea9c5fb5834ceb83e852055b94c2c4d20c",
+      "guest_packet_hex": "69d9090000000000f0d90900000000000bd9090000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 67,
+      "name": "hybrid16",
+      "old": "r3/aux_hybrid16",
+      "change": "增加按专家数与总路由数选择标量或 16 路掩码路径的分派",
+      "reason": "短输入或小专家数时避免展开表的固定成本，E9 检验长输入代价",
+      "cycles": [
+        644256,
+        643861,
+        643942
+      ],
+      "median": 643942,
+      "speedup": 12.488610775504625,
+      "previous": 66,
+      "previous_change": -0.00238426847575679,
+      "control": 66,
+      "control_reduction": 0.00238426847575679,
+      "accepted": true,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 12548,
+        "simOps": 57531,
+        "system.cpu.numCycles": 644270,
+        "system.cpu.ipc": 0.019476,
+        "system.mem_ctrl.readReqs": 15272,
+        "system.mem_ctrl.writeReqs": 8197,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "1be7e39635847bd9e236636ae47130eb5721920177fc904726c54219c9544bd9",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "8b50b233c7193b1a073cdcdb8fff99061ef0a1884265ecd43c2466fec053e5be"
+      },
+      "elf_sha256": "42a4ae436ff5d0545c3b1fb955996ffccb4d79641356e36dc975f67851a2619a",
+      "code_sha256": "ba311990cfffdfe52c6704f6f70ca2e171e8b51697c5ff261402676aa1bde99a",
+      "guest_packet_hex": "a0d409000000000015d309000000000066d3090000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 68,
+      "name": "hybrid16_vzero",
+      "old": "r3/aux_hybrid16_vzero",
+      "change": "仅将 16 路分派版的直方图清零改为连续向量写入",
+      "reason": "降低每个私有槽逐个清零的启动成本",
+      "cycles": [
+        582554,
+        582375,
+        581909
+      ],
+      "median": 582375,
+      "speedup": 13.808870573084352,
+      "previous": 67,
+      "previous_change": -0.09560954247432218,
+      "control": 67,
+      "control_reduction": 0.09560954247432218,
+      "accepted": true,
+      "milestone": true,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 11831,
+        "simOps": 56848,
+        "system.cpu.numCycles": 582736,
+        "system.cpu.ipc": 0.020303,
+        "system.mem_ctrl.readReqs": 14802,
+        "system.mem_ctrl.writeReqs": 7956,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "1be7e39635847bd9e236636ae47130eb5721920177fc904726c54219c9544bd9",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "ad65de841480ab9eb6fc795c7b1be2ff3ef538eac5f8667d82353b0b5660ad5c"
+      },
+      "elf_sha256": "08002e09c30c85d9edf24818e87d47f76c0875f090c66d77c5f9ece4a57b1c41",
+      "code_sha256": "d06c76c10c6ff91d2798f5b6df657b4d36817faabe189648e6973572620ffa36",
+      "guest_packet_hex": "9ae3080000000000e7e208000000000015e1080000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 69,
+      "name": "hybrid16_preload2",
+      "old": "r3/aux_hybrid16_preload2",
+      "change": "相对原 hybrid16 预读两个 16 路批次后依次更新同一组槽，恢复逐项清零",
+      "reason": "让输入读取先行，依次更新可保持跨批重复计数正确",
+      "cycles": [
+        686693,
+        686674,
+        686561
+      ],
+      "median": 686674,
+      "speedup": 11.71143948948118,
+      "previous": 68,
+      "previous_change": 0.17909250912212915,
+      "control": 68,
+      "control_reduction": -0.17909250912212915,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 11718,
+        "simOps": 56653,
+        "system.cpu.numCycles": 687044,
+        "system.cpu.ipc": 0.017056,
+        "system.mem_ctrl.readReqs": 14384,
+        "system.mem_ctrl.writeReqs": 8195,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "d80e56677c99902af2b6c64c8e9f97c45593f9ac791c406104eb7442438865a7",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "e72ff55a3e7502b03fd146796afb525f78b8cc8a62b66c6b83db9c2b3a9ca21b"
+      },
+      "elf_sha256": "1e0ba7ea8da8854fd6c772bb126bf7aba84fa8c2f0d7be7554821ceb054b203e",
+      "code_sha256": "5f4b08ce04e94c1b6c6d98d4cb4e14619ff895bf28acd5d4ca285852b1164036",
+      "guest_packet_hex": "657a0a0000000000527a0a0000000000e1790a0000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 70,
+      "name": "rvv32stackmasked",
+      "old": "r3/aux_rvv32stackmasked",
+      "change": "取消分派及双批预读，一次处理 32 条，改用 32 份私有计数",
+      "reason": "尝试用更少的循环次数抵消更大的计数和归约开销",
+      "cycles": [
+        681089,
+        681147,
+        681383
+      ],
+      "median": 681147,
+      "speedup": 11.806469088170395,
+      "previous": 69,
+      "previous_change": -0.00804894316662641,
+      "control": 68,
+      "control_reduction": -0.1696020605280104,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 8171,
+        "simOps": 55918,
+        "system.cpu.numCycles": 681522,
+        "system.cpu.ipc": 0.011989,
+        "system.mem_ctrl.readReqs": 14645,
+        "system.mem_ctrl.writeReqs": 8474,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "c64033da27e57d88d8388f33577e90dcca498179d70df4aa94ef05f3db037c95",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "f232ef64ddfef8fd1c3eb2b2740de6862d25837500dc5828e0bcc2ecafbb0e02"
+      },
+      "elf_sha256": "1bd639bbbb7f7747015e3194c75634e1e517a9f8c9350e32ae2e7b802fa7437e",
+      "code_sha256": "576cde900309fa35b5826b3d5057b6099ce71fce66567500773f3a5b78d2eaa6",
+      "guest_packet_hex": "81640a0000000000bb640a0000000000a7650a0000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 71,
+      "name": "rvv32stackmasked_vzero",
+      "old": "r3/aux_rvv32stackmasked_vzero",
+      "change": "32 路掩码内核改用连续向量写零",
+      "reason": "计数表扩大后重新测量清零优化的收益",
+      "cycles": [
+        573246,
+        601849,
+        621189
+      ],
+      "median": 601849,
+      "speedup": 13.362057592519054,
+      "previous": 70,
+      "previous_change": -0.11641833554284176,
+      "control": 68,
+      "control_reduction": -0.033438935393861335,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 6729,
+        "simOps": 54544,
+        "system.cpu.numCycles": 602224,
+        "system.cpu.ipc": 0.011174,
+        "system.mem_ctrl.readReqs": 13695,
+        "system.mem_ctrl.writeReqs": 7999,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "f8ed8db099d0f0dccfa08ddd39d9da94e66bcbab83e2fa961945483f4cc67130",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "2378bc017b7b2edc9c28510c25d85993b310cc40593b560b26f859ae048933f7"
+      },
+      "elf_sha256": "e00c20ad4d96bb6af8906b2db5714a9fa39754e4901d33994118a99d1b2d8159",
+      "code_sha256": "84f572a3df0e134d56c41c84f19aab42f95d838aedbbc639198ba3a0c63139a4",
+      "guest_packet_hex": "3ebf080000000000f92e090000000000857a090000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 72,
+      "name": "rvv32direct",
+      "old": "r3/aux_rvv32direct",
+      "change": "直接以专家零对应槽为基址，去掉哨兵区初始化，保持掩码",
+      "reason": "给后续压紧实验提供共同对照，减少无用清零",
+      "cycles": [
+        584344,
+        618243,
+        628164
+      ],
+      "median": 618243,
+      "speedup": 13.00773482271534,
+      "previous": 71,
+      "previous_change": 0.027239390611266234,
+      "control": 68,
+      "control_reduction": -0.06158918222794596,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 6717,
+        "simOps": 54528,
+        "system.cpu.numCycles": 618618,
+        "system.cpu.ipc": 0.010858,
+        "system.mem_ctrl.readReqs": 13686,
+        "system.mem_ctrl.writeReqs": 7995,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "f8ed8db099d0f0dccfa08ddd39d9da94e66bcbab83e2fa961945483f4cc67130",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "d1d04e52f551c7070c5e7ce510d14ca451f4ef022ff2df99c18c6a54b5f196a3"
+      },
+      "elf_sha256": "8d0621353cba7bc8e38f1cf3d94878a196bf02004f850ed7b2462bd539ba5a83",
+      "code_sha256": "8b79702da887f88079db2d54f0a1fd8e5c5021378525081dc22ff8ff5d65fb70",
+      "guest_packet_hex": "98ea080000000000036f090000000000c495090000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 73,
+      "name": "rvv32compact",
+      "old": "r3/aux_rvv32compact",
+      "change": "压紧有效编号，按有效数动态设置向量长度，无掩码计数后恢复 VL",
+      "reason": "减少无效通道占用，代价是每批重新配置 VL",
+      "cycles": [
+        532948,
+        560001,
+        558082
+      ],
+      "median": 558082,
+      "speedup": 14.409963052024613,
+      "previous": 72,
+      "previous_change": -0.09730963391417291,
+      "control": 68,
+      "control_reduction": 0.04171367246190172,
+      "accepted": true,
+      "milestone": true,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 8589,
+        "simOps": 40318,
+        "system.cpu.numCycles": 558434,
+        "system.cpu.ipc": 0.015381,
+        "system.mem_ctrl.readReqs": 16532,
+        "system.mem_ctrl.writeReqs": 7997,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "1b8370d1055d130a0a50bda8c52c406774ec2f014b74bc153b764ffc6a07fa30",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "6076fb051ead2bb1e13489ebd93b1b6c0e598787ad9c3ec31ffd69ae9cc8cec1"
+      },
+      "elf_sha256": "55e35b2d167ca70531ea9f0dd37907be3701ba2c96d3f818db8bbd87c294cbd8",
+      "code_sha256": "491962f920f5eb2c40b2403cbe6160f6f0a2a0d3465d70fce9f6242cb9e2f6c4",
+      "guest_packet_hex": "d421080000000000818b0800000000000284080000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 74,
+      "name": "rvv32compactfixed",
+      "old": "r3/aux_rvv32compactfixed",
+      "change": "压紧后维持 VL=32，改用通道序号小于有效数的掩码",
+      "reason": "消除反复配置 VL，检验固定宽度额外操作的代价",
+      "cycles": [
+        515625,
+        544447,
+        543885
+      ],
+      "median": 543885,
+      "speedup": 14.786105518629858,
+      "previous": 73,
+      "previous_change": -0.02543891399471765,
+      "control": 73,
+      "control_reduction": 0.02543891399471765,
+      "accepted": true,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 8589,
+        "simOps": 59676,
+        "system.cpu.numCycles": 544223,
+        "system.cpu.ipc": 0.015782,
+        "system.mem_ctrl.readReqs": 13671,
+        "system.mem_ctrl.writeReqs": 7997,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "86c9011f0c4a42e19668f52120c64e5b084645183801cfad7a5cf78e9ae27cf7",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "ca02280e03e0920b0bcbff1af8157b943789cf472c21207fc8a030a80d4e1abc"
+      },
+      "elf_sha256": "98e4e2fe0bd8a7a7d8672c7e075c45ae248bea874588f7bef58467cff2e319cd",
+      "code_sha256": "138b00a9e6bfcc50d8d5359e1eb66317f0c3bee40b218166b37ae7f57775bbef",
+      "guest_packet_hex": "29de070000000000bf4e0800000000008d4c080000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 75,
+      "name": "rvv32compactthr",
+      "old": "r3/aux_rvv32compactthr",
+      "change": "空批直接跳过，1 到 5 个有效值时原位掩码，至少 6 个才压紧",
+      "reason": "有效数很少时省去压紧固定开销",
+      "cycles": [
+        522038,
+        547002,
+        547638
+      ],
+      "median": 547002,
+      "speedup": 14.701849353384448,
+      "previous": 74,
+      "previous_change": 0.005730990926390733,
+      "control": 74,
+      "control_reduction": -0.005730990926390733,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 10461,
+        "simOps": 62952,
+        "system.cpu.numCycles": 547377,
+        "system.cpu.ipc": 0.019111,
+        "system.mem_ctrl.readReqs": 13688,
+        "system.mem_ctrl.writeReqs": 7995,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "059101a518f6b59be4965c24579796a7d78978b9f1326fdc20110f1e2de0bbf4",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "b69a3bd2bd991fea4191dbdcda2ec9d00d2120bbb511a829124b1e1aa673cb6b"
+      },
+      "elf_sha256": "375b1f25123ce8aa09cc100c75d9fe019dd925f27e633d6122b472a6055b0ee2",
+      "code_sha256": "40e97d33856b782195b95daf0dbef0a5beadc9776d7087c7e4e2f72c371cbd52",
+      "guest_packet_hex": "36f7070000000000ba58080000000000365b080000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 76,
+      "name": "codex32_skipcompact",
+      "old": "r3/aux_codex32_skipcompact",
+      "change": "去掉 6 个有效值的分界，仅跳过全空批次",
+      "reason": "隔离额外条件判断和整批跳过的代价",
+      "cycles": [
+        518862,
+        545684,
+        544628
+      ],
+      "median": 544628,
+      "speedup": 14.765933811702666,
+      "previous": 75,
+      "previous_change": -0.004340020694622693,
+      "control": 74,
+      "control_reduction": -0.0013660976125466906,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 9057,
+        "simOps": 60144,
+        "system.cpu.numCycles": 544966,
+        "system.cpu.ipc": 0.016619,
+        "system.mem_ctrl.readReqs": 14139,
+        "system.mem_ctrl.writeReqs": 7997,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "1ed1fe894246393b942f61cd39e22e74766c82b36169b1ce15ac03b855080353",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "78d881bd5fde17cc03cb2694408a460b37b74abe0b25a81a3922285368e7689f"
+      },
+      "elf_sha256": "ff0ca2302f17274841240311889521a345d7b744f3acb63dd213fe395f9fc43d",
+      "code_sha256": "d738cac727ca9a757c8260368d79bc90869eb8b362653a2ed2f895c1d440e520",
+      "guest_packet_hex": "ceea0700000000009453080000000000744f080000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 77,
+      "name": "codex32_compactasm",
+      "old": "r3/aux_codex32_compactasm",
+      "change": "恢复每批压紧，以固定寄存器汇编显式生成有效掩码",
+      "reason": "建立尾部保持策略的同结构对照，和固定宽度实现重合时不重复认领收益",
+      "cycles": [
+        515625,
+        544447,
+        543885
+      ],
+      "median": 543885,
+      "speedup": 14.786105518629858,
+      "previous": 76,
+      "previous_change": -0.0013642339358240774,
+      "control": 74,
+      "control_reduction": 0.0,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 8589,
+        "simOps": 59676,
+        "system.cpu.numCycles": 544223,
+        "system.cpu.ipc": 0.015782,
+        "system.mem_ctrl.readReqs": 13671,
+        "system.mem_ctrl.writeReqs": 7997,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "aaf6564f9c95f6e4137a64603120d2104f9ab7c4f4cfc632129c4ebbbdab7a6c",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "29e7706e885bb737cd95eb8943a917b38a38da1d1dca06a64b86729daad9a2cf"
+      },
+      "elf_sha256": "98e4e2fe0bd8a7a7d8672c7e075c45ae248bea874588f7bef58467cff2e319cd",
+      "code_sha256": "138b00a9e6bfcc50d8d5359e1eb66317f0c3bee40b218166b37ae7f57775bbef",
+      "guest_packet_hex": "29de070000000000bf4e0800000000008d4c080000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 78,
+      "name": "codex32_tuasm",
+      "old": "r3/aux_codex32_tuasm",
+      "change": "压紧前填入负一，使用尾部保持策略，从压紧后的编号重建掩码",
+      "reason": "去掉显式有效数统计及其标量依赖",
+      "cycles": [
+        518445,
+        540692,
+        544226
+      ],
+      "median": 540692,
+      "speedup": 14.873423316786637,
+      "previous": 77,
+      "previous_change": -0.005870726348400912,
+      "control": 74,
+      "control_reduction": 0.005870726348400912,
+      "accepted": true,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 8121,
+        "simOps": 60612,
+        "system.cpu.numCycles": 541322,
+        "system.cpu.ipc": 0.015002,
+        "system.mem_ctrl.readReqs": 14156,
+        "system.mem_ctrl.writeReqs": 7995,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "76abdafbcb00ea3228455bb592b4cea0d9c49284ccdc4f7fd23deea87b3764a5",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "391b2687855502c5aff85f9b6b44fad9c2121cd3a7481c62b2c426177d75cf5e"
+      },
+      "elf_sha256": "dcf7b8b5dd2943fdea4fa7c10400461557f8b1f9e71c3b9274025955f45b0cf5",
+      "code_sha256": "61e5fc3649fc2b9e6d21a9ef96cdd2286c16a0c526ba74ee3c87f1027858a71b",
+      "guest_packet_hex": "2de90700000000001440080000000000e24d080000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 79,
+      "name": "codex32_tuskipmask",
+      "old": "r3/aux_codex32_tuskipmask",
+      "change": "在尾部保持基础上先查看有效掩码，空批直接跳过",
+      "reason": "连续无效块较多时省去整批压紧和访问，随机输入可能只增加分支",
+      "cycles": [
+        520375,
+        545931,
+        545429
+      ],
+      "median": 545429,
+      "speedup": 14.744249022329212,
+      "previous": 78,
+      "previous_change": 0.00876099516915363,
+      "control": 78,
+      "control_reduction": -0.00876099516915363,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 9057,
+        "simOps": 61548,
+        "system.cpu.numCycles": 545767,
+        "system.cpu.ipc": 0.016595,
+        "system.mem_ctrl.readReqs": 14139,
+        "system.mem_ctrl.writeReqs": 7997,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "fab475d0d1a90ab09f878bd7130c59b0e1198c22fa50f388224af15aa4795118",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "92111902f4e6a8e7eaac36c9104f71aa8afc36619241abd095b32d6748741d48"
+      },
+      "elf_sha256": "8c11842ddaa8a6d2d37d0dcaeb11caabbce9665d8ec698f21b039e6b7d9e86cb",
+      "code_sha256": "81d3fea820bfabd2042eb952eeddfd5edf08250577eb666774f212c4a41f04ae",
+      "guest_packet_hex": "b7f00700000000008b540800000000009552080000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 80,
+      "name": "codex_hybrid32_tu",
+      "old": "r3/aux_codex_hybrid32_tu",
+      "change": "长输入改由 32 路尾部保持处理，恢复分派，撤去整批跳过",
+      "reason": "衡量统一入口对长输入的附加代价",
+      "cycles": [
+        512230,
+        546180,
+        546951
+      ],
+      "median": 546180,
+      "speedup": 14.723975612435462,
+      "previous": 79,
+      "previous_change": 0.0013768978180477287,
+      "control": 78,
+      "control_reduction": -0.010149955982333703,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 8114,
+        "simOps": 60605,
+        "system.cpu.numCycles": 546555,
+        "system.cpu.ipc": 0.014846,
+        "system.mem_ctrl.readReqs": 13705,
+        "system.mem_ctrl.writeReqs": 7995,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "76abdafbcb00ea3228455bb592b4cea0d9c49284ccdc4f7fd23deea87b3764a5",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "4def8223efa6fa5ca734b8b88ac5f05324a8bcd1097fca8861498c1312ea6c09"
+      },
+      "elf_sha256": "43d9cad551161b30fb81f4c53f4c333a4f2bbc0e4651c83e491fab393c4bd784",
+      "code_sha256": "c91c38a3844877690c4d7f270df0659f66f6f6553e76a28741bfc56d7b5f9917",
+      "guest_packet_hex": "e6d007000000000084550800000000008758080000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 81,
+      "name": "codex16_tuasm",
+      "old": "r3/aux_codex16_tuasm",
+      "change": "取消分派，尾部保持与私有计数均缩至 16 路",
+      "reason": "降低每批寄存器和临时区占用，比较更多循环的成本",
+      "cycles": [
+        513949,
+        513079,
+        513152
+      ],
+      "median": 513152,
+      "speedup": 15.67165479234223,
+      "previous": 80,
+      "previous_change": -0.06047090702698743,
+      "control": 78,
+      "control_reduction": 0.05093472808918942,
+      "accepted": true,
+      "milestone": true,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 14630,
+        "simOps": 63393,
+        "system.cpu.numCycles": 513532,
+        "system.cpu.ipc": 0.028489,
+        "system.mem_ctrl.readReqs": 14786,
+        "system.mem_ctrl.writeReqs": 7957,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "847a3e0f0399e9f0cf5aeb356971dfc74f741268dc50d30ac883bc01771d855b",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "14197d4205a856bf5e04fc9656f9079b33501b79b3c48c62c75591856ccce75a"
+      },
+      "elf_sha256": "0c357757c690f1441a58160bdde29df2793c75c213b74b5fd0aca0bea7f5b914",
+      "code_sha256": "ec29d00f2d4bae244949dbff3ac0ed96ff779d88168a1d9c9addd74f882ad674",
+      "guest_packet_hex": "9dd707000000000037d407000000000080d4070000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 82,
+      "name": "codex16_tuskipmask",
+      "old": "r3/aux_codex16_tuskipmask",
+      "change": "以 16 路有效掩码的低 16 位决定是否整批跳过",
+      "reason": "批次更短时全空概率增加，验证判断是否划算",
+      "cycles": [
+        516907,
+        517233,
+        516522
+      ],
+      "median": 516907,
+      "speedup": 15.557810205704314,
+      "previous": 81,
+      "previous_change": 0.007317519955100993,
+      "control": 81,
+      "control_reduction": -0.007317519955100993,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 17441,
+        "simOps": 66204,
+        "system.cpu.numCycles": 517302,
+        "system.cpu.ipc": 0.033715,
+        "system.mem_ctrl.readReqs": 14799,
+        "system.mem_ctrl.writeReqs": 7954,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "bba40e865dc5ae54f873f3fcff8b54e405fb55703c1d8d7dedd3766f00c958ea",
+        "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "e3c3b5682d87fba9519393c82c304571fcb711c8e2347e245228606585509f05"
+      },
+      "elf_sha256": "be00267c38cf2ed3a3f3b44d6519f6603703c72176386e47ff0be50271f9584a",
+      "code_sha256": "43cb9362d106d005929a5a10b59007afb6f94e36a60656a8ac2e1975fab8b426",
+      "guest_packet_hex": "2be307000000000071e4070000000000aae1070000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    },
+    {
+      "id": 84,
+      "name": "smallscatter",
+      "old": "r3/aux_smallscatter",
+      "change": "对 E≤4 引入分列私有直方图，每次处理 16 条，最后合并",
+      "reason": "替代原来的矩阵散射，避免每批都归约",
+      "cycles": [
+        1412620,
+        1412042,
+        1412156
+      ],
+      "median": 1412156,
+      "speedup": 5.694796467245828,
+      "previous": 82,
+      "previous_change": 1.7319343711731512,
+      "control": 81,
+      "control_reduction": -1.7519253554502368,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 123904,
+        "simOps": 123909,
+        "system.cpu.numCycles": 1412550,
+        "system.cpu.ipc": 0.087717,
+        "system.mem_ctrl.readReqs": 36803,
+        "system.mem_ctrl.writeReqs": 15035,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "a9b50eb5a79210d268e6a9243816be4ad76fb4e9b99aaddf37a35b56386d5cb6",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "c130276bac1f41d21877ed1cd1d6610be06552cd0505ea9f177702c131fcaf95",
+        "dispatch.c": "d055cd8d571098dc474c24294486ed082e4a9b3edd1391c728fc99209202e49f"
+      },
+      "elf_sha256": "16978a6d6803a63900053a3a908761e77fccb432818c1f772500d9cb7a2b7b7c",
+      "code_sha256": "8ef1710d581c20e94f00803021b873864f5da82e342eaee598325d232b6181b7",
+      "guest_packet_hex": "0c8e150000000000ca8b1500000000003c8c150000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": {
+        "scored": false,
+        "meta": {
+          "input_shape": [
+            131,
+            3
+          ],
+          "output_shape": [
+            4
+          ],
+          "parameters": {
+            "num_aux_topk": 2
+          },
+          "input_sha256": "b420489dca9344fba82fad03ca19d3b7cba14ed330b9be250a4f72d23fc03cf6",
+          "reference_sha256": "11573579896130aab9486fa81de5005d4cbc88e055e94c6c273caa071439b472"
+        },
+        "checked": 12,
+        "passed": true,
+        "actual": [
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ]
+        ],
+        "max_abs_error": 0.0,
+        "counts": [
+          71,
+          69,
+          69,
+          92
+        ],
+        "elf_sha256": "44b90402118f62f2d8e8303fab488cf220806647cea146125b8971f3b4eb695e"
+      }
+    },
+    {
+      "id": 85,
+      "name": "smallscale",
+      "old": "r3/aux_smallscale",
+      "change": "小专家路径提取单一缩放常数",
+      "reason": "每位专家最终只做一次浮点乘法",
+      "cycles": [
+        1412620,
+        1412042,
+        1412156
+      ],
+      "median": 1412156,
+      "speedup": 5.694796467245828,
+      "previous": 84,
+      "previous_change": 0.0,
+      "control": 81,
+      "control_reduction": -1.7519253554502368,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 123904,
+        "simOps": 123909,
+        "system.cpu.numCycles": 1412536,
+        "system.cpu.ipc": 0.087717,
+        "system.mem_ctrl.readReqs": 36803,
+        "system.mem_ctrl.writeReqs": 15035,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "a9b50eb5a79210d268e6a9243816be4ad76fb4e9b99aaddf37a35b56386d5cb6",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "c130276bac1f41d21877ed1cd1d6610be06552cd0505ea9f177702c131fcaf95",
+        "dispatch.c": "23102b7277be6fdf8887508455936ab1f4baaf5beed4a27ec8db8fe75ee448e6"
+      },
+      "elf_sha256": "d0f0c3b04e81ac140f2440371f09c5154fd80858482772397bdf8a3fb9d25e50",
+      "code_sha256": "96c0aee466963c354a7bca08eba6d7c5230787f517ca0fbf2d1d7b26dd57215d",
+      "guest_packet_hex": "0c8e150000000000ca8b1500000000003c8c150000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": {
+        "scored": false,
+        "meta": {
+          "input_shape": [
+            131,
+            3
+          ],
+          "output_shape": [
+            4
+          ],
+          "parameters": {
+            "num_aux_topk": 2
+          },
+          "input_sha256": "b420489dca9344fba82fad03ca19d3b7cba14ed330b9be250a4f72d23fc03cf6",
+          "reference_sha256": "11573579896130aab9486fa81de5005d4cbc88e055e94c6c273caa071439b472"
+        },
+        "checked": 12,
+        "passed": true,
+        "actual": [
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ]
+        ],
+        "max_abs_error": 0.0,
+        "counts": [
+          71,
+          69,
+          69,
+          92
+        ],
+        "elf_sha256": "8c72110fa2b21fc6983db1c514e7658f00982aeecefe6e94112fe4e859e18b62"
+      }
+    },
+    {
+      "id": 86,
+      "name": "smallunroll2",
+      "old": "r3/aux_smallunroll2",
+      "change": "小专家路径一次处理两组 16 条，保留清理与尾部",
+      "reason": "减小热点循环控制开销",
+      "cycles": [
+        1412620,
+        1412042,
+        1412156
+      ],
+      "median": 1412156,
+      "speedup": 5.694796467245828,
+      "previous": 85,
+      "previous_change": 0.0,
+      "control": 81,
+      "control_reduction": -1.7519253554502368,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 123904,
+        "simOps": 123909,
+        "system.cpu.numCycles": 1412550,
+        "system.cpu.ipc": 0.087717,
+        "system.mem_ctrl.readReqs": 36803,
+        "system.mem_ctrl.writeReqs": 15035,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "a9b50eb5a79210d268e6a9243816be4ad76fb4e9b99aaddf37a35b56386d5cb6",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "c130276bac1f41d21877ed1cd1d6610be06552cd0505ea9f177702c131fcaf95",
+        "dispatch.c": "24bda849cd20d8daeb16a4a114f836a98032a69b95d76ce2520847b176f07968"
+      },
+      "elf_sha256": "84b7dcb95a1bf3a39f82c94876d93a603fb92f4ee71ef5de9aa355d0ce17ec60",
+      "code_sha256": "adfa12a6862ee87dacb55e3885ee6b1a9327b0b1ccf090c0aaf69469b92fcbde",
+      "guest_packet_hex": "0c8e150000000000ca8b1500000000003c8c150000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": {
+        "scored": false,
+        "meta": {
+          "input_shape": [
+            131,
+            3
+          ],
+          "output_shape": [
+            4
+          ],
+          "parameters": {
+            "num_aux_topk": 2
+          },
+          "input_sha256": "b420489dca9344fba82fad03ca19d3b7cba14ed330b9be250a4f72d23fc03cf6",
+          "reference_sha256": "11573579896130aab9486fa81de5005d4cbc88e055e94c6c273caa071439b472"
+        },
+        "checked": 12,
+        "passed": true,
+        "actual": [
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ]
+        ],
+        "max_abs_error": 0.0,
+        "counts": [
+          71,
+          69,
+          69,
+          92
+        ],
+        "elf_sha256": "26707cab7189da05cca1aa45580ab8bda283513b4b56084f730d5ba9f8b6d89a"
+      }
+    },
+    {
+      "id": 87,
+      "name": "smallunroll4",
+      "old": "r3/aux_smallunroll4",
+      "change": "继续把展开宽度提高至四组",
+      "reason": "为后续索引变换提供同展开对照",
+      "cycles": [
+        1413388,
+        1412140,
+        1412354
+      ],
+      "median": 1412354,
+      "speedup": 5.693998105290883,
+      "previous": 86,
+      "previous_change": 0.00014021113814610686,
+      "control": 81,
+      "control_reduction": -1.7523112060364179,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 123904,
+        "simOps": 123909,
+        "system.cpu.numCycles": 1412734,
+        "system.cpu.ipc": 0.087705,
+        "system.mem_ctrl.readReqs": 36807,
+        "system.mem_ctrl.writeReqs": 15035,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "a9b50eb5a79210d268e6a9243816be4ad76fb4e9b99aaddf37a35b56386d5cb6",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "c130276bac1f41d21877ed1cd1d6610be06552cd0505ea9f177702c131fcaf95",
+        "dispatch.c": "06dcfe345f812382151ee757dd5a6fdcf4bbab326a15a450e75349384f2cb4ff"
+      },
+      "elf_sha256": "f39bf4d4a010cf117f74c1d7ab38ddf93769d61f356de1706fe509477971f02e",
+      "code_sha256": "8cb70a68d5508ae3b58574e6466028153c4224529b9a209d7d595cf72b5dde4b",
+      "guest_packet_hex": "0c911500000000002c8c150000000000028d150000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": {
+        "scored": false,
+        "meta": {
+          "input_shape": [
+            131,
+            3
+          ],
+          "output_shape": [
+            4
+          ],
+          "parameters": {
+            "num_aux_topk": 2
+          },
+          "input_sha256": "b420489dca9344fba82fad03ca19d3b7cba14ed330b9be250a4f72d23fc03cf6",
+          "reference_sha256": "11573579896130aab9486fa81de5005d4cbc88e055e94c6c273caa071439b472"
+        },
+        "checked": 12,
+        "passed": true,
+        "actual": [
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ]
+        ],
+        "max_abs_error": 0.0,
+        "counts": [
+          71,
+          69,
+          69,
+          92
+        ],
+        "elf_sha256": "7d0d54f2aec41d0496e0c13bea306ab4cf097d43476262a3c7402528aeede840"
+      }
+    },
+    {
+      "id": 88,
+      "name": "wideindices",
+      "old": "r3/aux_wideindices",
+      "change": "小专家路径直接使用完整 int64 索引并单独判断有效性",
+      "reason": "移除每个编号的索引窄化，同时保留全部负数语义",
+      "cycles": [
+        1412554,
+        1412363,
+        1411889
+      ],
+      "median": 1412363,
+      "speedup": 5.69396182142976,
+      "previous": 87,
+      "previous_change": 6.372340078941718e-06,
+      "control": 81,
+      "control_reduction": -1.7523287446994265,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 123904,
+        "simOps": 123909,
+        "system.cpu.numCycles": 1412754,
+        "system.cpu.ipc": 0.087704,
+        "system.mem_ctrl.readReqs": 36805,
+        "system.mem_ctrl.writeReqs": 15033,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "a9b50eb5a79210d268e6a9243816be4ad76fb4e9b99aaddf37a35b56386d5cb6",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "c130276bac1f41d21877ed1cd1d6610be06552cd0505ea9f177702c131fcaf95",
+        "dispatch.c": "a0da6730b86cae8d14a8a8b32cf69b3ed5008e566ca8a1d42da28cae5357d7f1"
+      },
+      "elf_sha256": "ed0407384d4070c6a743e8d90aafad205a3de0ce5aaf7764504684799089953f",
+      "code_sha256": "5a5a6c453a1f654b37ee0f5c1b81b816d626f36fef3eccdbaca5f4e022f0b163",
+      "guest_packet_hex": "ca8d1500000000000b8d150000000000318b150000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": {
+        "scored": false,
+        "meta": {
+          "input_shape": [
+            131,
+            3
+          ],
+          "output_shape": [
+            4
+          ],
+          "parameters": {
+            "num_aux_topk": 2
+          },
+          "input_sha256": "b420489dca9344fba82fad03ca19d3b7cba14ed330b9be250a4f72d23fc03cf6",
+          "reference_sha256": "11573579896130aab9486fa81de5005d4cbc88e055e94c6c273caa071439b472"
+        },
+        "checked": 12,
+        "passed": true,
+        "actual": [
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ]
+        ],
+        "max_abs_error": 0.0,
+        "counts": [
+          71,
+          69,
+          69,
+          92
+        ],
+        "elf_sha256": "96b6257a10d17a091e2319f340f4ffb2e5b6e163a7bdf9b2b1cd44d739f14376"
+      }
+    },
+    {
+      "id": 89,
+      "name": "selectindices",
+      "old": "r3/aux_selectindices",
+      "change": "小专家路径把有效性转为 0 或 1 后累计至安全槽",
+      "reason": "替换条件分支，负编号对计数贡献为零",
+      "cycles": [
+        1413388,
+        1412032,
+        1412354
+      ],
+      "median": 1412354,
+      "speedup": 5.693998105290883,
+      "previous": 88,
+      "previous_change": -6.372299472534593e-06,
+      "control": 81,
+      "control_reduction": -1.7523112060364179,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 123904,
+        "simOps": 123909,
+        "system.cpu.numCycles": 1412785,
+        "system.cpu.ipc": 0.087702,
+        "system.mem_ctrl.readReqs": 36808,
+        "system.mem_ctrl.writeReqs": 15035,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "a9b50eb5a79210d268e6a9243816be4ad76fb4e9b99aaddf37a35b56386d5cb6",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "c130276bac1f41d21877ed1cd1d6610be06552cd0505ea9f177702c131fcaf95",
+        "dispatch.c": "af28c6e28b46c70f845ab3c32847854fdddcde701194cc99bbecf2679eed6872"
+      },
+      "elf_sha256": "0fd9ba6f8cb27eb5aef28b558b211e29300542085785351e0703e9e81c3c080c",
+      "code_sha256": "52928e617164040c1c4470b4050e0ec47809275756080c0123d5cf4ba1ebdae1",
+      "guest_packet_hex": "0c91150000000000c08b150000000000028d150000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": {
+        "scored": false,
+        "meta": {
+          "input_shape": [
+            131,
+            3
+          ],
+          "output_shape": [
+            4
+          ],
+          "parameters": {
+            "num_aux_topk": 2
+          },
+          "input_sha256": "b420489dca9344fba82fad03ca19d3b7cba14ed330b9be250a4f72d23fc03cf6",
+          "reference_sha256": "11573579896130aab9486fa81de5005d4cbc88e055e94c6c273caa071439b472"
+        },
+        "checked": 12,
+        "passed": true,
+        "actual": [
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ]
+        ],
+        "max_abs_error": 0.0,
+        "counts": [
+          71,
+          69,
+          69,
+          92
+        ],
+        "elf_sha256": "149d2e233a79e533fc899c981b3cd6b64e80b8987b6cc8399c5c265755397e55"
+      }
+    },
+    {
+      "id": 90,
+      "name": "hybrid16_l64",
+      "old": "r3/aux_hybrid16_l64",
+      "change": "切回 16 路混合入口，小专家热循环按 64 字节对齐",
+      "reason": "检验循环布局变化，E9 走长输入分支",
+      "cycles": [
+        644291,
+        644130,
+        644225
+      ],
+      "median": 644225,
+      "speedup": 12.48312468469867,
+      "previous": 89,
+      "previous_change": -0.543864356953002,
+      "control": 81,
+      "control_reduction": -0.2554272418308805,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 12557,
+        "simOps": 57540,
+        "system.cpu.numCycles": 644602,
+        "system.cpu.ipc": 0.01948,
+        "system.mem_ctrl.readReqs": 15277,
+        "system.mem_ctrl.writeReqs": 8198,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "1be7e39635847bd9e236636ae47130eb5721920177fc904726c54219c9544bd9",
+        "build.json": "070438050143f48220283c8568aa5bf02bdb0b01324101c403440c49953feaef",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "fc8744e4ef53c07c848e2c44ce67dac77caa6e3af277b2424f98d12d74a79054",
+        "dispatch.c": "af28c6e28b46c70f845ab3c32847854fdddcde701194cc99bbecf2679eed6872"
+      },
+      "elf_sha256": "44cc3da4eb0d7a1f518376b425d676a53cf101d187d449055d8dc7871b01dcf1",
+      "code_sha256": "c4b34477ae953b4050283e48eb0d373f5fc9be1b98e26441b60fa7b75c998f97",
+      "guest_packet_hex": "c3d409000000000022d409000000000081d4090000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": {
+        "scored": false,
+        "meta": {
+          "input_shape": [
+            131,
+            3
+          ],
+          "output_shape": [
+            4
+          ],
+          "parameters": {
+            "num_aux_topk": 2
+          },
+          "input_sha256": "b420489dca9344fba82fad03ca19d3b7cba14ed330b9be250a4f72d23fc03cf6",
+          "reference_sha256": "11573579896130aab9486fa81de5005d4cbc88e055e94c6c273caa071439b472"
+        },
+        "checked": 12,
+        "passed": true,
+        "actual": [
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ]
+        ],
+        "max_abs_error": 0.0,
+        "counts": [
+          71,
+          69,
+          69,
+          92
+        ],
+        "elf_sha256": "90ad3d9da1f5d76fb5169beb7207bc24126da09e573e93159a25aaf682b37d99"
+      }
+    },
+    {
+      "id": 91,
+      "name": "hybrid16_unroll8",
+      "old": "r3/aux_hybrid16_unroll8",
+      "change": "小专家路径从四组展开到八组，维持对齐",
+      "reason": "减少循环回跳，同时增加代码体积",
+      "cycles": [
+        644047,
+        644327,
+        644272
+      ],
+      "median": 644272,
+      "speedup": 12.482214033824222,
+      "previous": 90,
+      "previous_change": 7.295587721678487e-05,
+      "control": 81,
+      "control_reduction": -0.25551883262659025,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 12557,
+        "simOps": 57540,
+        "system.cpu.numCycles": 644639,
+        "system.cpu.ipc": 0.019479,
+        "system.mem_ctrl.readReqs": 15275,
+        "system.mem_ctrl.writeReqs": 8198,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "1be7e39635847bd9e236636ae47130eb5721920177fc904726c54219c9544bd9",
+        "build.json": "070438050143f48220283c8568aa5bf02bdb0b01324101c403440c49953feaef",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "fc8744e4ef53c07c848e2c44ce67dac77caa6e3af277b2424f98d12d74a79054",
+        "dispatch.c": "9d483ee3e934eacd8b05c635e3df50c7e9d428504603a4e44599cb1917b7b47c"
+      },
+      "elf_sha256": "29fc2be7bab73d7b36d6972f43ea3965af30ac3390a57f1e3eb6ecaa1464444d",
+      "code_sha256": "324a711a82b204326ffbced820ad23486cc53b768bfbcab761ccf6678d083ad9",
+      "guest_packet_hex": "cfd3090000000000e7d4090000000000b0d4090000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": {
+        "scored": false,
+        "meta": {
+          "input_shape": [
+            131,
+            3
+          ],
+          "output_shape": [
+            4
+          ],
+          "parameters": {
+            "num_aux_topk": 2
+          },
+          "input_sha256": "b420489dca9344fba82fad03ca19d3b7cba14ed330b9be250a4f72d23fc03cf6",
+          "reference_sha256": "11573579896130aab9486fa81de5005d4cbc88e055e94c6c273caa071439b472"
+        },
+        "checked": 12,
+        "passed": true,
+        "actual": [
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ]
+        ],
+        "max_abs_error": 0.0,
+        "counts": [
+          71,
+          69,
+          69,
+          92
+        ],
+        "elf_sha256": "12964045e5ff3065eea0f3cbf50e15d6759bbde6f491e5e84aad7dc31bfd6d92"
+      }
+    },
+    {
+      "id": 92,
+      "name": "hybrid16_unroll16",
+      "old": "r3/aux_hybrid16_unroll16",
+      "change": "小专家路径从八组展开到十六组",
+      "reason": "检验更大展开因子的适用边界",
+      "cycles": [
+        644243,
+        643713,
+        644031
+      ],
+      "median": 644031,
+      "speedup": 12.486884948084796,
+      "previous": 91,
+      "previous_change": -0.0003740656120396757,
+      "control": 81,
+      "control_reduction": -0.25504918620603645,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 12557,
+        "simOps": 57540,
+        "system.cpu.numCycles": 644394,
+        "system.cpu.ipc": 0.019487,
+        "system.mem_ctrl.readReqs": 15276,
+        "system.mem_ctrl.writeReqs": 8198,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "count_helper.c": "1be7e39635847bd9e236636ae47130eb5721920177fc904726c54219c9544bd9",
+        "build.json": "070438050143f48220283c8568aa5bf02bdb0b01324101c403440c49953feaef",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "fc8744e4ef53c07c848e2c44ce67dac77caa6e3af277b2424f98d12d74a79054",
+        "dispatch.c": "13daf8fb56f5e2c321e900fcab83839d0c9309426ad3567d6870884876a8166e"
+      },
+      "elf_sha256": "e4f0faee2984a66b3a5c41ac26fe281fb27b08c5d377463c458b777f1fe0bc72",
+      "code_sha256": "8e97c98d73e8a1851c8e724a04b00a4ffd6c856ff90ca001b610751a4b905c99",
+      "guest_packet_hex": "93d409000000000081d2090000000000bfd3090000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": {
+        "scored": false,
+        "meta": {
+          "input_shape": [
+            131,
+            3
+          ],
+          "output_shape": [
+            4
+          ],
+          "parameters": {
+            "num_aux_topk": 2
+          },
+          "input_sha256": "b420489dca9344fba82fad03ca19d3b7cba14ed330b9be250a4f72d23fc03cf6",
+          "reference_sha256": "11573579896130aab9486fa81de5005d4cbc88e055e94c6c273caa071439b472"
+        },
+        "checked": 12,
+        "passed": true,
+        "actual": [
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ]
+        ],
+        "max_abs_error": 0.0,
+        "counts": [
+          71,
+          69,
+          69,
+          92
+        ],
+        "elf_sha256": "3d70f028b0588cb24d33c77c08887751c1942d7de422635a6eeb5a29c8b2d5c4"
+      }
+    },
+    {
+      "id": 94,
+      "name": "glm_e4_pop32",
+      "old": "r3/aux_codex_glm_e4_pop64",
+      "change": "用两组 32 位字段配对比较，再对四个专家分别做掩码计数",
+      "reason": "保留原算法的 32 路批宽，消除 e64 向量读写限制，为 E9 增加通用回退",
+      "cycles": [
+        1412554,
+        1412363,
+        1411889
+      ],
+      "median": 1412363,
+      "speedup": 5.69396182142976,
+      "previous": 92,
+      "previous_change": 1.1930046845571098,
+      "control": 81,
+      "control_reduction": -1.7523287446994265,
+      "accepted": false,
+      "milestone": false,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 123904,
+        "simOps": 123909,
+        "system.cpu.numCycles": 1412754,
+        "system.cpu.ipc": 0.087704,
+        "system.mem_ctrl.readReqs": 36805,
+        "system.mem_ctrl.writeReqs": 15033,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "91ea6442ccc53b311e355e5004e7824c7a932f866efb91c3463e1ed41b24e4bb",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "c130276bac1f41d21877ed1cd1d6610be06552cd0505ea9f177702c131fcaf95",
+        "dispatch.c": "85c47f3a561b17237da238aef0c0abd9b52c68e40c24978375ceb1300b31f176",
+        "pop.c": "c28ffc158199455a14efb3d6a1f0d2dde7360f33425c6590a7df51f74f4bf5ae"
+      },
+      "elf_sha256": "bf546568ae3583d60631fe24f7c8095be6d143206f76b22552fbb77f736fa635",
+      "code_sha256": "1c06110ce55e8381d998a79a553c01b074207632af210c6497e2e4a7cd3f4e48",
+      "guest_packet_hex": "ca8d1500000000000b8d150000000000318b150000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": {
+        "scored": false,
+        "meta": {
+          "input_shape": [
+            131,
+            3
+          ],
+          "output_shape": [
+            4
+          ],
+          "parameters": {
+            "num_aux_topk": 2
+          },
+          "input_sha256": "b420489dca9344fba82fad03ca19d3b7cba14ed330b9be250a4f72d23fc03cf6",
+          "reference_sha256": "11573579896130aab9486fa81de5005d4cbc88e055e94c6c273caa071439b472"
+        },
+        "checked": 12,
+        "passed": true,
+        "actual": [
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ],
+          [
+            1.0839694738388062,
+            1.0534350872039795,
+            1.0534350872039795,
+            1.4045801162719727
+          ]
+        ],
+        "max_abs_error": 0.0,
+        "counts": [
+          71,
+          69,
+          69,
+          92
+        ],
+        "elf_sha256": "1e1d23e2d9a349c7c050f777008ec66face02f8a83cda23385c1cebc0d546ec1"
+      }
+    },
+    {
+      "id": 95,
+      "name": "pop9_split32",
+      "old": "r3/aux_codex_glm_e4_pop64",
+      "change": "把原本限四位专家的寄存器计数扩展到九位，每 32 条仅加载一次，每位专家对匹配掩码做位计数，尾部标量处理",
+      "reason": "让 E9 真正使用旧版按位计数思路，减少随机计数表访问，同时承担九次比较与掩码统计",
+      "cycles": [
+        325507,
+        325107,
+        324757
+      ],
+      "median": 325107,
+      "speedup": 24.73628989840268,
+      "previous": 94,
+      "previous_change": -0.7698134261517754,
+      "control": 81,
+      "control_reduction": 0.36645087615365424,
+      "accepted": true,
+      "milestone": true,
+      "error": 1.1920928955078125e-07,
+      "sample": {
+        "simInsts": 19457,
+        "simOps": 45202,
+        "system.cpu.numCycles": 325499,
+        "system.cpu.ipc": 0.059776,
+        "system.mem_ctrl.readReqs": 6234,
+        "system.mem_ctrl.writeReqs": 30,
+        "system.cpu.commitStats0.committedInstType::Matrix": 0
+      },
+      "source": {
+        "build.json": "fc10d6fc8e5afb55a9e18404aa531fab5082be6a890bccae1c1204a3c4e69973",
+        "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+        "kernel.c": "8edeae91a60f3972790946e840665f4843bc6000a7ebffedf1fd31652cb52029"
+      },
+      "elf_sha256": "ea4f988e64ec6fee94f92093e8251807194cb7eacfa4bb89cc7e95161701f955",
+      "code_sha256": "9f0139e8117a9b3f1425f5c323ddfd7a5121f0bd3ffff6a89fed914f69f525e4",
+      "guest_packet_hex": "83f7040000000000f3f504000000000095f4040000000000e6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833fe6f8873fe80c873ff598803f87e38c3f8c1f8a3f95f9853f8e33893f9897843f9b35833f",
+      "diagnostic": null
+    }
+  ]
+}
