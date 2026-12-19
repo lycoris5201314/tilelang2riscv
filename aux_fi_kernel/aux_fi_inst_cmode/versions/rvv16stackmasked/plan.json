@@ -1,0 +1,32 @@
+{
+  "id": 66,
+  "name": "rvv16stackmasked",
+  "old": "r3/aux_rvv16stackmasked",
+  "change": "每批仍读 16 个编号，用掩码阻止负编号的读写",
+  "reason": "减少无效路由对栈计数表的访问",
+  "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+  "previous_best": {
+    "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+    "id": 63,
+    "name": "rvv8masked",
+    "score": 11.59810581149839,
+    "median": 693384,
+    "source": {
+      "count_helper.c": "047fd8ddeaed011e112dcd3fae8fd0157652503419b94b3218260e20767c8986",
+      "build.json": "2c35347365aee1e365a34c858cbf5abdc53f1e78bec65381a2b348df5a0bf4fb",
+      "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+      "kernel.c": "0afb4f0bee82bb94963d9320ef86a4f6de22a0e198f0814bb3c7f3f8b64c6e11"
+    },
+    "path": "outputs/aux_fi_kernel/iterations/iter-000063",
+    "elf_sha256": "d567bddbc46da4d96de2d80a2a1537de4502656922e4af25c915132635041482",
+    "result_sha256": "926bd2a9fd16b5e6baec7fc8c1c7f1a89a1af674236639bd6528a04406045513"
+  },
+  "started": "2026-12-19T17:00:30.721756+08:00",
+  "scope_sha256": "aed057b3fa339c22f92593945d58720bb62ff46c847b0c672c0ee311f5879704",
+  "original": {
+    "aux_rvv16stackmasked.helper.c": "4b6ec2dd2092e80e3f255b1231f451e6a2eabc8764646c8438e339d3e383740b",
+    "aux_rvv16stackmasked.mlir": "cc1bb6c8337138eb5a21b5a624f3ce6b5f996931d9235162fdc68abc77d31f5d"
+  },
+  "control": "pre-run best",
+  "case": "aux_send4001_ep8_e9_k2_q1"
+}
