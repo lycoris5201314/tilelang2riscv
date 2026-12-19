@@ -1,0 +1,32 @@
+{
+  "id": 95,
+  "name": "pop9_split32",
+  "old": "r3/aux_codex_glm_e4_pop64",
+  "change": "把原本限四位专家的寄存器计数扩展到九位，每 32 条仅加载一次，每位专家对匹配掩码做位计数，尾部标量处理",
+  "reason": "让 E9 真正使用旧版按位计数思路，减少随机计数表访问，同时承担九次比较与掩码统计",
+  "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+  "previous_best": {
+    "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+    "id": 81,
+    "name": "codex16_tuasm",
+    "score": 15.67165479234223,
+    "median": 513152,
+    "source": {
+      "count_helper.c": "847a3e0f0399e9f0cf5aeb356971dfc74f741268dc50d30ac883bc01771d855b",
+      "build.json": "72146f82ac1095e6019c5a349cc001f11c27239999e95e00d60a9b3133fb33a2",
+      "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+      "kernel.c": "14197d4205a856bf5e04fc9656f9079b33501b79b3c48c62c75591856ccce75a"
+    },
+    "path": "outputs/aux_fi_kernel/iterations/iter-000081",
+    "elf_sha256": "0c357757c690f1441a58160bdde29df2793c75c213b74b5fd0aca0bea7f5b914",
+    "result_sha256": "e91d497816aa8d3c49b7ed650d4c96a7586aa1cff524ddff38d5e246aca2905d"
+  },
+  "started": "2026-12-19T17:09:29.395529+08:00",
+  "scope_sha256": "aed057b3fa339c22f92593945d58720bb62ff46c847b0c672c0ee311f5879704",
+  "original": {
+    "aux_codex_glm_e4_pop64.mlir": "8ed5e3437794c10f9cedfccb554431834347e4c9a42774a82bf20a162d4fbe56",
+    "aux_codex_glm_e4_pop64.helper.c": "284630c7d35aae0a0eb001dc743b935c2828665f261e3581764964bb75bfbf20"
+  },
+  "control": "pre-run best",
+  "case": "aux_send4001_ep8_e9_k2_q1"
+}
