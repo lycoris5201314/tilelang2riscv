@@ -1,0 +1,30 @@
+{
+  "id": 53,
+  "name": "hist_normalize",
+  "old": "r1/aux_hist_normalize",
+  "change": "取消分桶与四列合并，单遍过滤负编号，直接建立整数直方图，末尾用 RVV 做 FP32 归一化",
+  "reason": "避免把每条有效路由先写入桶再读出",
+  "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+  "previous_best": {
+    "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+    "id": 52,
+    "name": "bucket_scatter",
+    "score": 2.071300710150736,
+    "median": 3882556,
+    "source": {
+      "build.json": "fc10d6fc8e5afb55a9e18404aa531fab5082be6a890bccae1c1204a3c4e69973",
+      "abi.c": "78cc84941589b596779f08895e0b5fa292ba9a25f0cffe61d5bacb8c8f739862",
+      "kernel.c": "3a55d325cf2e6b7d1a95e111493304604e2ad22786a1298e9a983a0450ddd3c8"
+    },
+    "path": "outputs/aux_fi_kernel/iterations/iter-000052",
+    "elf_sha256": "6a80438a0b55b7205338a719036e295f650fac0e9066e5f0d9d0d1df3c826908",
+    "result_sha256": "855a948fc2aac70397bbad53390a9597cc120fb2bd003ded8a8c3f2bda16dc16"
+  },
+  "started": "2026-12-19T16:55:28.734981+08:00",
+  "scope_sha256": "aed057b3fa339c22f92593945d58720bb62ff46c847b0c672c0ee311f5879704",
+  "original": {
+    "aux_hist_normalize.mlir": "eaba24af0c20065fdd0d95a7a1213b38701e211914912f1ad61ca6400f8d1839"
+  },
+  "control": "pre-run best",
+  "case": "aux_send4001_ep8_e9_k2_q1"
+}
