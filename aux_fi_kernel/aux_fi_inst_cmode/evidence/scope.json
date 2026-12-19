@@ -1,0 +1,83 @@
+{
+  "benchmark_id": "aux-fi-gem5-e9-cmode-isa-v1",
+  "cases": [
+    {
+      "case_id": "aux_send4001_ep8_e9_k2_q1",
+      "operator": "aux_fi",
+      "shape_group": "{\"dtype\": \"torch.int64\", \"input_shape\": [7498, 2], \"layout\": \"contiguous\", \"operator\": \"aux_fi\", \"output_shape\": [9]}",
+      "input_shape": [
+        7498,
+        2
+      ],
+      "output_shape": [
+        9
+      ],
+      "dtype": "torch.int64",
+      "parameters": {
+        "num_send_tokens": 4001,
+        "num_topk": 2,
+        "num_experts": 9,
+        "num_ep_ranks": 8,
+        "num_aux_topk": 1,
+        "actual_num_tokens": 7498
+      },
+      "config": [
+        "aux",
+        7498,
+        2,
+        9,
+        1,
+        0,
+        "public"
+      ],
+      "seed": 20261202,
+      "library": "TileKernels",
+      "provenance": "public_test_cpu_device_adapter",
+      "input_sha256": "d071e9e53ed20ad099ac3b33e21ed897644dda0ae4cc7ba69279eace9f750660",
+      "reference_sha256": "97e29318dc33f19ade42eed02039517874ac2c84c32c7b05f64a32421337e030",
+      "memory_estimate_bytes": 5395812,
+      "status": "eligible",
+      "memory_note": "input+output+guards+scratch+4MiB stack+1MiB code/runtime reserve; ELF PT_LOAD range is also checked before execution",
+      "cmodel_eligible": true,
+      "cmodel_capacity_reason": "Input at 0x80100000 plus size < 0x88000000; code, args, output, scratch, stack disjoint."
+    }
+  ],
+  "skipped": [],
+  "purpose": "Compare cmodel ISA ports with the verified direct scalar fallback on gem5 per user request. No automatic AME claim.",
+  "backend": "AME_gem5 MinorCPU",
+  "cmodel": "suspended",
+  "commit": "23984e73683976e956a75339c8a0ee0881e18d0f",
+  "buddy": "bdce02a27af8f62708dbe60b60d308fdc31e7c58",
+  "contract_hashes": {
+    "硬件信息.md": "5e7c52a6c23ac6208e5563ef9a8c0fd19c6292c3c98d773963e7f4d1fa6b678a",
+    "支持指令集.md": "d4dc1c65b666259648a6a058cfa31f244dde696e17d5fbf8fca4b9f1073221f5"
+  },
+  "selection": "Reuse prior single E9 input only; no previous simulator cycles used.",
+  "baseline_id": 50,
+  "previous_scope": "549e917c962803b41a26a0619ee40e9cab497d14e7fa85e46c7e094a229e30a5",
+  "created": "2026-12-19T16:52:33.772911+08:00",
+  "gem5": "6677b2c8f6e76363050427009d47c5481f9e53bf",
+  "roi": "3 calls median fence+rdcycle, no warmup, aux_guest.c unchanged",
+  "policy": "one E9. Strict best. Milestone 100*C <= 97*pre-run best. Only historical milestone copies after supersession.",
+  "dependencies": {
+    "build/RISCV/gem5.fast": "2143f79250b23a8f6353f19b207fe3d86bc6265ef135233d1367f6b10f0a0c53",
+    "toolchain/install/bin/clang": "8aafa9eac6e64d35ed8211c949249968184f7b53d3baadfff88c4aaab16a032b",
+    "toolchain/install/bin/llvm-objdump": "1c94464ead5be86d5d019070e4bed1b1c3bcb6c262e8205068c92a8ffd8a6b9b",
+    "example/ame_config.py": "8f7b55f8c97f2eb1163e8c97219826b86423badf08f68b5428bf89bc04c347a6",
+    "example/common/crt0.S": "d7243a66fdc36c3997baf501b2e5f657f64c9434c9c6e6acb629533c76e2a946",
+    "example/common/link.ld": "3fccb4a3519ab084791c031aefe64501d4d6cc29006f338b9e0eb0a7594046a8",
+    "util/m5/src/abi/riscv/m5op.S": "96a4ee40031969987bec8b7d490688d1ed470d884ffa5491e265d8cda6503d3d",
+    "toolchain/install/riscv64-unknown-elf/gcc/libgcc.a": "a6686665486202937e7dd0956a57a3a5212bd08e28d927380558893442959c08"
+  },
+  "driver": {
+    "runtime_direct.c": "3afcfa497de28607f5ff876ccb73c93613bdd07d35ea30b0317ba2fa394dd384",
+    "aux_guest.c": "353dcb0978e6c744f88f38beea5c2036aaa3172645e04b957e31be940e68b683",
+    "case.json": "b406facc7ced116f8d530f62a3c0826299f56def84623f7d21f67e7c87fa5689",
+    "embed.S": "48ad3a8ae047c139c5e99b76c4e97dda0e4c3205a23a760dcdd466800f3acbc7",
+    "routes.b85": "e8cb4b13177cfb41fcd26e172caefa36e5696faddbd9749df42ac88fb8cfde0b"
+  },
+  "baseline_kernel_sha256": "7562e62c516a2e573bd35eaf06de7bfda917d4b6e0f445d142129d72ec00f299",
+  "baseline_elf_sha256": "0a9e298eebca591b6bb493acde7aa91a0832e32ce044734b84dc482c665d7307",
+  "source_repo": "lycoris5201314/tilelang2riscv",
+  "archive_commit": "a899bdb3f34fd890fccb07d2888e12018c66ffd5"
+}
