@@ -23,6 +23,6 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | MoeGroupedGemmNopad3WGFusedActFwdOp | [MoeGroupedGemmNopad3WGFusedActFwdOp/](MoeGroupedGemmNopad3WGFusedActFwdOp/) | T32 E8 K32 H64 | 18,116,678 | 4,399,169 | 4.12× | 标量寄存器分块 M=2×N=2 div-free + 软件流水 K 循环 |
 | FusedMoeFwdOp | [FusedMoeFwdOp/](FusedMoeFwdOp/) | T16 E8 K2 H64 F32 softmax | 30,646,583 | 6,569,633 | 4.66× | 标量寄存器分块 + running ptr |
 | SSDChunkScanFwdOp | [SSDChunkScanFwdOp/](SSDChunkScanFwdOp/) | B1 S16 H4 P32 N32 Q16 | 24,550,626 | 3,119,699 | 7.87× | AME 定点 + exp 表共享 + pack B/A 各拆两段（无 select）+ K 范围裁剪 |
-| Conv1dBiasFwdOp | [Conv1dBiasFwdOp/](Conv1dBiasFwdOp/) | [1,8,128,64,3] + bias | 56,034,515 | 6,357,919 | 8.81× | AME 精确模定点 + 行分组 + fma + masked 展开 |
+| Conv1dBiasFwdOp | [Conv1dBiasFwdOp/](Conv1dBiasFwdOp/) | [1,8,128,64,3] + bias | 56,034,515 | 5,917,289 | 9.47× | AME 精确模定点 + 行分组 + fma + K 展开 ×2 + 全 K 快速 im2col + 权重转换融入 repack |
 
 （其余算子陆续添加。）
