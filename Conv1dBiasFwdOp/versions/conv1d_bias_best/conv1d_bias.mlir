@@ -8,6 +8,7 @@
 // K turn instead of 2 x (3 + 2)); S widened to 64 i32 for S1..S4; odd ct keeps the single-tile path.
 // v11: im2col reads x (f32) directly and converts on the fly (no X table), full-k path unrolls kk
 // with kr/ci chained by select (no div/rem per k).
+// v12: weight repack inner 4x4 fully unrolled (no loop machinery, running indices).
 //
 // Exact-modular fixed point (see conv1d_v2_ame): X = rne(x*2^16) is exact for fp16-origin x, the
 // ACC keeps the low 32 bits of P = sum X*W (the exact fraction f). The integer part is recovered
@@ -91,39 +92,354 @@ module {
           scf.for %kti = %zero to %KT step %one : i64 {
             %k0 = arith.muli %kti, %four : i64
             %tile = arith.muli %kti, %sixteen : i64
-            %tile1 = arith.addi %tile, %ctbase : i64
-            scf.for %i = %zero to %four step %one : i64 {
-              %co = arith.addi %co0, %i : i64
-              %covp = arith.cmpi slt, %co, %c_out : i64
-              %coc = arith.select %covp, %co, %com1 : i64
-              %coK = arith.muli %coc, %K : i64
-              %row = arith.muli %i, %four : i64
-              %p0 = arith.addi %tile1, %row : i64
-              scf.for %kk = %zero to %four step %one : i64 {
-                %k = arith.addi %k0, %kk : i64
-                %kv = arith.cmpi slt, %k, %K : i64
-                %kc = arith.select %kv, %k, %Km1 : i64
-                %wi = arith.addi %coK, %kc : i64
-                %okv = arith.andi %kv, %covp : i1
-                %wp = llvm.getelementptr %w[%wi] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                %wv = llvm.load %wp : !llvm.ptr -> f32
-                %wf = arith.mulf %wv, %scale : f32
-                %wr = arith.addf %wf, %two_pow_23 : f32
-                %wn = arith.subf %wr, %two_pow_23 : f32
-                %wi32 = arith.fptosi %wn : f32 to i32
-                %wt = arith.addi %wi32, %half_w : i32
-                %wsv = arith.shrsi %wt, %sh8 : i32
-                %wz = arith.select %okv, %wi32, %zero_i : i32
-                %wsz = arith.select %okv, %wsv, %zero_i : i32
-                %p = arith.addi %p0, %kk : i64
-                %Wpp = llvm.getelementptr %WP[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                llvm.store %wz, %Wpp : i32, !llvm.ptr
-                %Wspp = llvm.getelementptr %WPs[%p] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                llvm.store %wsz, %Wspp : i32, !llvm.ptr
-              }
-            }
+            %tile16 = arith.addi %tile, %ctbase : i64
+            %rowc0 = arith.addi %zero, %zero : i64
+            %rowc1 = arith.addi %zero, %four : i64
+            %rowc2 = arith.addi %rowc1, %four : i64
+            %rowc3 = arith.addi %rowc2, %four : i64
+          %rc0 = arith.addi %co0, %zero : i64
+          %covp0 = arith.cmpi slt, %rc0, %c_out : i64
+          %coc0 = arith.select %covp0, %rc0, %com1 : i64
+          %coK0 = arith.muli %coc0, %K : i64
+          %pr0 = arith.addi %tile16, %rowc0 : i64
+          %k0_0 = arith.addi %k0, %zero : i64
+          %kv0_0 = arith.cmpi slt, %k0_0, %K : i64
+          %kc0_0 = arith.select %kv0_0, %k0_0, %Km1 : i64
+          %wi0_0 = arith.addi %coK0, %kc0_0 : i64
+          %okv0_0 = arith.andi %kv0_0, %covp0 : i1
+          %wp0_0 = llvm.getelementptr %w[%wi0_0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv0_0 = llvm.load %wp0_0 : !llvm.ptr -> f32
+          %wf0_0 = arith.mulf %wv0_0, %scale : f32
+          %wr0_0 = arith.addf %wf0_0, %two_pow_23 : f32
+          %wn0_0 = arith.subf %wr0_0, %two_pow_23 : f32
+          %wi32_0_0 = arith.fptosi %wn0_0 : f32 to i32
+          %wt0_0 = arith.addi %wi32_0_0, %half_w : i32
+          %wsv0_0 = arith.shrsi %wt0_0, %sh8 : i32
+          %wz0_0 = arith.select %okv0_0, %wi32_0_0, %zero_i : i32
+          %wsz0_0 = arith.select %okv0_0, %wsv0_0, %zero_i : i32
+          %p0_0 = arith.addi %pr0, %zero : i64
+          %Wpp0_0 = llvm.getelementptr %WP[%p0_0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz0_0, %Wpp0_0 : i32, !llvm.ptr
+          %Wspp0_0 = llvm.getelementptr %WPs[%p0_0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz0_0, %Wspp0_0 : i32, !llvm.ptr
+          %k0_1 = arith.addi %k0, %one : i64
+          %kv0_1 = arith.cmpi slt, %k0_1, %K : i64
+          %kc0_1 = arith.select %kv0_1, %k0_1, %Km1 : i64
+          %wi0_1 = arith.addi %coK0, %kc0_1 : i64
+          %okv0_1 = arith.andi %kv0_1, %covp0 : i1
+          %wp0_1 = llvm.getelementptr %w[%wi0_1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv0_1 = llvm.load %wp0_1 : !llvm.ptr -> f32
+          %wf0_1 = arith.mulf %wv0_1, %scale : f32
+          %wr0_1 = arith.addf %wf0_1, %two_pow_23 : f32
+          %wn0_1 = arith.subf %wr0_1, %two_pow_23 : f32
+          %wi32_0_1 = arith.fptosi %wn0_1 : f32 to i32
+          %wt0_1 = arith.addi %wi32_0_1, %half_w : i32
+          %wsv0_1 = arith.shrsi %wt0_1, %sh8 : i32
+          %wz0_1 = arith.select %okv0_1, %wi32_0_1, %zero_i : i32
+          %wsz0_1 = arith.select %okv0_1, %wsv0_1, %zero_i : i32
+          %p0_1 = arith.addi %pr0, %one : i64
+          %Wpp0_1 = llvm.getelementptr %WP[%p0_1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz0_1, %Wpp0_1 : i32, !llvm.ptr
+          %Wspp0_1 = llvm.getelementptr %WPs[%p0_1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz0_1, %Wspp0_1 : i32, !llvm.ptr
+          %k0_2 = arith.addi %k0, %two : i64
+          %kv0_2 = arith.cmpi slt, %k0_2, %K : i64
+          %kc0_2 = arith.select %kv0_2, %k0_2, %Km1 : i64
+          %wi0_2 = arith.addi %coK0, %kc0_2 : i64
+          %okv0_2 = arith.andi %kv0_2, %covp0 : i1
+          %wp0_2 = llvm.getelementptr %w[%wi0_2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv0_2 = llvm.load %wp0_2 : !llvm.ptr -> f32
+          %wf0_2 = arith.mulf %wv0_2, %scale : f32
+          %wr0_2 = arith.addf %wf0_2, %two_pow_23 : f32
+          %wn0_2 = arith.subf %wr0_2, %two_pow_23 : f32
+          %wi32_0_2 = arith.fptosi %wn0_2 : f32 to i32
+          %wt0_2 = arith.addi %wi32_0_2, %half_w : i32
+          %wsv0_2 = arith.shrsi %wt0_2, %sh8 : i32
+          %wz0_2 = arith.select %okv0_2, %wi32_0_2, %zero_i : i32
+          %wsz0_2 = arith.select %okv0_2, %wsv0_2, %zero_i : i32
+          %p0_2 = arith.addi %pr0, %two : i64
+          %Wpp0_2 = llvm.getelementptr %WP[%p0_2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz0_2, %Wpp0_2 : i32, !llvm.ptr
+          %Wspp0_2 = llvm.getelementptr %WPs[%p0_2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz0_2, %Wspp0_2 : i32, !llvm.ptr
+          %k0_3 = arith.addi %k0, %three : i64
+          %kv0_3 = arith.cmpi slt, %k0_3, %K : i64
+          %kc0_3 = arith.select %kv0_3, %k0_3, %Km1 : i64
+          %wi0_3 = arith.addi %coK0, %kc0_3 : i64
+          %okv0_3 = arith.andi %kv0_3, %covp0 : i1
+          %wp0_3 = llvm.getelementptr %w[%wi0_3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv0_3 = llvm.load %wp0_3 : !llvm.ptr -> f32
+          %wf0_3 = arith.mulf %wv0_3, %scale : f32
+          %wr0_3 = arith.addf %wf0_3, %two_pow_23 : f32
+          %wn0_3 = arith.subf %wr0_3, %two_pow_23 : f32
+          %wi32_0_3 = arith.fptosi %wn0_3 : f32 to i32
+          %wt0_3 = arith.addi %wi32_0_3, %half_w : i32
+          %wsv0_3 = arith.shrsi %wt0_3, %sh8 : i32
+          %wz0_3 = arith.select %okv0_3, %wi32_0_3, %zero_i : i32
+          %wsz0_3 = arith.select %okv0_3, %wsv0_3, %zero_i : i32
+          %p0_3 = arith.addi %pr0, %three : i64
+          %Wpp0_3 = llvm.getelementptr %WP[%p0_3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz0_3, %Wpp0_3 : i32, !llvm.ptr
+          %Wspp0_3 = llvm.getelementptr %WPs[%p0_3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz0_3, %Wspp0_3 : i32, !llvm.ptr
+          %rc1 = arith.addi %co0, %one : i64
+          %covp1 = arith.cmpi slt, %rc1, %c_out : i64
+          %coc1 = arith.select %covp1, %rc1, %com1 : i64
+          %coK1 = arith.muli %coc1, %K : i64
+          %pr1 = arith.addi %tile16, %rowc1 : i64
+          %k1_0 = arith.addi %k0, %zero : i64
+          %kv1_0 = arith.cmpi slt, %k1_0, %K : i64
+          %kc1_0 = arith.select %kv1_0, %k1_0, %Km1 : i64
+          %wi1_0 = arith.addi %coK1, %kc1_0 : i64
+          %okv1_0 = arith.andi %kv1_0, %covp1 : i1
+          %wp1_0 = llvm.getelementptr %w[%wi1_0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv1_0 = llvm.load %wp1_0 : !llvm.ptr -> f32
+          %wf1_0 = arith.mulf %wv1_0, %scale : f32
+          %wr1_0 = arith.addf %wf1_0, %two_pow_23 : f32
+          %wn1_0 = arith.subf %wr1_0, %two_pow_23 : f32
+          %wi32_1_0 = arith.fptosi %wn1_0 : f32 to i32
+          %wt1_0 = arith.addi %wi32_1_0, %half_w : i32
+          %wsv1_0 = arith.shrsi %wt1_0, %sh8 : i32
+          %wz1_0 = arith.select %okv1_0, %wi32_1_0, %zero_i : i32
+          %wsz1_0 = arith.select %okv1_0, %wsv1_0, %zero_i : i32
+          %p1_0 = arith.addi %pr1, %zero : i64
+          %Wpp1_0 = llvm.getelementptr %WP[%p1_0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz1_0, %Wpp1_0 : i32, !llvm.ptr
+          %Wspp1_0 = llvm.getelementptr %WPs[%p1_0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz1_0, %Wspp1_0 : i32, !llvm.ptr
+          %k1_1 = arith.addi %k0, %one : i64
+          %kv1_1 = arith.cmpi slt, %k1_1, %K : i64
+          %kc1_1 = arith.select %kv1_1, %k1_1, %Km1 : i64
+          %wi1_1 = arith.addi %coK1, %kc1_1 : i64
+          %okv1_1 = arith.andi %kv1_1, %covp1 : i1
+          %wp1_1 = llvm.getelementptr %w[%wi1_1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv1_1 = llvm.load %wp1_1 : !llvm.ptr -> f32
+          %wf1_1 = arith.mulf %wv1_1, %scale : f32
+          %wr1_1 = arith.addf %wf1_1, %two_pow_23 : f32
+          %wn1_1 = arith.subf %wr1_1, %two_pow_23 : f32
+          %wi32_1_1 = arith.fptosi %wn1_1 : f32 to i32
+          %wt1_1 = arith.addi %wi32_1_1, %half_w : i32
+          %wsv1_1 = arith.shrsi %wt1_1, %sh8 : i32
+          %wz1_1 = arith.select %okv1_1, %wi32_1_1, %zero_i : i32
+          %wsz1_1 = arith.select %okv1_1, %wsv1_1, %zero_i : i32
+          %p1_1 = arith.addi %pr1, %one : i64
+          %Wpp1_1 = llvm.getelementptr %WP[%p1_1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz1_1, %Wpp1_1 : i32, !llvm.ptr
+          %Wspp1_1 = llvm.getelementptr %WPs[%p1_1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz1_1, %Wspp1_1 : i32, !llvm.ptr
+          %k1_2 = arith.addi %k0, %two : i64
+          %kv1_2 = arith.cmpi slt, %k1_2, %K : i64
+          %kc1_2 = arith.select %kv1_2, %k1_2, %Km1 : i64
+          %wi1_2 = arith.addi %coK1, %kc1_2 : i64
+          %okv1_2 = arith.andi %kv1_2, %covp1 : i1
+          %wp1_2 = llvm.getelementptr %w[%wi1_2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv1_2 = llvm.load %wp1_2 : !llvm.ptr -> f32
+          %wf1_2 = arith.mulf %wv1_2, %scale : f32
+          %wr1_2 = arith.addf %wf1_2, %two_pow_23 : f32
+          %wn1_2 = arith.subf %wr1_2, %two_pow_23 : f32
+          %wi32_1_2 = arith.fptosi %wn1_2 : f32 to i32
+          %wt1_2 = arith.addi %wi32_1_2, %half_w : i32
+          %wsv1_2 = arith.shrsi %wt1_2, %sh8 : i32
+          %wz1_2 = arith.select %okv1_2, %wi32_1_2, %zero_i : i32
+          %wsz1_2 = arith.select %okv1_2, %wsv1_2, %zero_i : i32
+          %p1_2 = arith.addi %pr1, %two : i64
+          %Wpp1_2 = llvm.getelementptr %WP[%p1_2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz1_2, %Wpp1_2 : i32, !llvm.ptr
+          %Wspp1_2 = llvm.getelementptr %WPs[%p1_2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz1_2, %Wspp1_2 : i32, !llvm.ptr
+          %k1_3 = arith.addi %k0, %three : i64
+          %kv1_3 = arith.cmpi slt, %k1_3, %K : i64
+          %kc1_3 = arith.select %kv1_3, %k1_3, %Km1 : i64
+          %wi1_3 = arith.addi %coK1, %kc1_3 : i64
+          %okv1_3 = arith.andi %kv1_3, %covp1 : i1
+          %wp1_3 = llvm.getelementptr %w[%wi1_3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv1_3 = llvm.load %wp1_3 : !llvm.ptr -> f32
+          %wf1_3 = arith.mulf %wv1_3, %scale : f32
+          %wr1_3 = arith.addf %wf1_3, %two_pow_23 : f32
+          %wn1_3 = arith.subf %wr1_3, %two_pow_23 : f32
+          %wi32_1_3 = arith.fptosi %wn1_3 : f32 to i32
+          %wt1_3 = arith.addi %wi32_1_3, %half_w : i32
+          %wsv1_3 = arith.shrsi %wt1_3, %sh8 : i32
+          %wz1_3 = arith.select %okv1_3, %wi32_1_3, %zero_i : i32
+          %wsz1_3 = arith.select %okv1_3, %wsv1_3, %zero_i : i32
+          %p1_3 = arith.addi %pr1, %three : i64
+          %Wpp1_3 = llvm.getelementptr %WP[%p1_3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz1_3, %Wpp1_3 : i32, !llvm.ptr
+          %Wspp1_3 = llvm.getelementptr %WPs[%p1_3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz1_3, %Wspp1_3 : i32, !llvm.ptr
+          %rc2 = arith.addi %co0, %two : i64
+          %covp2 = arith.cmpi slt, %rc2, %c_out : i64
+          %coc2 = arith.select %covp2, %rc2, %com1 : i64
+          %coK2 = arith.muli %coc2, %K : i64
+          %pr2 = arith.addi %tile16, %rowc2 : i64
+          %k2_0 = arith.addi %k0, %zero : i64
+          %kv2_0 = arith.cmpi slt, %k2_0, %K : i64
+          %kc2_0 = arith.select %kv2_0, %k2_0, %Km1 : i64
+          %wi2_0 = arith.addi %coK2, %kc2_0 : i64
+          %okv2_0 = arith.andi %kv2_0, %covp2 : i1
+          %wp2_0 = llvm.getelementptr %w[%wi2_0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv2_0 = llvm.load %wp2_0 : !llvm.ptr -> f32
+          %wf2_0 = arith.mulf %wv2_0, %scale : f32
+          %wr2_0 = arith.addf %wf2_0, %two_pow_23 : f32
+          %wn2_0 = arith.subf %wr2_0, %two_pow_23 : f32
+          %wi32_2_0 = arith.fptosi %wn2_0 : f32 to i32
+          %wt2_0 = arith.addi %wi32_2_0, %half_w : i32
+          %wsv2_0 = arith.shrsi %wt2_0, %sh8 : i32
+          %wz2_0 = arith.select %okv2_0, %wi32_2_0, %zero_i : i32
+          %wsz2_0 = arith.select %okv2_0, %wsv2_0, %zero_i : i32
+          %p2_0 = arith.addi %pr2, %zero : i64
+          %Wpp2_0 = llvm.getelementptr %WP[%p2_0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz2_0, %Wpp2_0 : i32, !llvm.ptr
+          %Wspp2_0 = llvm.getelementptr %WPs[%p2_0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz2_0, %Wspp2_0 : i32, !llvm.ptr
+          %k2_1 = arith.addi %k0, %one : i64
+          %kv2_1 = arith.cmpi slt, %k2_1, %K : i64
+          %kc2_1 = arith.select %kv2_1, %k2_1, %Km1 : i64
+          %wi2_1 = arith.addi %coK2, %kc2_1 : i64
+          %okv2_1 = arith.andi %kv2_1, %covp2 : i1
+          %wp2_1 = llvm.getelementptr %w[%wi2_1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv2_1 = llvm.load %wp2_1 : !llvm.ptr -> f32
+          %wf2_1 = arith.mulf %wv2_1, %scale : f32
+          %wr2_1 = arith.addf %wf2_1, %two_pow_23 : f32
+          %wn2_1 = arith.subf %wr2_1, %two_pow_23 : f32
+          %wi32_2_1 = arith.fptosi %wn2_1 : f32 to i32
+          %wt2_1 = arith.addi %wi32_2_1, %half_w : i32
+          %wsv2_1 = arith.shrsi %wt2_1, %sh8 : i32
+          %wz2_1 = arith.select %okv2_1, %wi32_2_1, %zero_i : i32
+          %wsz2_1 = arith.select %okv2_1, %wsv2_1, %zero_i : i32
+          %p2_1 = arith.addi %pr2, %one : i64
+          %Wpp2_1 = llvm.getelementptr %WP[%p2_1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz2_1, %Wpp2_1 : i32, !llvm.ptr
+          %Wspp2_1 = llvm.getelementptr %WPs[%p2_1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz2_1, %Wspp2_1 : i32, !llvm.ptr
+          %k2_2 = arith.addi %k0, %two : i64
+          %kv2_2 = arith.cmpi slt, %k2_2, %K : i64
+          %kc2_2 = arith.select %kv2_2, %k2_2, %Km1 : i64
+          %wi2_2 = arith.addi %coK2, %kc2_2 : i64
+          %okv2_2 = arith.andi %kv2_2, %covp2 : i1
+          %wp2_2 = llvm.getelementptr %w[%wi2_2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv2_2 = llvm.load %wp2_2 : !llvm.ptr -> f32
+          %wf2_2 = arith.mulf %wv2_2, %scale : f32
+          %wr2_2 = arith.addf %wf2_2, %two_pow_23 : f32
+          %wn2_2 = arith.subf %wr2_2, %two_pow_23 : f32
+          %wi32_2_2 = arith.fptosi %wn2_2 : f32 to i32
+          %wt2_2 = arith.addi %wi32_2_2, %half_w : i32
+          %wsv2_2 = arith.shrsi %wt2_2, %sh8 : i32
+          %wz2_2 = arith.select %okv2_2, %wi32_2_2, %zero_i : i32
+          %wsz2_2 = arith.select %okv2_2, %wsv2_2, %zero_i : i32
+          %p2_2 = arith.addi %pr2, %two : i64
+          %Wpp2_2 = llvm.getelementptr %WP[%p2_2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz2_2, %Wpp2_2 : i32, !llvm.ptr
+          %Wspp2_2 = llvm.getelementptr %WPs[%p2_2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz2_2, %Wspp2_2 : i32, !llvm.ptr
+          %k2_3 = arith.addi %k0, %three : i64
+          %kv2_3 = arith.cmpi slt, %k2_3, %K : i64
+          %kc2_3 = arith.select %kv2_3, %k2_3, %Km1 : i64
+          %wi2_3 = arith.addi %coK2, %kc2_3 : i64
+          %okv2_3 = arith.andi %kv2_3, %covp2 : i1
+          %wp2_3 = llvm.getelementptr %w[%wi2_3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv2_3 = llvm.load %wp2_3 : !llvm.ptr -> f32
+          %wf2_3 = arith.mulf %wv2_3, %scale : f32
+          %wr2_3 = arith.addf %wf2_3, %two_pow_23 : f32
+          %wn2_3 = arith.subf %wr2_3, %two_pow_23 : f32
+          %wi32_2_3 = arith.fptosi %wn2_3 : f32 to i32
+          %wt2_3 = arith.addi %wi32_2_3, %half_w : i32
+          %wsv2_3 = arith.shrsi %wt2_3, %sh8 : i32
+          %wz2_3 = arith.select %okv2_3, %wi32_2_3, %zero_i : i32
+          %wsz2_3 = arith.select %okv2_3, %wsv2_3, %zero_i : i32
+          %p2_3 = arith.addi %pr2, %three : i64
+          %Wpp2_3 = llvm.getelementptr %WP[%p2_3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz2_3, %Wpp2_3 : i32, !llvm.ptr
+          %Wspp2_3 = llvm.getelementptr %WPs[%p2_3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz2_3, %Wspp2_3 : i32, !llvm.ptr
+          %rc3 = arith.addi %co0, %three : i64
+          %covp3 = arith.cmpi slt, %rc3, %c_out : i64
+          %coc3 = arith.select %covp3, %rc3, %com1 : i64
+          %coK3 = arith.muli %coc3, %K : i64
+          %pr3 = arith.addi %tile16, %rowc3 : i64
+          %k3_0 = arith.addi %k0, %zero : i64
+          %kv3_0 = arith.cmpi slt, %k3_0, %K : i64
+          %kc3_0 = arith.select %kv3_0, %k3_0, %Km1 : i64
+          %wi3_0 = arith.addi %coK3, %kc3_0 : i64
+          %okv3_0 = arith.andi %kv3_0, %covp3 : i1
+          %wp3_0 = llvm.getelementptr %w[%wi3_0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv3_0 = llvm.load %wp3_0 : !llvm.ptr -> f32
+          %wf3_0 = arith.mulf %wv3_0, %scale : f32
+          %wr3_0 = arith.addf %wf3_0, %two_pow_23 : f32
+          %wn3_0 = arith.subf %wr3_0, %two_pow_23 : f32
+          %wi32_3_0 = arith.fptosi %wn3_0 : f32 to i32
+          %wt3_0 = arith.addi %wi32_3_0, %half_w : i32
+          %wsv3_0 = arith.shrsi %wt3_0, %sh8 : i32
+          %wz3_0 = arith.select %okv3_0, %wi32_3_0, %zero_i : i32
+          %wsz3_0 = arith.select %okv3_0, %wsv3_0, %zero_i : i32
+          %p3_0 = arith.addi %pr3, %zero : i64
+          %Wpp3_0 = llvm.getelementptr %WP[%p3_0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz3_0, %Wpp3_0 : i32, !llvm.ptr
+          %Wspp3_0 = llvm.getelementptr %WPs[%p3_0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz3_0, %Wspp3_0 : i32, !llvm.ptr
+          %k3_1 = arith.addi %k0, %one : i64
+          %kv3_1 = arith.cmpi slt, %k3_1, %K : i64
+          %kc3_1 = arith.select %kv3_1, %k3_1, %Km1 : i64
+          %wi3_1 = arith.addi %coK3, %kc3_1 : i64
+          %okv3_1 = arith.andi %kv3_1, %covp3 : i1
+          %wp3_1 = llvm.getelementptr %w[%wi3_1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv3_1 = llvm.load %wp3_1 : !llvm.ptr -> f32
+          %wf3_1 = arith.mulf %wv3_1, %scale : f32
+          %wr3_1 = arith.addf %wf3_1, %two_pow_23 : f32
+          %wn3_1 = arith.subf %wr3_1, %two_pow_23 : f32
+          %wi32_3_1 = arith.fptosi %wn3_1 : f32 to i32
+          %wt3_1 = arith.addi %wi32_3_1, %half_w : i32
+          %wsv3_1 = arith.shrsi %wt3_1, %sh8 : i32
+          %wz3_1 = arith.select %okv3_1, %wi32_3_1, %zero_i : i32
+          %wsz3_1 = arith.select %okv3_1, %wsv3_1, %zero_i : i32
+          %p3_1 = arith.addi %pr3, %one : i64
+          %Wpp3_1 = llvm.getelementptr %WP[%p3_1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz3_1, %Wpp3_1 : i32, !llvm.ptr
+          %Wspp3_1 = llvm.getelementptr %WPs[%p3_1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz3_1, %Wspp3_1 : i32, !llvm.ptr
+          %k3_2 = arith.addi %k0, %two : i64
+          %kv3_2 = arith.cmpi slt, %k3_2, %K : i64
+          %kc3_2 = arith.select %kv3_2, %k3_2, %Km1 : i64
+          %wi3_2 = arith.addi %coK3, %kc3_2 : i64
+          %okv3_2 = arith.andi %kv3_2, %covp3 : i1
+          %wp3_2 = llvm.getelementptr %w[%wi3_2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv3_2 = llvm.load %wp3_2 : !llvm.ptr -> f32
+          %wf3_2 = arith.mulf %wv3_2, %scale : f32
+          %wr3_2 = arith.addf %wf3_2, %two_pow_23 : f32
+          %wn3_2 = arith.subf %wr3_2, %two_pow_23 : f32
+          %wi32_3_2 = arith.fptosi %wn3_2 : f32 to i32
+          %wt3_2 = arith.addi %wi32_3_2, %half_w : i32
+          %wsv3_2 = arith.shrsi %wt3_2, %sh8 : i32
+          %wz3_2 = arith.select %okv3_2, %wi32_3_2, %zero_i : i32
+          %wsz3_2 = arith.select %okv3_2, %wsv3_2, %zero_i : i32
+          %p3_2 = arith.addi %pr3, %two : i64
+          %Wpp3_2 = llvm.getelementptr %WP[%p3_2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz3_2, %Wpp3_2 : i32, !llvm.ptr
+          %Wspp3_2 = llvm.getelementptr %WPs[%p3_2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz3_2, %Wspp3_2 : i32, !llvm.ptr
+          %k3_3 = arith.addi %k0, %three : i64
+          %kv3_3 = arith.cmpi slt, %k3_3, %K : i64
+          %kc3_3 = arith.select %kv3_3, %k3_3, %Km1 : i64
+          %wi3_3 = arith.addi %coK3, %kc3_3 : i64
+          %okv3_3 = arith.andi %kv3_3, %covp3 : i1
+          %wp3_3 = llvm.getelementptr %w[%wi3_3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %wv3_3 = llvm.load %wp3_3 : !llvm.ptr -> f32
+          %wf3_3 = arith.mulf %wv3_3, %scale : f32
+          %wr3_3 = arith.addf %wf3_3, %two_pow_23 : f32
+          %wn3_3 = arith.subf %wr3_3, %two_pow_23 : f32
+          %wi32_3_3 = arith.fptosi %wn3_3 : f32 to i32
+          %wt3_3 = arith.addi %wi32_3_3, %half_w : i32
+          %wsv3_3 = arith.shrsi %wt3_3, %sh8 : i32
+          %wz3_3 = arith.select %okv3_3, %wi32_3_3, %zero_i : i32
+          %wsz3_3 = arith.select %okv3_3, %wsv3_3, %zero_i : i32
+          %p3_3 = arith.addi %pr3, %three : i64
+          %Wpp3_3 = llvm.getelementptr %WP[%p3_3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wz3_3, %Wpp3_3 : i32, !llvm.ptr
+          %Wspp3_3 = llvm.getelementptr %WPs[%p3_3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %wsz3_3, %Wspp3_3 : i32, !llvm.ptr
           }
         }
+
         // ---- per batch: im2col tiles, main matmul loop, epilogue ----
         %ltKT = arith.muli %lt, %KT : i64
         %bpt = arith.muli %ltKT, %sixteen : i64

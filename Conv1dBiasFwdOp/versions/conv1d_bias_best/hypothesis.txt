@@ -1,1 +1,1 @@
-"[committed_insts] ame_v11 = v10 + im2col reads x (f32) directly and converts on the fly (no X table/loop), full-k path unrolls kk with kr/ci chained by select (div/rem once per k-tile). shim perf 5,486,999 / 261,536 (-4.7% vs v10). sha 82e1f656."
+"[committed_insts] ame_v12 = v11 + weight repack inner 4x4 fully unrolled (was 1536 loop iterations with ~8 inst of loop machinery each; now straight-line with running indices). shim perf 5,175,410 / 245,365 (-5.7% vs v11). sha b1d4fc64."
