@@ -23,15 +23,15 @@
     "instructions": 3670885
   },
   "best": {
-    "run_id": "20261229T181111443999-158d7da2",
-    "roi_cycles": 6357919,
-    "instructions": 285126
+    "run_id": "20261229T201749635379-f9aed10b",
+    "roi_cycles": 5917289,
+    "instructions": 265372
   },
-  "speedup": 8.813342069944584,
-  "cycle_reduction": 0.8865356646702484,
+  "speedup": 9.469626208893972,
+  "cycle_reduction": 0.8943992109149156,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 4,
+    "effective_evals_used": 5,
     "effective_evals_limit": 8,
     "syntax_retries_used": 5,
     "consecutive_syntax_failures": 0
@@ -98,6 +98,23 @@
         "run_id": "20261229T165320294182-56c331b7",
         "cycles_delta": -151739,
         "pct_change": -2.33
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T201749635379-f9aed10b",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T181111443999-158d7da2",
+      "roi_cycles": 5917289,
+      "instructions": 265372,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] ame_v9 = v4b + K-loop unroll x2 + im2col full-k-tile fast path + weight fixed-point fused into repack (no W/Ws tables) + remove 4 dead per-tile msettyp (125 cyc each, LLVM keeps them). shim perf 5,917,289 / 265,372 inst. Expect roi_cycles 6.36M->5.92M (-6.9%), AME insts -2k. sha ba2d3f09.\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T181111443999-158d7da2",
+        "cycles_delta": -440630,
+        "pct_change": -6.93
       },
       "decision_hint": "new_trial_best"
     }
