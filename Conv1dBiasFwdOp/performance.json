@@ -23,15 +23,15 @@
     "instructions": 3670885
   },
   "best": {
-    "run_id": "20261229T201749635379-f9aed10b",
-    "roi_cycles": 5917289,
-    "instructions": 265372
+    "run_id": "20261229T212016259147-d1e05fe2",
+    "roi_cycles": 5755418,
+    "instructions": 268369
   },
-  "speedup": 9.469626208893972,
-  "cycle_reduction": 0.8943992109149156,
+  "speedup": 9.735959230068085,
+  "cycle_reduction": 0.8972879840219907,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 5,
+    "effective_evals_used": 6,
     "effective_evals_limit": 8,
     "syntax_retries_used": 5,
     "consecutive_syntax_failures": 0
@@ -115,6 +115,23 @@
         "run_id": "20261229T181111443999-158d7da2",
         "cycles_delta": -440630,
         "pct_change": -6.93
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T212016259147-d1e05fe2",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T201749635379-f9aed10b",
+      "roi_cycles": 5755418,
+      "instructions": 268369,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] ame_v10 = v9 + co-tile pairing (two co tiles share one K loop, 4 acc each with own asettyp+mzero, K x2 unroll kept): per turn 10 mls + 8 mmulacc serve 2 tiles instead of 2x(6+4), K turns halve. shim perf 5,755,418 / 268,369 inst (-2.7% vs v9). sha 07e49413.\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T201749635379-f9aed10b",
+        "cycles_delta": -161871,
+        "pct_change": -2.74
       },
       "decision_hint": "new_trial_best"
     }
