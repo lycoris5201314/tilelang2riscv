@@ -1,0 +1,71 @@
+{
+  "operator": "GLAFwdOp",
+  "workload": "gla_fwd",
+  "task": "gla_fwd-v06-20261229-r4",
+  "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
+  "roi": "gla_fwd",
+  "shapes": [
+    1,
+    32,
+    1,
+    32,
+    32,
+    16
+  ],
+  "params": {
+    "chunk_size": 16,
+    "scale": -1.0
+  },
+  "baseline": {
+    "run_id": "20261229T154330623419-27699423",
+    "roi_cycles": 129729678,
+    "instructions": 22463874
+  },
+  "best": {
+    "run_id": "20261229T154903786003-80debe56",
+    "roi_cycles": 4860924,
+    "instructions": 366128
+  },
+  "speedup": 26.688275315557288,
+  "cycle_reduction": 0.9625303625589821,
+  "accepted_independent_holdout": true,
+  "effective_evals": {
+    "effective_evals_used": 2,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  },
+  "runs": [
+    {
+      "run_id": "20261229T154330623419-27699423",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": null,
+      "roi_cycles": 129729678,
+      "instructions": 22463874,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"baseline (re-run in -r4 (functional_timeout_s=480, guard_trace_end_tick=6e10); identical source to round-1 run 20261229T125312559914-d2d3dc4b = 129,729,678 cycles): direct translation of gla_fwd_chunked_torch, scalar f32, exp via range-reduced Taylor; forced redo after a transient host-load timeout, not counted against budget\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    },
+    {
+      "run_id": "20261229T154903786003-80debe56",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T154330623419-27699423",
+      "roi_cycles": 4860924,
+      "instructions": 366128,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] T3 AME hybrid (identical source to round-1 run 20261229T130404315115-c4fb40a6 = 4,860,924 cycles): o_inter = q_g·h_out GEMM and the intra-chunk A·V / q·k GEMMs on the AME unit, exp/gate factors hoisted and computed once per element; expect 366K inst vs 22.5M baseline\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T154330623419-27699423",
+        "cycles_delta": -124868754,
+        "pct_change": -96.25
+      },
+      "decision_hint": "new_trial_best"
+    }
+  ],
+  "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
+}

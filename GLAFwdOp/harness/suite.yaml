@@ -1,0 +1,50 @@
+schema: 1
+operator: tileops.ops.gla.GLAFwdOp
+workload: gla_fwd
+contract: gla_fwd_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [q, k, v, g]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [o, final_state], joint: true, atomic_reduction: false}
+  domain:
+    b: [1, 64]
+    t: [1, 4096]
+    h: [1, 64]
+    k: [1, 1024]
+    v: [1, 1024]
+    c: [1, 64]
+  constraints: "BTHD layout; T % C == 0; initial_state=None (h=0); scale=K^-0.5; g_cum = chunk-local cumsum(g); per chunk c: q_gated=q_c*scale*exp(g_cum_c); o_inter=q_gated.h; k_ungated=k_c*exp(-g_cum_c); A=(q_gated.k_ungated^T)*tril (j<=i else 0); o_intra=A.v_c; o_c=o_inter+o_intra; h=h*exp(g_last)[k]+(k_c*exp(g_last-g_cum_c))^T.v_c; outputs o[B,T,H,V] and final_state[B,H,K,V] in FP32"
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/gla.py
+  symbol: GLAFwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/linear_attention.yaml GLAFwdOp (workloads: [], spec-only); shape scaled from the bench tuple (B,T,H,K,V,C)=(2,2048,4,64,64,64) fp16 to the 128 MiB / 120 s AKO-Sim budget; inputs drawn float16 (q,k,v=randn*0.1, g=-rand), ABI f32; golden = benchmarks/ops/bench_gla_chunkwise.py::gla_fwd_chunked_torch with output_final_state=True"
+input:
+  adapter: gla_fwd_v1
+  axes: [b, t, h, k, v, c]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: gla_fwd_oracle_v1
+compare: fp32
+roi: [gla_fwd]
+base: {b: 1, t: 32, h: 1, k: 32, v: 32, c: 16}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: t16c8, seed: 71, b: 1, t: 16, h: 2, k: 16, v: 16, c: 8, sha256: 13101b32a0b150484c91e4bffd2f86844ef73a1801196cd69b0bfdb4e0abe3bd}
+    - {id: t48c16, seed: 73, b: 1, t: 48, h: 1, k: 16, v: 16, c: 16, sha256: 8c367e28a7ae43540828a4d611d98437022b1549da68d8a530b06b7702347d81}
+  boundary:
+    axis: t
+    values: [16, 32, 48, 64]
+    distributions: [random, zero, constant]
+    priority_order: [16, 32, 48, 64]
+  holdout: {manifest: gla_fwd_private_v1}
+checks: [oracle, input_unchanged, bounds]
