@@ -23,15 +23,15 @@
     "instructions": 5522151
   },
   "best": {
-    "run_id": "20261229T175256715543-a0b3d42e",
-    "roi_cycles": 8600492,
-    "instructions": 362642
+    "run_id": "20261229T195126373167-6ae42ceb",
+    "roi_cycles": 8321338,
+    "instructions": 355899
   },
-  "speedup": 7.157466689114995,
-  "cycle_reduction": 0.8602857626259316,
+  "speedup": 7.397576567614487,
+  "cycle_reduction": 0.8648205948448233,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 7,
+    "effective_evals_used": 8,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -149,6 +149,23 @@
         "run_id": "20261229T171547153752-22f8785e",
         "cycles_delta": -400943,
         "pct_change": -4.45
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T195126373167-6ae42ceb",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T175256715543-a0b3d42e",
+      "roi_cycles": 8321338,
+      "instructions": 355899,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v14 = v10 + co-tile pairing: one K loop (x2 unrolled) serves two co tiles with four accumulators, each with its own asettyp/mzero, plus three i64 offset iter_args (the shape conv2d_bias v6 proved the Ztt backend accepts). 5 mls + 4 mmulacc per turn instead of 6+4 over two turns, and half the K-loop turns. Odd co-tile counts keep the v10 single-tile path. shim perf on this exact file (sha 6a519ebe): 8,600,492 -> 8,321,338, inst 362,642 -> 355,899; small/odd shapes pass\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T175256715543-a0b3d42e",
+        "cycles_delta": -279154,
+        "pct_change": -3.25
       },
       "decision_hint": "new_trial_best"
     }
