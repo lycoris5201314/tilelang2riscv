@@ -9,6 +9,8 @@
 // v11: im2col reads x (f32) directly and converts on the fly (no X table), full-k path unrolls kk
 // with kr/ci chained by select (no div/rem per k).
 // v12: weight repack inner 4x4 fully unrolled (no loop machinery, running indices).
+// v16: step-b mls reuse step-a m results as destinations (probe: no fresh msettyp).
+// v17: step-b !m results carried as iter_args; step-a reuses them -> zero msettyp in K loop.
 //
 // Exact-modular fixed point (see conv1d_v2_ame): X = rne(x*2^16) is exact for fp16-origin x, the
 // ACC keeps the low 32 bits of P = sum X*W (the exact fraction f). The integer part is recovered
@@ -822,8 +824,13 @@ module {
               %abf0 = ame.mzero.2d.acc %cfgbf : (!acc) -> !acc
               %abc0 = ame.mzero.2d.acc %cfgbc : (!acc) -> !acc
               %KTpair = arith.divsi %KT, %two : i64
+              %im1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+              %im2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+              %im3 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+              %im4 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+              %im5 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
               %KTodd = arith.remsi %KT, %two : i64
-              %rp:7 = scf.for %kti = %zero to %KTpair step %one iter_args(%aaf = %aaf0, %aac = %aac0, %abf = %abf0, %abc = %abc0, %wpoA = %cbA16, %wpoB = %cbB16, %bpo = %lbase16) -> (!acc, !acc, !acc, !acc, i64, i64, i64) : i64 {
+              %rp:12 = scf.for %kti = %zero to %KTpair step %one iter_args(%aaf = %aaf0, %aac = %aac0, %abf = %abf0, %abc = %abc0, %wpoA = %cbA16, %wpoB = %cbB16, %bpo = %lbase16, %ia = %im1, %ic = %im2, %ib = %im3, %id = %im4, %ix = %im5) -> (!acc, !acc, !acc, !acc, i64, i64, i64, !m, !m, !m, !m, !m) : i64 {
                 %wpoA1 = arith.addi %wpoA, %sixteen : i64
                 %wpoB1 = arith.addi %wpoB, %sixteen : i64
                 %bpo1 = arith.addi %bpo, %sixteen : i64
@@ -837,30 +844,20 @@ module {
                 %wpb1 = llvm.getelementptr %WP[%wpoB1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
                 %wcb1 = llvm.getelementptr %WPs[%wpoB1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
                 %bp1 = llvm.getelementptr %BX[%bpo1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                %pm1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %pm2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %pm3 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %pm4 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %pm5 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qa = ame.mls.rm %pm1, %wpa : (!m, !llvm.ptr) -> !m
-                %qc = ame.mls.rm %pm2, %wca : (!m, !llvm.ptr) -> !m
-                %qb = ame.mls.rm %pm3, %wpb : (!m, !llvm.ptr) -> !m
-                %qd = ame.mls.rm %pm4, %wcb : (!m, !llvm.ptr) -> !m
-                %bbm = ame.mls.rm %pm5, %bp : (!m, !llvm.ptr) -> !m
+                %qa = ame.mls.rm %ia, %wpa : (!m, !llvm.ptr) -> !m
+                %qc = ame.mls.rm %ic, %wca : (!m, !llvm.ptr) -> !m
+                %qb = ame.mls.rm %ib, %wpb : (!m, !llvm.ptr) -> !m
+                %qd = ame.mls.rm %id, %wcb : (!m, !llvm.ptr) -> !m
+                %bbm = ame.mls.rm %ix, %bp : (!m, !llvm.ptr) -> !m
                 %raf = ame.mmulacc.2d %aaf, %qa, %bbm : (!acc, !m, !m) -> !acc
                 %rac = ame.mmulacc.2d %aac, %qc, %bbm : (!acc, !m, !m) -> !acc
                 %rbf = ame.mmulacc.2d %abf, %qb, %bbm : (!acc, !m, !m) -> !acc
                 %rbc = ame.mmulacc.2d %abc, %qd, %bbm : (!acc, !m, !m) -> !acc
-                %qm1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qm2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qm3 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qm4 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qm5 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qa1 = ame.mls.rm %qm1, %wpa1 : (!m, !llvm.ptr) -> !m
-                %qc1 = ame.mls.rm %qm2, %wca1 : (!m, !llvm.ptr) -> !m
-                %qb1 = ame.mls.rm %qm3, %wpb1 : (!m, !llvm.ptr) -> !m
-                %qd1 = ame.mls.rm %qm4, %wcb1 : (!m, !llvm.ptr) -> !m
-                %bbm1 = ame.mls.rm %qm5, %bp1 : (!m, !llvm.ptr) -> !m
+                %qa1 = ame.mls.rm %qa, %wpa1 : (!m, !llvm.ptr) -> !m
+                %qc1 = ame.mls.rm %qc, %wca1 : (!m, !llvm.ptr) -> !m
+                %qb1 = ame.mls.rm %qb, %wpb1 : (!m, !llvm.ptr) -> !m
+                %qd1 = ame.mls.rm %qd, %wcb1 : (!m, !llvm.ptr) -> !m
+                %bbm1 = ame.mls.rm %bbm, %bp1 : (!m, !llvm.ptr) -> !m
                 %saf = ame.mmulacc.2d %raf, %qa1, %bbm1 : (!acc, !m, !m) -> !acc
                 %sac = ame.mmulacc.2d %rac, %qc1, %bbm1 : (!acc, !m, !m) -> !acc
                 %sbf = ame.mmulacc.2d %rbf, %qb1, %bbm1 : (!acc, !m, !m) -> !acc
@@ -868,7 +865,7 @@ module {
                 %wpoA2 = arith.addi %wpoA, %thirtytwo : i64
                 %wpoB2 = arith.addi %wpoB, %thirtytwo : i64
                 %bpo2 = arith.addi %bpo, %thirtytwo : i64
-                scf.yield %saf, %sac, %sbf, %sbc, %wpoA2, %wpoB2, %bpo2 : !acc, !acc, !acc, !acc, i64, i64, i64
+                scf.yield %saf, %sac, %sbf, %sbc, %wpoA2, %wpoB2, %bpo2, %qa1, %qc1, %qb1, %qd1, %bbm1 : !acc, !acc, !acc, !acc, i64, i64, i64, !m, !m, !m, !m, !m
               }
               %ktodd = arith.cmpi eq, %KTodd, %one : i64
               %rp2:7 = scf.if %ktodd -> (!acc, !acc, !acc, !acc, i64, i64, i64) {

@@ -1,7 +1,7 @@
 {
   "operator": "Conv1dBiasFwdOp",
   "workload": "conv1d_bias",
-  "task": "conv1d_bias-v06-20261229",
+  "task": "conv1d_bias-v06-20261230-r2",
   "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
   "roi": "conv1d_bias",
   "shapes": [
@@ -18,27 +18,27 @@
     "groups": 1
   },
   "baseline": {
-    "run_id": "20261229T154823483228-c068f690",
+    "run_id": "20261229T213746877288-b6a7b294",
     "roi_cycles": 56034515,
     "instructions": 3670885
   },
   "best": {
-    "run_id": "20261229T213346497246-63b1cd06",
-    "roi_cycles": 5175410,
-    "instructions": 245365
+    "run_id": "20261229T223310285045-f22bc5a1",
+    "roi_cycles": 4628732,
+    "instructions": 239395
   },
-  "speedup": 10.827067807188223,
-  "cycle_reduction": 0.9076388900662387,
+  "speedup": 12.105802409817635,
+  "cycle_reduction": 0.91739498414504,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 8,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
-    "syntax_retries_used": 5,
+    "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
   },
   "runs": [
     {
-      "run_id": "20261229T154823483228-c068f690",
+      "run_id": "20261229T213746877288-b6a7b294",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
       "parent_run_id": null,
@@ -46,126 +46,58 @@
       "instructions": 3670885,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"baseline: direct-translation AME-dialect conv1d_bias, scalar f32 loops, bias added per output, no AME matrix ops\"",
+      "hypothesis": "\"baseline: direct-translation AME-dialect conv1d_bias (cycle 2 baseline redo, identical to run 20261229T154823483228-c068f690 = 56,034,515; redo not counted)\"",
       "vs_direct_parent": null,
       "decision_hint": null
     },
     {
-      "run_id": "20261229T161533590693-ab0c5807",
+      "run_id": "20261229T213847133957-25db24d5",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T154823483228-c068f690",
-      "roi_cycles": 7527537,
-      "instructions": 396435,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[roi_cycles] AME exact-modular fixed point (conv1d_v4 path + bias[co] in all epilogues). Perf: lt=32 lo-tiles x ct=16 co-tiles x KT=3 K-steps; per K-step 3 mls.rm + 2 mmulacc (16 cyc each on the matrix unit). Expect committed_insts 3.67M -> ~0.55M, ifetch ~60MB -> ~12MB, roi_cycles 56.0M -> ~9.5M (~5.9x) like conv1d v4.\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T154823483228-c068f690",
-        "cycles_delta": -48506978,
-        "pct_change": -86.57
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T165320294182-56c331b7",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T161533590693-ab0c5807",
-      "roi_cycles": 6509658,
-      "instructions": 300361,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[committed_insts] ame_v3: fast-path epilogue fully unrolled 4x4 (8192 interior elements x ~15 -> ~12 inst, no loop back-edges) + im2col div/rem hoisted per k (IntDiv 769 -> 193) with j unroll/running ptrs. Expect committed_insts 396k -> ~300k, committed_branches down ~40k, [roi_cycles] 7.53M -> ~6.4M (-15%).\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T161533590693-ab0c5807",
-        "cycles_delta": -1017879,
-        "pct_change": -13.52
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T181111443999-158d7da2",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T165320294182-56c331b7",
-      "roi_cycles": 6357919,
-      "instructions": 285126,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[committed_insts] ame_v4b: epilogue row-grouped loads (4+4 per row), fmadd folds n+f, S1/S2 in one alloca, masked path unrolled. shim perf 6,357,919 / 285,126 inst. Expect roi_cycles 6.51M->6.36M (-2.3%), insts -15k, no fs regs. sha d49a83f2.\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T165320294182-56c331b7",
-        "cycles_delta": -151739,
-        "pct_change": -2.33
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T201749635379-f9aed10b",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T181111443999-158d7da2",
-      "roi_cycles": 5917289,
-      "instructions": 265372,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[committed_insts] ame_v9 = v4b + K-loop unroll x2 + im2col full-k-tile fast path + weight fixed-point fused into repack (no W/Ws tables) + remove 4 dead per-tile msettyp (125 cyc each, LLVM keeps them). shim perf 5,917,289 / 265,372 inst. Expect roi_cycles 6.36M->5.92M (-6.9%), AME insts -2k. sha ba2d3f09.\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T181111443999-158d7da2",
-        "cycles_delta": -440630,
-        "pct_change": -6.93
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T212016259147-d1e05fe2",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T201749635379-f9aed10b",
-      "roi_cycles": 5755418,
-      "instructions": 268369,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[roi_cycles] ame_v10 = v9 + co-tile pairing (two co tiles share one K loop, 4 acc each with own asettyp+mzero, K x2 unroll kept): per turn 10 mls + 8 mmulacc serve 2 tiles instead of 2x(6+4), K turns halve. shim perf 5,755,418 / 268,369 inst (-2.7% vs v9). sha 07e49413.\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T201749635379-f9aed10b",
-        "cycles_delta": -161871,
-        "pct_change": -2.74
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T212711259718-f3471c71",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T212016259147-d1e05fe2",
-      "roi_cycles": 5486999,
-      "instructions": 261536,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[committed_insts] ame_v11 = v10 + im2col reads x (f32) directly and converts on the fly (no X table/loop), full-k path unrolls kk with kr/ci chained by select (div/rem once per k-tile). shim perf 5,486,999 / 261,536 (-4.7% vs v10). sha 82e1f656.\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T212016259147-d1e05fe2",
-        "cycles_delta": -268419,
-        "pct_change": -4.66
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T213346497246-63b1cd06",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T212711259718-f3471c71",
+      "parent_run_id": "20261229T213746877288-b6a7b294",
       "roi_cycles": 5175410,
       "instructions": 245365,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"[committed_insts] ame_v12 = v11 + weight repack inner 4x4 fully unrolled (was 1536 loop iterations with ~8 inst of loop machinery each; now straight-line with running indices). shim perf 5,175,410 / 245,365 (-5.7% vs v11). sha b1d4fc64.\"",
+      "hypothesis": "\"[committed_insts] ame_v12 (cycle 2 redo of accepted_best 20261229T213346497246-63b1cd06 = 5,175,410; redo not counted): AME fixed point + co-tile pairing 4-acc + im2col in-place x conversion, kk unrolled + weight repack unrolled + no dead msettyp. shim 5,175,410 / 245,365. sha b1d4fc64.\"",
       "vs_direct_parent": {
-        "run_id": "20261229T212711259718-f3471c71",
-        "cycles_delta": -311589,
-        "pct_change": -5.68
+        "run_id": "20261229T213746877288-b6a7b294",
+        "cycles_delta": -50859105,
+        "pct_change": -90.76
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T222446678706-ee9571b8",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T213847133957-25db24d5",
+      "roi_cycles": 4821613,
+      "instructions": 241525,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"ame_v16 (sha d4d680541973e48a): from ame_v12, step-b of each K-pair reuses the five dead !m results of step-a as mls.rm destinations, dropping 5 msettyp per turn (10->5). Shim [1,8,128,64,3]: 4,821,613 (-6.8% vs v12 5,175,410), max_abs 3.53e-5; 12 small/zero/constant screens pass; disasm msettyp 30->25, no mgettyp.\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T213847133957-25db24d5",
+        "cycles_delta": -353797,
+        "pct_change": -6.84
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T223310285045-f22bc5a1",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T222446678706-ee9571b8",
+      "roi_cycles": 4628732,
+      "instructions": 239395,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"ame_v17 (sha 59d0e7211333cbe5): from ame_v16, the 5 step-b !m results are carried as scf.for iter_args and reused as step-a mls destinations -> zero msettyp in the K loop (hoisted to 5 per tile pair). Shim [1,8,128,64,3]: 4,628,732 (-4.0% vs v16 4,821,613), max_abs 3.53e-5; 12 small/zero/constant screens pass; K loop body 35 insts, no mgettyp.\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T222446678706-ee9571b8",
+        "cycles_delta": -192881,
+        "pct_change": -4.0
       },
       "decision_hint": "new_trial_best"
     }
