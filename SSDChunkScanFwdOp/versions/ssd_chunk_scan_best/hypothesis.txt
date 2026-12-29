@@ -1,1 +1,1 @@
-"[roi_cycles] v6 = v5 + K range clipped per lt: trip = N/4 + lt + 1 (A[l,k] zero for s=k-N>l), drops unroll x2 (odd trips). AME micro-bench: msettyp 125c, mls 170c, mmulacc 107c per op -> K step ~1.1k cyc. shim 3,960,874 = 6.20x, sha 9fd2ba99f4759ba2"
+"[committed_insts][roi_cycles] v7 = v6 + pack B split into ps-part / x-part loops (N%4==0 so no k-tile straddles N): ki(4) unrolled, offset gep only, no per-element select; 229k inst (v6 259k); shim 3,386,031 = 7.25x, sha 21d4618d2962ced4"

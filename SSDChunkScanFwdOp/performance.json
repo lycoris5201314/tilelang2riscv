@@ -22,15 +22,15 @@
     "instructions": 2030937
   },
   "best": {
-    "run_id": "20261229T191326764302-8fa9e99a",
-    "roi_cycles": 3960874,
-    "instructions": 259330
+    "run_id": "20261229T193906792971-0ca05d53",
+    "roi_cycles": 3386031,
+    "instructions": 229047
   },
-  "speedup": 6.198285024971761,
-  "cycle_reduction": 0.8386650507404577,
+  "speedup": 7.250561498107961,
+  "cycle_reduction": 0.8620796471747808,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 5,
+    "effective_evals_used": 6,
     "effective_evals_limit": 8,
     "syntax_retries_used": 4,
     "consecutive_syntax_failures": 0
@@ -114,6 +114,23 @@
         "run_id": "20261229T185143258916-36b4b509",
         "cycles_delta": -114361,
         "pct_change": -2.81
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T193906792971-0ca05d53",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T191326764302-8fa9e99a",
+      "roi_cycles": 3386031,
+      "instructions": 229047,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts][roi_cycles] v7 = v6 + pack B split into ps-part / x-part loops (N%4==0 so no k-tile straddles N): ki(4) unrolled, offset gep only, no per-element select; 229k inst (v6 259k); shim 3,386,031 = 7.25x, sha 21d4618d2962ced4\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T191326764302-8fa9e99a",
+        "cycles_delta": -574843,
+        "pct_change": -14.51
       },
       "decision_hint": "new_trial_best"
     }
