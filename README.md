@@ -11,7 +11,7 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 
 | 算子 | 目录 | 形状 | 基线 cycles | 最佳 cycles | 加速 | 策略 |
 |---|---|---|---:|---:|---:|---|
-| Conv1dFwdOp | [Conv1dFwdOp/](Conv1dFwdOp/) | [1,8,192,64,3] | 61,557,735 | 10,281,720 | 5.99× | AME 精确模定点 matmul（Q16.16，共享 im2col，纯整数 epilogue） |
+| Conv1dFwdOp | [Conv1dFwdOp/](Conv1dFwdOp/) | [1,8,192,64,3] | 61,557,735 | 9,001,435 | 6.84× | AME 精确模定点 matmul + XP 零填充 im2col + 全展开 fmadd epilogue |
 | Conv2dBiasFwdOp | [Conv2dBiasFwdOp/](Conv2dBiasFwdOp/) | x[1,8,12,12] w[16,8,3,3] p1 | 50,425,786 | 3,381,060 | 14.91× | AME 定点 shared-B + co-tile 配对（4 ACC）+ 线性 im2col + epilogue 瘦身 |
 | Conv3dFwdOp | [Conv3dFwdOp/](Conv3dFwdOp/) | x[1,3,4,6,6] w[16,3,3,3,3] p1 | 62,573,900 | 5,962,839 | 10.49× | conv3d 作 GEMM K=81，AME 精确模定点 |
 | Conv3dBiasFwdOp | [Conv3dBiasFwdOp/](Conv3dBiasFwdOp/) | 同上 + bias | 63,458,229 | 8,366,616 | 7.58× | AME 定点 + 零填充 X′ + 融合 K 偏移表 |
