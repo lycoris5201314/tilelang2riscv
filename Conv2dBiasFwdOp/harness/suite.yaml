@@ -1,0 +1,53 @@
+schema: 1
+operator: tileops.convolution.Conv2dBiasFwdOp
+workload: conv2d_bias
+contract: conv2d_bias_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [x, w, b]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [y], joint: true, atomic_reduction: false}
+  domain:
+    n: [1, 64]
+    c_in: [1, 1024]
+    h: [1, 256]
+    w: [1, 256]
+    c_out: [1, 1024]
+    kh: [1, 16]
+    kw: [1, 16]
+    stride: [1, 8]
+    padding: [0, 16]
+  constraints: "y[n,co,oh,ow] = bias[co] + sum_{ci<cin/groups, kh<kH, kw<kW} x[n,co/(cout/groups)*cin/groups+ci, oh*stride+kh*dil-pad, ow*stride+kw*dil-pad] * w[co,ci,kh,kw]; NCHW fp32 accum; out-of-range x reads contribute 0; stride/padding are suite axes (base 1/1); dilation=1 groups=1; finite FP32"
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/convolution.py
+  symbol: Conv2dBiasFwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/convolution.yaml row resnet-3x3-fp16 [2,64,56,56]->64 3x3 s1 p1 (float16) scaled 1/8 in C and ~1/5 in H,W to [1,8,12,12]->16 3x3 s1 p1 for the 128 MiB / 120 s AKO-Sim budget; dtype drawn float16, ABI f32"
+input:
+  adapter: conv2d_bias_v1
+  axes: [n, c_in, h, w, c_out, kh, kw, stride, padding]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: conv2d_bias_oracle_v1
+compare: fp32
+roi: [conv2d_bias]
+base: {n: 1, c_in: 8, h: 12, w: 12, c_out: 16, kh: 3, kw: 3, stride: 1, padding: 1}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: k1p0, seed: 17, c_in: 4, h: 6, w: 6, c_out: 8, kh: 1, kw: 1, padding: 0, sha256: ceb703bb4203c2748ee65bbdb2b7607c833d68790ef3a3893ff9959040fc92f4}
+    - {id: k5s2p2, seed: 5, c_in: 2, h: 9, w: 9, c_out: 4, kh: 5, kw: 5, stride: 2, padding: 2, sha256: 091f47d4edf8a29ddd347817647526874958609a143f89830cbbf3734367a90b}
+  boundary:
+    axis: h
+    values: [3, 4, 5, 7, 8, 9, 11, 13, 15]
+    distributions: [random, zero, constant]
+    priority_order: [3, 4, 5, 7, 8, 9, 11, 13, 15]
+  holdout: {manifest: conv2d_bias_private_v1}
+checks: [oracle, input_unchanged, bounds]
