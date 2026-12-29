@@ -1,72 +1,72 @@
 {
-  "op_name": "FusedMoEExpertsNopadPersistent3WGFwdOp",
-  "dtype": "fp32",
-  "shapes": [
-    16,
-    8,
-    2,
-    64,
-    32
+ "op_name": "FusedMoEExpertsNopadPersistent3WGFwdOp",
+ "dtype": "fp32",
+ "shapes": [
+  16,
+  8,
+  2,
+  64,
+  32
+ ],
+ "params": {
+  "activation": "silu_and_mul",
+  "routed_scaling_factor": 1.0
+ },
+ "source_dtype": "float16",
+ "effective_ops": 393216,
+ "min_memory_bytes": 270592,
+ "primary_unit": "scalar",
+ "definition": "FP32 fused MoE experts (nopad permute, no routing) T=16 E=8 K=2 H=64 F=32: T*K pairs each gate_up (2F*H) + down (H*F) GEMMs with silu_and_mul, weighted reduce; T*K*(2F*H + H*F) = 32*6144 = 196608 MACs, 2 ops per MAC; hidden+w1+w2+topk_w+topk_ids+out bytes",
+ "roi": [
+  "moe_experts"
+ ],
+ "tolerance": {
+  "atol": 0.0001,
+  "rtol": 0.0001
+ },
+ "golden_ref": "evaluation.workloads.moe_experts_torch:generate",
+ "target": {
+  "source_files": [
+   "moe_experts.mlir"
   ],
-  "params": {
-    "activation": "silu_and_mul",
-    "routed_scaling_factor": 1.0
+  "elf": "moe_experts.elf",
+  "inputs": {
+   "moe_experts.mlir": [
+    "hidden",
+    "w1",
+    "w2",
+    "topk_w",
+    "topk_ids",
+    "out"
+   ]
   },
-  "source_dtype": "float16",
-  "effective_ops": 393216,
-  "min_memory_bytes": 270592,
-  "primary_unit": "scalar",
-  "definition": "FP32 fused MoE experts (nopad permute, no routing) T=16 E=8 K=2 H=64 F=32: T*K pairs each gate_up (2F*H) + down (H*F) GEMMs with silu_and_mul, weighted reduce; T*K*(2F*H + H*F) = 32*6144 = 196608 MACs, 2 ops per MAC; hidden+w1+w2+topk_w+topk_ids+out bytes",
-  "roi": [
-    "moe_experts"
+  "roi_symbols": [
+   "ame_moe_experts"
   ],
-  "tolerance": {
-    "atol": 0.0001,
-    "rtol": 0.0001
+  "kernel_symbol": "ame_moe_experts",
+  "guard_trace_end_tick": 20000000000,
+  "allow_extra": [
+   "flw",
+   "fsw",
+   "fmv\\.w\\.x",
+   "fmv\\.x\\.w",
+   "fmv\\.s",
+   "fcvt\\.s\\.[wl]u?",
+   "fcvt\\.[wl]u?\\.s",
+   "f(?:add|sub|mul|div|sqrt|max|min)\\.s",
+   "f(?:eq|le|lt)\\.s",
+   "fsgnj[nx]?\\.s",
+   "asettyp",
+   "mzero\\.2d\\.acc",
+   "mmulacc\\.2d",
+   "mmov\\.m\\.a",
+   "f(?:madd|msub|nmadd|nmsub)\\.s"
+  ],
+  "compute_units": {
+   "scalar": {
+    "peak_ops_per_cycle": 2
+   }
   },
-  "golden_ref": "evaluation.workloads.moe_experts_torch:generate",
-  "target": {
-    "source_files": [
-      "moe_experts.mlir"
-    ],
-    "elf": "moe_experts.elf",
-    "inputs": {
-      "moe_experts.mlir": [
-        "hidden",
-        "w1",
-        "w2",
-        "topk_w",
-        "topk_ids",
-        "out"
-      ]
-    },
-    "roi_symbols": [
-      "ame_moe_experts"
-    ],
-    "kernel_symbol": "ame_moe_experts",
-    "guard_trace_end_tick": 20000000000,
-    "allow_extra": [
-      "flw",
-      "fsw",
-      "fmv\\.w\\.x",
-      "fmv\\.x\\.w",
-      "fmv\\.s",
-      "fcvt\\.s\\.[wl]u?",
-      "fcvt\\.[wl]u?\\.s",
-      "f(?:add|sub|mul|div|sqrt|max|min)\\.s",
-      "f(?:eq|le|lt)\\.s",
-      "fsgnj[nx]?\\.s",
-      "asettyp",
-      "mzero\\.2d\\.acc",
-      "mmulacc\\.2d",
-      "mmov\\.m\\.a",
-      "f(?:madd|msub|nmadd|nmsub)\\.s"
-    ],
-    "compute_units": {
-      "scalar": {
-        "peak_ops_per_cycle": 2
-      }
-    },
-    "functional_timeout_s": 180
-  }
+  "functional_timeout_s": 180
+ }
 }
