@@ -12,5 +12,10 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | 算子 | 目录 | 形状 | 基线 cycles | 最佳 cycles | 加速 | 策略 |
 |---|---|---|---:|---:|---:|---|
 | Conv1dFwdOp | [Conv1dFwdOp/](Conv1dFwdOp/) | [1,8,192,64,3] | 61,557,735 | 10,281,720 | 5.99× | AME 精确模定点 matmul（Q16.16，共享 im2col，纯整数 epilogue） |
+| Conv2dBiasFwdOp | [Conv2dBiasFwdOp/](Conv2dBiasFwdOp/) | x[1,8,12,12] w[16,8,3,3] p1 | 50,425,786 | 3,795,314 | 13.29× | AME 定点 shared-B + co-tile 配对（4 ACC）+ 线性 im2col |
+| Conv3dFwdOp | [Conv3dFwdOp/](Conv3dFwdOp/) | x[1,3,4,6,6] w[16,3,3,3,3] p1 | 62,573,900 | 5,962,839 | 10.49× | conv3d 作 GEMM K=81，AME 精确模定点 |
+| Conv3dBiasFwdOp | [Conv3dBiasFwdOp/](Conv3dBiasFwdOp/) | 同上 + bias | 63,458,229 | 8,366,616 | 7.58× | AME 定点 + 零填充 X′ + 融合 K 偏移表 |
+| SSDChunkStateFwdOp | [SSDChunkStateFwdOp/](SSDChunkStateFwdOp/) | B1 S16 H4 P32 N32 Q16 | 14,844,499 | 1,048,683 | 14.16× | T3′ AME 定点，+2³¹ 偏置行（单次 i32 matmul） |
+| FusedMoEExpertsNopadPersistent3WGFwdOp | [FusedMoEExpertsNopadPersistent3WGFwdOp/](FusedMoEExpertsNopadPersistent3WGFwdOp/) | T16 E8 K2 H64 F32 | 30,391,338 | 7,339,933 | 4.14× | T1/T2 标量寄存器分块 M=2×N=4 + fma |
 
-（其余算子陆续添加。）
+（其余算子陆续添加；gla_fwd 已评测 26.69×，验收中。）
