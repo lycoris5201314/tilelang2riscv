@@ -1,0 +1,224 @@
+{
+  "contract": "gem5 / Ztt-v0.6 / AKO-Sim ame_current (NOT the BDLv1-mini cmodel contract)",
+  "target_id": "ame_current",
+  "extensions": [
+    "RV64IMAFDC",
+    "Ztt-0.6",
+    "xame-gem5"
+  ],
+  "clock_hz": 1000000000,
+  "memory": {
+    "SPM": {
+      "capacity_bytes": null,
+      "peak_bytes_per_cycle": null
+    },
+    "L1": {
+      "capacity_bytes": 0,
+      "peak_bytes_per_cycle": null
+    },
+    "L2": {
+      "capacity_bytes": 0,
+      "peak_bytes_per_cycle": null
+    },
+    "DRAM": {
+      "capacity_bytes": 134217728,
+      "peak_bytes_per_cycle": 12.8
+    }
+  },
+  "microarch_constraints": {
+    "has_l1_cache": false,
+    "has_l2_cache": false,
+    "execute_issue_limit": 2,
+    "fetch1_fetch_limit": 1,
+    "fetch1_line_width_config": 0,
+    "cache_line_bytes": 64,
+    "membus_width_bytes": 16,
+    "dram_interfaces": 1,
+    "dram": {
+      "burst_length": 8,
+      "device_bus_width": 8,
+      "devices_per_rank": 8,
+      "ranks_per_channel": 2
+    },
+    "dram_ticks": {
+      "tCK": 1250,
+      "tCL": 13750,
+      "tRCD": 13750,
+      "tRP": 13750,
+      "tBURST": 5000
+    },
+    "int_alu_op_lat": 3,
+    "int_alu_issue_lat": 1,
+    "int_mul_op_lat": 3,
+    "int_mul_issue_lat": 1,
+    "int_div_op_lat": 9,
+    "int_div_issue_lat": 9,
+    "matrix_op_lat": 16,
+    "matrix_issue_lat": 16,
+    "mem_read_op_lat": 1,
+    "mem_read_issue_lat": 1,
+    "mem_write_op_lat": 1,
+    "mem_write_issue_lat": 1,
+    "functional_units": {
+      "funcUnits0": {
+        "op_lat": 3,
+        "issue_lat": 1,
+        "classes": [
+          "IntAlu"
+        ]
+      },
+      "funcUnits1": {
+        "op_lat": 3,
+        "issue_lat": 1,
+        "classes": [
+          "IntAlu"
+        ]
+      },
+      "funcUnits2": {
+        "op_lat": 3,
+        "issue_lat": 1,
+        "classes": [
+          "IntMult"
+        ]
+      },
+      "funcUnits3": {
+        "op_lat": 9,
+        "issue_lat": 9,
+        "classes": [
+          "IntDiv"
+        ]
+      },
+      "funcUnits4": {
+        "op_lat": 6,
+        "issue_lat": 1,
+        "classes": [
+          "FloatAdd",
+          "FloatCmp",
+          "FloatCvt",
+          "FloatMisc",
+          "FloatMult",
+          "FloatMultAcc",
+          "FloatDiv",
+          "FloatSqrt",
+          "Bf16Cvt"
+        ]
+      },
+      "funcUnits5": {
+        "op_lat": 6,
+        "issue_lat": 1,
+        "classes": [
+          "SimdPredAlu",
+          "SimdAdd",
+          "SimdAddAcc",
+          "SimdAlu",
+          "SimdCmp",
+          "SimdCvt",
+          "SimdMisc",
+          "SimdMult",
+          "SimdMultAcc",
+          "SimdMatMultAcc",
+          "SimdShift",
+          "SimdShiftAcc",
+          "SimdDiv",
+          "SimdSqrt",
+          "SimdFloatAdd",
+          "SimdFloatAlu",
+          "SimdFloatCmp",
+          "SimdFloatCvt",
+          "SimdFloatDiv",
+          "SimdFloatMisc",
+          "SimdFloatMult",
+          "SimdFloatMultAcc",
+          "SimdFloatMatMultAcc",
+          "SimdFloatSqrt",
+          "SimdReduceAdd",
+          "SimdReduceAlu",
+          "SimdReduceCmp",
+          "SimdFloatReduceAdd",
+          "SimdFloatReduceCmp",
+          "SimdAes",
+          "SimdAesMix",
+          "SimdSha1Hash",
+          "SimdSha1Hash2",
+          "SimdSha256Hash",
+          "SimdSha256Hash2",
+          "SimdShaSigma2",
+          "SimdShaSigma3",
+          "SimdSha512Hash",
+          "SimdSha3",
+          "SimdSm3",
+          "SimdSm4e",
+          "SimdCrc",
+          "SimdExt",
+          "SimdFloatExt",
+          "SimdConfig",
+          "SimdDotProd",
+          "SimdBf16Add",
+          "SimdBf16Cmp",
+          "SimdBf16Cvt",
+          "SimdBf16DotProd",
+          "SimdBf16MatMultAcc",
+          "SimdBf16Mult",
+          "SimdBf16MultAcc"
+        ]
+      },
+      "funcUnits6": {
+        "op_lat": 16,
+        "issue_lat": 16,
+        "classes": [
+          "Matrix",
+          "MatrixMov",
+          "MatrixOP"
+        ]
+      },
+      "funcUnits7": {
+        "op_lat": 1,
+        "issue_lat": 1,
+        "classes": [
+          "MemRead",
+          "MemWrite",
+          "FloatMemRead",
+          "FloatMemWrite",
+          "SimdUnitStrideLoad",
+          "SimdUnitStrideStore",
+          "SimdUnitStrideMaskLoad",
+          "SimdUnitStrideMaskStore",
+          "SimdStridedLoad",
+          "SimdStridedStore",
+          "SimdIndexedLoad",
+          "SimdIndexedStore",
+          "SimdUnitStrideFaultOnlyFirstLoad",
+          "SimdUnitStrideSegmentedLoad",
+          "SimdUnitStrideSegmentedStore",
+          "SimdUnitStrideSegmentedFaultOnlyFirstLoad",
+          "SimdStrideSegmentedLoad",
+          "SimdStrideSegmentedStore",
+          "SimdWholeRegisterLoad",
+          "SimdWholeRegisterStore"
+        ]
+      },
+      "funcUnits8": {
+        "op_lat": 1,
+        "issue_lat": 1,
+        "classes": [
+          "InstPrefetch",
+          "System"
+        ]
+      }
+    }
+  },
+  "gem5": {
+    "commit": "6677b2c8f6e76363050427009d47c5481f9e53bf",
+    "config_path": "AME_gen5/example/ame_config.py",
+    "config_sha256": "8f7b55f8c97f2eb1163e8c97219826b86423badf08f68b5428bf89bc04c347a6",
+    "executable": "AME_gem5/build/RISCV/gem5.opt"
+  },
+  "toolchain": {
+    "buddy_release_sha256": "6a32d69c298bc63d1ce6bc616eee9245f1ff77a65f70048bddb26f11e0b71d6b",
+    "llvm_release_sha256": "5c1d355ff1e438fcf78de4b27371a94ad8e05df40f71245f101b397c666e29f0"
+  },
+  "spec": {
+    "Ztt-v0.6.pdf": "9a231ca414e03f0771599de22e461fee6a9e73e2d1cd81a34d678f3d29d574ba",
+    "ame_isa.md": "e85ae4df2e2f30a957ebd7f9007a1764211c0731c32f42db2cfef765607cbfe5"
+  }
+}

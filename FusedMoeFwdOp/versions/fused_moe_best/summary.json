@@ -1,0 +1,248 @@
+{
+  "run_id": "20261229T171515908431-f30e8ac2",
+  "contract": {
+    "operator": "tileops.moe.FusedMoeFwdOp",
+    "contract": "fused_moe_v1",
+    "rules": {
+      "version": 1,
+      "dtype": "fp32",
+      "layout": "contiguous row-major",
+      "stride": "dense",
+      "alias": "disjoint",
+      "read_only": [
+        "hidden",
+        "gating",
+        "w1",
+        "w2"
+      ],
+      "in_place_buffers": [],
+      "multi_output_rules": {
+        "outputs": [
+          "out"
+        ],
+        "joint": true,
+        "atomic_reduction": false
+      },
+      "domain": {
+        "t": [
+          1,
+          64
+        ],
+        "e": [
+          1,
+          64
+        ],
+        "k": [
+          1,
+          8
+        ],
+        "h": [
+          1,
+          256
+        ],
+        "f": [
+          1,
+          256
+        ]
+      },
+      "constraints": "out[t,hh] = sum_k p[t,e_k] * ((silu(hidden[t]@w1[e_k,:F].T) * (hidden[t]@w1[e_k,F:].T)) @ w2[e_k].T); p = softmax(gating[t]) f32, top-K by p desc with ties -> lower index, no renormalize, routed_scaling_factor 1; K <= E; finite FP32"
+    },
+    "invariants": [
+      "oracle",
+      "input_unchanged",
+      "bounds"
+    ],
+    "boundary_axes": [
+      "t"
+    ]
+  },
+  "suite_sha256": "c16069ba993b820ea072cea0ec307ef0bda0f5172b1ce0e56b66028a0e400d00",
+  "spot_checks": [
+    "t_4_random",
+    "t_4_zero"
+  ],
+  "target_id": "ame_current",
+  "workload_id": "fused_moe",
+  "config_sha256": "1ed45643b27e04f29f690cf4954fa124501785c4a6b4046792983f419aaf3979",
+  "backend": "gem5",
+  "status": "ok",
+  "compiled": true,
+  "audit": {
+    "pass": true,
+    "roi_intact": true,
+    "disasm_violations": 0
+  },
+  "correctness": {
+    "max_abs_err": 5.820766091346741e-10,
+    "max_rel_err": 0.00017504397979992473,
+    "first_error": null,
+    "pass": true
+  },
+  "performance": {
+    "roi_cycles": 6569633,
+    "instructions": 690069,
+    "utilization": {
+      "effective_compute_util": 0.029926785864598526,
+      "mem_bw_util": 0.09126770285341662,
+      "roofline_efficiency": 0.029926785864598526,
+      "bound_type": "ifetch_and_latency_bound",
+      "unit_active_ratio": {
+        "transfer": null,
+        "matrix_ame": null,
+        "scalar": null,
+        "vector": null
+      },
+      "tile_efficiency": null,
+      "hybrid_overlap_ratio": null,
+      "missing_metrics": [
+        "tile_efficiency",
+        "hybrid_overlap_ratio",
+        "unit_active_ratio.transfer",
+        "unit_active_ratio.matrix_ame",
+        "unit_active_ratio.scalar",
+        "unit_active_ratio.vector"
+      ],
+      "roofline_basis": "theoretical_data_only",
+      "bottleneck_hint": "IFetch 90.7% of DRAM, BW 9.1%. Check dynamic instructions, code size and stack reloads."
+    },
+    "speedup_vs_baseline": 4.664885085666125,
+    "wall_seconds": 7.1169
+  },
+  "functional_path": "atomic",
+  "profile_capabilities": [
+    "get_isa_mix",
+    "get_memory_hierarchy",
+    "get_hotspot_pcs",
+    "get_pipeline_window",
+    "diff_runs"
+  ],
+  "parent_run_id": "20261229T161555940503-ade523f8",
+  "asm_summary": {
+    "static_insts": 943,
+    "code_size_bytes": 3120,
+    "stack_frame_bytes": 304,
+    "spills": 46,
+    "reloads": 72,
+    "MemRead": 116,
+    "MemWrite": 83
+  },
+  "symbol_addr": {
+    "ame_fused_moe": 2147486400
+  },
+  "symbol_addr_mod_64": {
+    "ame_fused_moe": 0
+  },
+  "normalized_asm_hash": "5f6c5c4e9780747cc6cdeddc56588ec60f8ddd9debcb82f61111b5fab2df3fd6",
+  "inst_counts": {
+    "IntAlu": 258026,
+    "IntMult": 669,
+    "IntDiv": 0,
+    "MemRead": 3679,
+    "MemWrite": 434,
+    "committed_branches": 37815,
+    "mispredicted_branches": 760,
+    "AME": 0,
+    "committed_insts": 690069,
+    "op_class_total": 690071,
+    "delta": {
+      "AME": 0,
+      "IntAlu": -597412,
+      "IntDiv": 0,
+      "IntMult": 570,
+      "MemRead": 3357,
+      "MemWrite": -723,
+      "committed_branches": -180269,
+      "committed_insts": -1008932,
+      "mispredicted_branches": -3574,
+      "op_class_total": -1008932
+    }
+  },
+  "traffic_breakdown": {
+    "ifetch_bytes": 6959296,
+    "data_read_bytes": 687196,
+    "data_write_bytes": 28328,
+    "data_bytes": 715524,
+    "total_dram_bytes": 7674820,
+    "ifetch_share": 0.9067699307605911
+  },
+  "vs_parent": {
+    "parent_run_id": "20261229T161555940503-ade523f8",
+    "cycles_delta": -24076950,
+    "pct_change": -78.563,
+    "ifetch_bytes_delta": -20677120,
+    "inst_counts_delta": {
+      "committed": -1008932,
+      "MemRead": 3357,
+      "IntAlu": -597412
+    },
+    "asm_changed": true,
+    "code_size_bytes_delta": 1788,
+    "stack_reload_delta": 47
+  },
+  "vs_best": {
+    "run_id": "20261229T161555940503-ade523f8",
+    "cycles_delta": -24076950,
+    "pct_change": -78.563
+  },
+  "decision_hint": "new_trial_best",
+  "suggestion": "Verify across shapes before adoption.",
+  "vs_direct_parent": {
+    "run_id": "20261229T161555940503-ade523f8",
+    "cycles_delta": -24076950,
+    "pct_change": -78.56
+  },
+  "vs_initial_baseline": {
+    "run_id": "20261229T161555940503-ade523f8",
+    "cycles_delta": -24076950,
+    "pct_change": -78.56
+  },
+  "causal_counters": {
+    "roi_cycles": {
+      "current": 6569633,
+      "delta": -24076950
+    },
+    "dyn_loads": {
+      "current": 3679,
+      "delta": 3357
+    },
+    "dyn_stores": {
+      "current": 434,
+      "delta": -723
+    },
+    "data_write_bytes": {
+      "current": 28328,
+      "delta": -5888
+    },
+    "int_alu_insts": {
+      "current": 258026,
+      "delta": -597412
+    },
+    "committed_branches": {
+      "current": 37815,
+      "delta": -180269
+    },
+    "mispredicted_branches": {
+      "current": 760,
+      "delta": -3574
+    },
+    "fetch_bytes": {
+      "current": 6959296,
+      "delta": -20677120
+    },
+    "ame_insts": {
+      "current": 0,
+      "delta": 0
+    },
+    "ame_busy_cycles": {
+      "current": null,
+      "delta": null
+    }
+  },
+  "attempt_kind": "effective_perf_eval",
+  "budget_status": {
+    "effective_evals_used": 2,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "fingerprint": "eb9f36cb99047da6fc9f15d691a6a91cf587ed4bac136e8f08c2974f60cd3a0d",
+  "source_ref": {
+    "source": "TileOPs",
+    "path": "TileOPs/tileops/ops/ssd_chunk_scan.py",
+    "symbol": "SSDChunkScanFwdOp",
+    "coverage": "TileOPs f34b03f4 tileops/manifest/mamba.yaml SSDChunkScanFwdOp rows (Q=256, N=128, fp16/bf16) scaled to the 128 MiB / 120 s AKO-Sim budget: B=1 S=16 H=4 P=32 G=1 N=32 Q=16 (NC=1); x/cb/C drawn float16 and scaled in dtype (cb random, not causal-masked), dA_cumsum = (-rand).cumsum fp32, prev_states randn*0.1 fp32, dt rand*0.1+0.01 fp16; ABI f32; golden testing/mamba2_reference.py:98-157"
+  },
+  "input": {
+    "adapter": "ssd_chunk_scan_v1",
+    "axes": [
+      "b",
+      "s",
+      "h",
+      "p",
+      "g",
+      "n",
+      "q"
+    ],
+    "origin": "synthetic",
+    "slice_policy": null,
+    "version": 1,
+    "conversion_version": 1
+  },
+  "excluded": [],
+  "cases": [
+    {
+      "id": "fast_0",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "da21ca2efeea75eee1150ea195ec62ce4cd9fbfd1a86418feb61c9c511920f79"
+    },
+    {
+      "id": "fast_1",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 73,
+      "input_sha256": "a6d325f82072ab293b55cdadbfe63a7a3e241adedb9a38d77aac5ca59daec211"
+    },
+    {
+      "id": "perf_0",
+      "group": "perf",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "da21ca2efeea75eee1150ea195ec62ce4cd9fbfd1a86418feb61c9c511920f79"
+    },
+    {
+      "id": "q8",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 101,
+      "input_sha256": "ee3f63d323f12c1b0f4136cdea6cbebeaf1c493918b30306eead3026a0e2dc02"
+    },
+    {
+      "id": "q8h8",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 103,
+      "input_sha256": "4352110b1fb692d21b1b771c4ef6cf3a742ae6513042182d9212f12887ba6edb"
+    },
+    {
+      "id": "s_16_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "b12411e2b58402071b79fa349cbf98e5755dd214677da6665f384c92d4eea475"
+    },
+    {
+      "id": "s_16_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "39b759e2c247a0f1927d19d8f77290f59462a4e36e314f4c1b8c9f4b8bcd11cb"
+    },
+    {
+      "id": "s_16_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "0d89465ae380b23d72b9c8e0b090f24da6db37033dee43591b468b2a3ce4f403"
+    },
+    {
+      "id": "s_32_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "36450a8d32fcbe3b7ab1c5c4eb99c60bb1377e39ef42e9648934b88d5a65ce80"
+    },
+    {
+      "id": "s_32_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "71c68799782c42abd8ffe3cf45afa5f6948f490a1696e211dd2c3bb32ecb689e"
+    },
+    {
+      "id": "s_32_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "4b83a5a14f0c1ebf34920ec656a8de95c80cb50dcb2598466c84a41696194142"
+    },
+    {
+      "id": "s_48_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "f81f22cbbd5e07442038f84298ab52daf0e5eee2ed447afdff24c02f8a748f92"
+    },
+    {
+      "id": "s_48_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "509879fb18fe2960235f5df9a13bef119655c7c3b6b4c8c06a1fabe112cd0f38"
+    },
+    {
+      "id": "s_48_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "9a935ed9cab45191bdbe31782c00d1457161a22d41655a5408f007979f927a24"
+    },
+    {
+      "id": "s_64_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "fabd5f4a5b04bf07ded8f6166fc935fb7de8e02b3a0dbb61757e1eab81f81aaa"
+    },
+    {
+      "id": "s_64_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "5c4d364820c254813f4a05d04b29ad453be37cf16463c349938e6f180b76b424"
+    },
+    {
+      "id": "s_64_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "5656f5c9568d679a710e5ea93744f3a3a1b61f34b079b03f3f36de9d2da896c2"
+    },
+    {
+      "id": "holdout",
+      "group": "holdout",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "2561ba09ad4a5616abe09608ca67c749c75dd862f0bc06c6f6ad2259cc0311a8"
+    },
+    {
+      "id": "release",
+      "group": "release",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "a99a0e1d8a7d16c429fd8c70bbf77bab50ae1a492b37ae06c177ac64bce8bfce"
+    }
+  ]
+}

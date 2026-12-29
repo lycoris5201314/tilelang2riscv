@@ -1,0 +1,88 @@
+{
+  "operator": "SSDChunkScanFwdOp",
+  "workload": "ssd_chunk_scan",
+  "task": "ssd_chunk_scan-v06-20261229",
+  "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
+  "roi": "ssd_chunk_scan",
+  "shapes": [
+    1,
+    16,
+    4,
+    32,
+    1,
+    32,
+    16
+  ],
+  "params": {
+    "n_groups": 1
+  },
+  "baseline": {
+    "run_id": "20261229T161421284607-b2b1e005",
+    "roi_cycles": 24550626,
+    "instructions": 2030937
+  },
+  "best": {
+    "run_id": "20261229T181334662775-77cb0915",
+    "roi_cycles": 4903335,
+    "instructions": 272989
+  },
+  "speedup": 5.006924062908205,
+  "cycle_reduction": 0.8002765795055491,
+  "accepted_independent_holdout": true,
+  "effective_evals": {
+    "effective_evals_used": 3,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 4,
+    "consecutive_syntax_failures": 0
+  },
+  "runs": [
+    {
+      "run_id": "20261229T161421284607-b2b1e005",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": null,
+      "roi_cycles": 24550626,
+      "instructions": 2030937,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"baseline: direct translation of mamba2_reference.py:98-157 with scalar Taylor exp; expect ~18 inst/MAC * 82944 MAC ~ 1.5M inst, ~200 cyc/MAC\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    },
+    {
+      "run_id": "20261229T174449437715-73ebffde",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T161421284607-b2b1e005",
+      "roi_cycles": 5817675,
+      "instructions": 371219,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts][roi_cycles] T3 two-scale AME fixed point: per (b,c,h) one fused GEMM out[l,p]=sum_k A[l,k]B[k,p], A=[exp(dA_l)C | cb*exp(dA_l-dA_s)dt], B=[ps^T;x]; 4x4 tiles, 2 ACCs, 3 mls + 2 mmulacc per K step; runtime bound<2 selects AME else scalar f32; q!=16/p,n%4/h%g -> generic scalar. 82,944 MAC; shim perf 5.82M cyc (baseline 24.55M, 4.2x), 371k inst\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T161421284607-b2b1e005",
+        "cycles_delta": -18732951,
+        "pct_change": -76.3
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T181334662775-77cb0915",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T161421284607-b2b1e005",
+      "roi_cycles": 4903335,
+      "instructions": 272989,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts][roi_cycles] v3 = v2 + max|x| OOB fix (row base xb not xj+HP; guard_fast_0) + pack A ki / pack B pj fully unrolled w/ running ptr + epilogue 4x4 unrolled (s1p/s2p/op). 273k inst (v2 372k), ifetch down; shim perf 4,903,335 cyc = 5.01x, sha fc10716a74d3502c\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T161421284607-b2b1e005",
+        "cycles_delta": -19647291,
+        "pct_change": -80.03
+      },
+      "decision_hint": "new_trial_best"
+    }
+  ],
+  "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
+}

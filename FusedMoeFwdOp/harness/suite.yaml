@@ -1,0 +1,49 @@
+schema: 1
+operator: tileops.moe.FusedMoeFwdOp
+workload: fused_moe
+contract: fused_moe_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [hidden, gating, w1, w2]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [out], joint: true, atomic_reduction: false}
+  domain:
+    t: [1, 64]
+    e: [1, 64]
+    k: [1, 8]
+    h: [1, 256]
+    f: [1, 256]
+  constraints: "out[t,hh] = sum_k p[t,e_k] * ((silu(hidden[t]@w1[e_k,:F].T) * (hidden[t]@w1[e_k,F:].T)) @ w2[e_k].T); p = softmax(gating[t]) f32, top-K by p desc with ties -> lower index, no renormalize, routed_scaling_factor 1; K <= E; finite FP32"
+source_ref:
+  source: TileOps
+  path: TileOPs/tileops/ops/moe/fused_moe.py TileOPs/tileops/kernels/moe/fused_topk.py TileOPs/benchmarks/ops/bench_moe_fused_moe.py TileOPs/workloads/moe.py
+  symbol: FusedMoeFwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/moe.yaml FusedMoeFwdOp softmax row (T 512/4096, E 128, K 8, H 7168, F 2048, renormalize false) scaled to T=16 E=8 K=2 H=64 F=32 for the 128 MiB / 120 s AKO-Sim budget; dtype drawn float16, ABI f32"
+input:
+  adapter: fused_moe_v1
+  axes: [t, e, k, h, f]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: fused_moe_oracle_v1
+compare: fp32
+roi: [fused_moe]
+base: {t: 16, e: 8, k: 2, h: 64, f: 32}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: t8e4, seed: 137, t: 8, e: 4, k: 2, h: 32, f: 16, sha256: f97512d28190a2883ce2cef02ee6bd92d928fc90c2587acc240ae079eec602ea}
+    - {id: t4k1, seed: 139, t: 4, e: 4, k: 1, h: 16, f: 8, sha256: 23c0695fb0b8627dd21e01b269245e3e31e70577903137413144fd6d9a936824}
+  boundary:
+    axis: t
+    values: [4, 8, 16, 24, 32]
+    distributions: [random, zero, constant]
+    priority_order: [4, 8, 16, 24, 32]
+  holdout: {manifest: fused_moe_private_v1}
+checks: [oracle, input_unchanged, bounds]

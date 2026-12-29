@@ -1,0 +1,51 @@
+schema: 1
+operator: tileops.ops.ssd_chunk_scan.SSDChunkScanFwdOp
+workload: ssd_chunk_scan
+contract: ssd_chunk_scan_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [x, cb, da, c, ps, dt]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [out], joint: true, atomic_reduction: false}
+  domain:
+    b: [1, 64]
+    s: [1, 65536]
+    h: [1, 256]
+    p: [1, 512]
+    g: [1, 256]
+    n: [1, 512]
+    q: [1, 256]
+  constraints: "S == NC*Q (NC = S//Q); H % G == 0; out[b,cQ+l,h,p] = exp(dA_cumsum[b,h,c,l]) * sum_n C[b,cQ+l,h//(H//G),n]*prev_states[b,c,h,p,n] + sum_{s<=l} cb[b,c,h//(H//G),l,s]*exp(dA_cumsum[b,h,c,l]-dA_cumsum[b,h,c,s])*dt[b,h,c,s]*x[b,cQ+s,h,p]; upper-triangle cb (s>l) ignored; finite FP32; output layout (B,S,H,P)"
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/ssd_chunk_scan.py
+  symbol: SSDChunkScanFwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/mamba.yaml SSDChunkScanFwdOp rows (Q=256, N=128, fp16/bf16) scaled to the 128 MiB / 120 s AKO-Sim budget: B=1 S=16 H=4 P=32 G=1 N=32 Q=16 (NC=1); x/cb/C drawn float16 and scaled in dtype (cb random, not causal-masked), dA_cumsum = (-rand).cumsum fp32, prev_states randn*0.1 fp32, dt rand*0.1+0.01 fp16; ABI f32; golden testing/mamba2_reference.py:98-157"
+input:
+  adapter: ssd_chunk_scan_v1
+  axes: [b, s, h, p, g, n, q]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: ssd_chunk_scan_oracle_v1
+compare: fp32
+roi: [ssd_chunk_scan]
+base: {b: 1, s: 16, h: 4, p: 32, g: 1, n: 32, q: 16}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: q8, seed: 101, b: 1, s: 8, h: 2, p: 16, n: 16, q: 8, sha256: ee3f63d323f12c1b0f4136cdea6cbebeaf1c493918b30306eead3026a0e2dc02}
+    - {id: q8h8, seed: 103, b: 2, s: 16, h: 2, p: 8, n: 8, q: 8, sha256: 4352110b1fb692d21b1b771c4ef6cf3a742ae6513042182d9212f12887ba6edb}
+  boundary:
+    axis: s
+    values: [16, 32, 48, 64]
+    distributions: [random, zero, constant]
+    priority_order: [16, 32, 48, 64]
+  holdout: {manifest: ssd_chunk_scan_private_v1}
+checks: [oracle, input_unchanged, bounds]

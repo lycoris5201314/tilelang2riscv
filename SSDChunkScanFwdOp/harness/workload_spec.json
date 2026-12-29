@@ -1,0 +1,76 @@
+{
+  "op_name": "SSDChunkScanFwdOp",
+  "dtype": "fp32",
+  "shapes": [
+    1,
+    16,
+    4,
+    32,
+    1,
+    32,
+    16
+  ],
+  "params": {
+    "n_groups": 1
+  },
+  "source_dtype": "float16",
+  "effective_ops": 165888,
+  "min_memory_bytes": 101888,
+  "primary_unit": "scalar",
+  "definition": "FP32 ssd_chunk_scan B=1 S=16 H=4 P=32 G=1 N=32 Q=16 (NC=1): 1*16*4*32*32 + 1*1*4*(16*17/2)*32 = 65536 + 17408 = 82944 MACs, 2 ops per MAC; out[b,cQ+l,h,p] = exp(dA_cumsum[b,h,c,l]) * sum_n C[b,cQ+l,g,n]*prev_states[b,c,h,p,n] + sum_{s<=l} cb[b,c,g,l,s]*exp(dA_cumsum[l]-dA_cumsum[s])*dt[b,h,c,s]*x[b,cQ+s,h,p]",
+  "roi": [
+    "ssd_chunk_scan"
+  ],
+  "tolerance": {
+    "atol": 0.0001,
+    "rtol": 0.0001
+  },
+  "golden_ref": "evaluation.workloads.ssd_chunk_scan_torch:generate",
+  "target": {
+    "source_files": [
+      "ssd_chunk_scan.mlir"
+    ],
+    "elf": "ssd_chunk_scan.elf",
+    "inputs": {
+      "ssd_chunk_scan.mlir": [
+        "x",
+        "cb",
+        "da",
+        "c",
+        "ps",
+        "dt",
+        "out"
+      ]
+    },
+    "roi_symbols": [
+      "ame_ssd_chunk_scan"
+    ],
+    "kernel_symbol": "ame_ssd_chunk_scan",
+    "guard_trace_end_tick": 20000000000,
+    "functional_timeout_s": 120,
+    "allow_extra": [
+      "flw",
+      "fsw",
+      "fld",
+      "fsd",
+      "fmv\\.w\\.x",
+      "fmv\\.x\\.w",
+      "fmv\\.s",
+      "fcvt\\.s\\.[wl]u?",
+      "fcvt\\.[wl]u?\\.s",
+      "f(?:add|sub|mul|div|sqrt|max|min)\\.s",
+      "f(?:eq|le|lt)\\.s",
+      "fsgnj[nx]?\\.s",
+      "asettyp",
+      "mzero\\.2d\\.acc",
+      "mmulacc\\.2d",
+      "mmov\\.m\\.a",
+      "f(?:madd|msub|nmadd|nmsub)\\.s"
+    ],
+    "compute_units": {
+      "scalar": {
+        "peak_ops_per_cycle": 2
+      }
+    }
+  }
+}

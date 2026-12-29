@@ -1,0 +1,264 @@
+{
+  "fingerprint": "c12a866144a450e00497a83e2b118ce85d72b7450eaf4f97eeb8bcf72ed49ca6",
+  "source_ref": {
+    "source": "TileOPs",
+    "path": "TileOPs/tileops/ops/convolution.py",
+    "symbol": "Conv1dBiasFwdOp",
+    "coverage": "TileOPs f34b03f4 tileops/manifest/convolution.yaml row whisper-large-conv1 [1,80,3000]->1280 kW=3 (float16) scaled 1/10 in C and 1/23 in L for the 128 MiB / 120 s AKO-Sim budget; dtype drawn float16, ABI f32; bias randn (bench uses zeros) so the add path is observable"
+  },
+  "input": {
+    "adapter": "conv1d_bias_v1",
+    "axes": [
+      "n",
+      "c_in",
+      "l_in",
+      "c_out",
+      "kw"
+    ],
+    "origin": "synthetic",
+    "slice_policy": null,
+    "version": 1,
+    "conversion_version": 1
+  },
+  "excluded": [],
+  "cases": [
+    {
+      "id": "fast_0",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "0db29550d04c28ce22742f40b25208636d2993f61faf80d9956735300d670cc3"
+    },
+    {
+      "id": "fast_1",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 73,
+      "input_sha256": "acb6ac9c1282eb2a18903d97a74bb4b6a6afdb2ee194a1a2bf61bdd32a7882b0"
+    },
+    {
+      "id": "perf_0",
+      "group": "perf",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "0db29550d04c28ce22742f40b25208636d2993f61faf80d9956735300d670cc3"
+    },
+    {
+      "id": "small_k5",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 91,
+      "input_sha256": "4608510e6d1b2a844c91aecf3fa5b9cc17e94206adb9b1ee2de0abfbc3fada03"
+    },
+    {
+      "id": "singleton_k1",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "8a2d6cd1f6c0dc7ff84d64ad95153ff07b67d74fccc2717e32eb8064be28b8fb"
+    },
+    {
+      "id": "l_in_3_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "dd0a2f768fdabad3b3678174e334529a20d1df3e51a5cc3c2c61a3948e4467ec"
+    },
+    {
+      "id": "l_in_3_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "cee25e0714424a636c76b65a4cfaec29c4fe2962b6db5cfd5dcf4b785f01d420"
+    },
+    {
+      "id": "l_in_3_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "dea00ccd2b6078567db0b2e8fb2828deeadba8905ec9520c30de0451cb5eb02a"
+    },
+    {
+      "id": "l_in_5_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "58f2f06e59cc03c1f0045a6259d687bd5a6e7761bbec6fe67c73a45763719e95"
+    },
+    {
+      "id": "l_in_5_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "35f8ae6ee7b78ef1b1e275e611813b0630561e9281f2304d78e593ab1be3ea7b"
+    },
+    {
+      "id": "l_in_5_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "422334ca6af66dcd627c4af080164558fe2502d30b2db3fd6ee072f9fd300f91"
+    },
+    {
+      "id": "l_in_4_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "a837d7d343afd2faee3944754bcdd8be6d2126353833e1f25b9fcaa6ee3f443b"
+    },
+    {
+      "id": "l_in_4_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "7d1490a7692adb484345a1d0b88b31e9d131bb15a0ae0dac70bff2864f4d9327"
+    },
+    {
+      "id": "l_in_4_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "eb74f2e05fbf6ef8c46d8e041ab90529b70763e2218fa8a6ff305edb1bd24470"
+    },
+    {
+      "id": "l_in_7_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "5aaea80f16391db13b0afb3329db619d6ef2940d15f8c50a56cd225ebff4decc"
+    },
+    {
+      "id": "l_in_7_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "58c13d92d523276dbe135c0ca6c0fa2f7e78f6df3f71d0c5c8733fdbad11ef84"
+    },
+    {
+      "id": "l_in_7_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "a34e70873eebd210b804b32ea0a36bf407d54259d9b9d03be76fd14af2fb1328"
+    },
+    {
+      "id": "l_in_8_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "2bc41511d7a50bfcf5a7fa6d691c4598b7507eb736bfe49a658db3dd0c501332"
+    },
+    {
+      "id": "l_in_8_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "a5bc5dc9b951f509ca4010e7a272706a17638131080072cfb04c7c0c72ae6946"
+    },
+    {
+      "id": "l_in_8_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "9bf9053c5971907f2a438a3b3dac07150439202761e55e1b96595fef746845d4"
+    },
+    {
+      "id": "l_in_9_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "795640f743559560f61fa00a889698b4b59f1c926a9f719582bd5bc44a0deaa2"
+    },
+    {
+      "id": "l_in_9_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "a2dedef9da0ccf7d1bd1f1dc7ba0980d39dd4cb86852a42976b4c28753b03641"
+    },
+    {
+      "id": "l_in_9_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "3c9e92b9b74c286ca32e9ca58aa5cfc7c7e13dea8dc80d94c981bd3498b524ff"
+    },
+    {
+      "id": "l_in_15_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "daac88794848e1ca31a4aee11250f9eff0d79a685a591a84d6eb39303c2b070e"
+    },
+    {
+      "id": "l_in_15_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "81edf1b6bd6767e78dd8f64721e4bd3b1705eb3eaa8eb75ee00669cb55e7fb14"
+    },
+    {
+      "id": "l_in_15_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "207def7a91240233f20b2199d84117ee6045fc655c0ac4f79b38ffae65b082b9"
+    },
+    {
+      "id": "l_in_17_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "25da989e5e18e46bcd7d2dc9da7581ab5d331809ab04633f0216ee6a778df34c"
+    },
+    {
+      "id": "l_in_17_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "1dc02340165ea4769cb3ff9139e33bfa61c2dab1f148e9fbc5f812c0cbedaf2b"
+    },
+    {
+      "id": "l_in_17_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "82b529c004641f3ee3c9cfe2d229e3e750d508ec39c0aea23395ba6cc259b79a"
+    },
+    {
+      "id": "l_in_63_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "fd66a407c7e0abbf1a8b3d2f296637886b6f1b03daebb529f7489e58f47dad9a"
+    },
+    {
+      "id": "l_in_63_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "768981fb52a2adcc51a4b5667223d126e82266fe7dd41a5debdd9551314ededd"
+    },
+    {
+      "id": "l_in_63_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "65fd08cc611d6efc4c446e8fae100c6a4db266c6afec2cfaf309c6b3e6fd1e5a"
+    },
+    {
+      "id": "holdout",
+      "group": "holdout",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "01cb36fd3a6f8701993822843a0f34f990d1450e36c152a897bc1cde3faa0751"
+    },
+    {
+      "id": "release",
+      "group": "release",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "184a5b6f3add8472aeef14bc433070fdaf97b9a1c080b1bfe76d129ba5ba5dff"
+    }
+  ]
+}
