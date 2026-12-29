@@ -1,0 +1,78 @@
+{
+  "op_name": "Conv3dFwdOp",
+  "dtype": "fp32",
+  "shapes": [
+    1,
+    3,
+    4,
+    6,
+    6,
+    16,
+    3,
+    3,
+    3,
+    1,
+    1,
+    1,
+    1
+  ],
+  "params": {
+    "stride": 1,
+    "padding": 1,
+    "dilation": 1,
+    "groups": 1
+  },
+  "has_bias": false,
+  "source_dtype": "float16",
+  "effective_ops": 373248,
+  "min_memory_bytes": 81664,
+  "primary_unit": "scalar",
+  "definition": "FP32 conv3d NCDHW N=1 Cin=3 D=4 H=W=6 -> Cout=16 kD=kH=kW=3 stride1 pad1 dil1 groups1: 16*4*6*6*3*3*3*3 = 186624 MACs, 2 ops per MAC; x+w+y bytes. shapes = [n, c_in, d, h, w, c_out, kd, kh, kw, stride, pad, dilation, groups] (stride/pad/dilation are suite axes)",
+  "roi": [
+    "conv3d"
+  ],
+  "tolerance": {
+    "atol": 0.0001,
+    "rtol": 0.0001
+  },
+  "golden_ref": "evaluation.workloads.conv3d_torch:generate",
+  "target": {
+    "source_files": [
+      "conv3d.mlir"
+    ],
+    "elf": "conv3d.elf",
+    "inputs": {
+      "conv3d.mlir": [
+        "x",
+        "w"
+      ]
+    },
+    "roi_symbols": [
+      "ame_conv3d"
+    ],
+    "kernel_symbol": "ame_conv3d",
+    "guard_trace_end_tick": 20000000000,
+    "allow_extra": [
+      "flw",
+      "fsw",
+      "fmv\\.w\\.x",
+      "fmv\\.x\\.w",
+      "fmv\\.s",
+      "fcvt\\.s\\.[wl]u?",
+      "fcvt\\.[wl]u?\\.s",
+      "f(?:add|sub|mul|div|sqrt|max|min)\\.s",
+      "f(?:eq|le|lt)\\.s",
+      "fsgnj[nx]?\\.s",
+      "asettyp",
+      "mzero\\.2d\\.acc",
+      "mmulacc\\.2d",
+      "mmov\\.m\\.a",
+      "f(?:madd|msub|nmadd|nmsub)\\.s"
+    ],
+    "compute_units": {
+      "scalar": {
+        "peak_ops_per_cycle": 2
+      }
+    }
+  }
+}

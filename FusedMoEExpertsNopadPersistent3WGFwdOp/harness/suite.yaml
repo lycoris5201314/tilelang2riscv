@@ -1,0 +1,49 @@
+schema: 1
+operator: tileops.moe.FusedMoEExpertsNopadPersistent3WGFwdOp
+workload: moe_experts
+contract: moe_experts_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [hidden, w1, w2, topk_w, topk_ids]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [out], joint: true, atomic_reduction: false}
+  domain:
+    t: [1, 64]
+    e: [1, 64]
+    k: [1, 8]
+    h: [1, 256]
+    f: [1, 256]
+  constraints: "out[t,hh] = sum_k topk_w[t,k] * ((silu(hidden[t]@w1[e_k,:F].T) * (hidden[t]@w1[e_k,F:].T)) @ w2[e_k].T) with e_k = topk_ids[t,k] int32 in [0,E) (duplicates legal, no routing); routed_scaling_factor 1; finite FP32"
+source_ref:
+  source: TileOps
+  path: TileOPs/tileops/ops/moe/routed_expert/fused_routed_expert.py TileOPs/tileops/kernels/moe/permute_nopad.py TileOPs/tileops/kernels/moe/unpermute.py TileOPs/benchmarks/ops/bench_fused_moe_experts.py TileOPs/workloads/moe.py
+  symbol: FusedMoEExpertsNopadPersistent3WGFwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/moe.yaml FusedMoEExpertsNopadPersistent3WGFwdOp rows (T 512/4096, E 128/256, K 8, H 7168, F 2048, bf16) scaled to T=16 E=8 K=2 H=64 F=32 for the 128 MiB / 120 s AKO-Sim budget; dtype drawn float16, ABI f32; topk_ids randint (may duplicate)"
+input:
+  adapter: moe_experts_v1
+  axes: [t, e, k, h, f]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: moe_experts_oracle_v1
+compare: fp32
+roi: [moe_experts]
+base: {t: 16, e: 8, k: 2, h: 64, f: 32}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: t8e4, seed: 157, t: 8, e: 4, k: 2, h: 32, f: 16, sha256: 2f69769fe3bc03bfc68a8583d4d5e9c4d2c0b3e072352fc0f26b1d4b7076ded5}
+    - {id: t4k1, seed: 163, t: 4, e: 4, k: 1, h: 16, f: 8, sha256: b9c76941880885f24b22143174584f9e3698f7e171bd0fe32b423fe94b1bad13}
+  boundary:
+    axis: t
+    values: [4, 8, 16, 24, 32]
+    distributions: [random, zero, constant]
+    priority_order: [4, 8, 16, 24, 32]
+  holdout: {manifest: moe_experts_private_v1}
+checks: [oracle, input_unchanged, bounds]

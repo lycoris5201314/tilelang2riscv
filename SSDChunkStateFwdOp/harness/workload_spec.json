@@ -1,0 +1,72 @@
+{
+  "op_name": "SSDChunkStateFwdOp",
+  "dtype": "fp32",
+  "shapes": [
+    1,
+    16,
+    4,
+    32,
+    1,
+    32,
+    16
+  ],
+  "params": {
+    "has_seq_idx": false
+  },
+  "source_dtype": "float16",
+  "effective_ops": 131072,
+  "min_memory_bytes": 92672,
+  "primary_unit": "scalar",
+  "definition": "FP32 ssd_chunk_state B=1 S=16 H=4 P=32 G=1 N=32 Q=16 (NC=1): 1*1*4*32*32*16 = 65536 MACs, 2 ops per MAC; x+Bmat+dt+dA_cumsum+states bytes (P before N in states)",
+  "roi": [
+    "ssd_chunk_state"
+  ],
+  "tolerance": {
+    "atol": 0.0001,
+    "rtol": 0.0001
+  },
+  "golden_ref": "evaluation.workloads.ssd_chunk_state_torch:generate",
+  "target": {
+    "source_files": [
+      "ssd_chunk_state.mlir"
+    ],
+    "elf": "ssd_chunk_state.elf",
+    "inputs": {
+      "ssd_chunk_state.mlir": [
+        "x",
+        "bmat",
+        "dt",
+        "da"
+      ]
+    },
+    "roi_symbols": [
+      "ame_ssd_chunk_state"
+    ],
+    "kernel_symbol": "ame_ssd_chunk_state",
+    "guard_trace_end_tick": 20000000000,
+    "allow_extra": [
+      "flw",
+      "fsw",
+      "fld",
+      "fsd",
+      "fmv\\.w\\.x",
+      "fmv\\.x\\.w",
+      "fmv\\.s",
+      "fcvt\\.s\\.[wl]u?",
+      "fcvt\\.[wl]u?\\.s",
+      "f(?:add|sub|mul|div|sqrt|max|min)\\.s",
+      "f(?:eq|le|lt)\\.s",
+      "fsgnj[nx]?\\.s",
+      "asettyp",
+      "mzero\\.2d\\.acc",
+      "mmulacc\\.2d",
+      "mmov\\.m\\.a",
+      "f(?:madd|msub|nmadd|nmsub)\\.s"
+    ],
+    "compute_units": {
+      "scalar": {
+        "peak_ops_per_cycle": 2
+      }
+    }
+  }
+}

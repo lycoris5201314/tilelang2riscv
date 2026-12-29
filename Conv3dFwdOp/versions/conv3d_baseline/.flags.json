@@ -1,0 +1,6 @@
+{
+  "llc": "-mtriple=riscv64 -mattr=+m,+a,+f,+d,+c,+xame,+xame-gem5 -align-all-functions=6 -align-loops=16 -target-abi=lp64d -code-model=medium -verify-machineinstrs",
+  "clang": "--target=riscv64-unknown-elf -march=rv64imafdc -mabi=lp64d -O2 -ffunction-sections -fdata-sections -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -fno-pie -mcmodel=medany -fno-vectorize -fno-slp-vectorize",
+  "gem5": "RiscvMinorCPU 1GHz, no L1/L2, 128MiB, AME issueLat/opLat=16, VLEN=256 (ame_config.py sha256 in toolchain/)",
+  "buddy_opt": "--lower-ame --convert-scf-to-cf --convert-cf-to-llvm --convert-arith-to-llvm --convert-func-to-llvm --reconcile-unrealized-casts"
+}

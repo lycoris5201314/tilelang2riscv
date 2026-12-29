@@ -1,0 +1,214 @@
+{
+  "run_id": "20261229T124727873224-62e0c854",
+  "contract": {
+    "operator": "tileops.moe.FusedMoEExpertsNopadPersistent3WGFwdOp",
+    "contract": "moe_experts_v1",
+    "rules": {
+      "version": 1,
+      "dtype": "fp32",
+      "layout": "contiguous row-major",
+      "stride": "dense",
+      "alias": "disjoint",
+      "read_only": [
+        "hidden",
+        "w1",
+        "w2",
+        "topk_w",
+        "topk_ids"
+      ],
+      "in_place_buffers": [],
+      "multi_output_rules": {
+        "outputs": [
+          "out"
+        ],
+        "joint": true,
+        "atomic_reduction": false
+      },
+      "domain": {
+        "t": [
+          1,
+          64
+        ],
+        "e": [
+          1,
+          64
+        ],
+        "k": [
+          1,
+          8
+        ],
+        "h": [
+          1,
+          256
+        ],
+        "f": [
+          1,
+          256
+        ]
+      },
+      "constraints": "out[t,hh] = sum_k topk_w[t,k] * ((silu(hidden[t]@w1[e_k,:F].T) * (hidden[t]@w1[e_k,F:].T)) @ w2[e_k].T) with e_k = topk_ids[t,k] int32 in [0,E) (duplicates legal, no routing); routed_scaling_factor 1; finite FP32"
+    },
+    "invariants": [
+      "oracle",
+      "input_unchanged",
+      "bounds"
+    ],
+    "boundary_axes": [
+      "t"
+    ]
+  },
+  "suite_sha256": "0296eca13a0d32f474042b94557458692e68488b258fd4642411f9f37e0a228d",
+  "spot_checks": [],
+  "target_id": "ame_current",
+  "workload_id": "moe_experts",
+  "config_sha256": "ba330a920dff52c7ccd063dd68fbd24a4d08b201cdf171bfb2489f87c4432073",
+  "backend": "gem5",
+  "status": "ok",
+  "compiled": true,
+  "audit": {
+    "pass": true,
+    "roi_intact": true,
+    "disasm_violations": 0
+  },
+  "correctness": {
+    "max_abs_err": 2.7939677238464355e-09,
+    "max_rel_err": 7.689842999038769e-05,
+    "first_error": null,
+    "pass": true
+  },
+  "performance": {
+    "roi_cycles": 30391338,
+    "instructions": 1688993,
+    "utilization": {
+      "effective_compute_util": 0.006469211720787022,
+      "mem_bw_util": 0.0742765607259542,
+      "roofline_efficiency": 0.006469211720787022,
+      "bound_type": "ifetch_and_latency_bound",
+      "unit_active_ratio": {
+        "transfer": null,
+        "matrix_ame": null,
+        "scalar": null,
+        "vector": null
+      },
+      "tile_efficiency": null,
+      "hybrid_overlap_ratio": null,
+      "missing_metrics": [
+        "tile_efficiency",
+        "hybrid_overlap_ratio",
+        "unit_active_ratio.transfer",
+        "unit_active_ratio.matrix_ame",
+        "unit_active_ratio.scalar",
+        "unit_active_ratio.vector"
+      ],
+      "roofline_basis": "theoretical_data_only",
+      "bottleneck_hint": "IFetch 94.3% of DRAM, BW 7.4%. Check dynamic instructions, code size and stack reloads."
+    },
+    "speedup_vs_baseline": 1,
+    "wall_seconds": 7.7178
+  },
+  "functional_path": "atomic",
+  "profile_capabilities": [
+    "get_isa_mix",
+    "get_memory_hierarchy",
+    "get_hotspot_pcs",
+    "get_pipeline_window",
+    "diff_runs"
+  ],
+  "asm_summary": {
+    "static_insts": 245,
+    "code_size_bytes": 772,
+    "stack_frame_bytes": 144,
+    "spills": 18,
+    "reloads": 18,
+    "MemRead": 32,
+    "MemWrite": 23
+  },
+  "symbol_addr": {
+    "ame_moe_experts": 2147486528
+  },
+  "symbol_addr_mod_64": {
+    "ame_moe_experts": 0
+  },
+  "normalized_asm_hash": "58e539a6c13856f1f72e4f3c7985b87120478bb2fe53480b6629d2172453646a",
+  "inst_counts": {
+    "IntAlu": 850956,
+    "IntMult": 82,
+    "IntDiv": 0,
+    "MemRead": 241,
+    "MemWrite": 1060,
+    "committed_branches": 216411,
+    "mispredicted_branches": 4248,
+    "AME": 0,
+    "committed_insts": 1688993,
+    "op_class_total": 1688995
+  },
+  "traffic_breakdown": {
+    "ifetch_bytes": 27245184,
+    "data_read_bytes": 1616020,
+    "data_write_bytes": 33056,
+    "data_bytes": 1649076,
+    "total_dram_bytes": 28894260,
+    "ifetch_share": 0.9429272111485119
+  },
+  "workload_profile": {
+    "t": 16,
+    "e": 8,
+    "k": 2,
+    "h": 64,
+    "f": 32,
+    "is_even": true,
+    "mod_8": 0,
+    "contract_domain_reminder": "t=16 for perf only. Keep guards for 1..64."
+  },
+  "vs_direct_parent": null,
+  "vs_initial_baseline": null,
+  "causal_counters": {
+    "roi_cycles": {
+      "current": 30391338,
+      "delta": null
+    },
+    "dyn_loads": {
+      "current": 241,
+      "delta": null
+    },
+    "dyn_stores": {
+      "current": 1060,
+      "delta": null
+    },
+    "data_write_bytes": {
+      "current": 33056,
+      "delta": null
+    },
+    "int_alu_insts": {
+      "current": 850956,
+      "delta": null
+    },
+    "committed_branches": {
+      "current": 216411,
+      "delta": null
+    },
+    "mispredicted_branches": {
+      "current": 4248,
+      "delta": null
+    },
+    "fetch_bytes": {
+      "current": 27245184,
+      "delta": null
+    },
+    "ame_insts": {
+      "current": 0,
+      "delta": null
+    },
+    "ame_busy_cycles": {
+      "current": null,
+      "delta": null
+    }
+  },
+  "attempt_kind": "effective_perf_eval",
+  "budget_status": {
+    "effective_evals_used": 1,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  }
+}

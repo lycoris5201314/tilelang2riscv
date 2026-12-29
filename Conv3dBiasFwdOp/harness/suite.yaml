@@ -1,0 +1,56 @@
+schema: 1
+operator: tileops.convolution.Conv3dBiasFwdOp
+workload: conv3d_bias
+contract: conv3d_bias_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [x, w, b]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [y], joint: true, atomic_reduction: false}
+  domain:
+    n: [1, 64]
+    c_in: [1, 1024]
+    d: [1, 128]
+    h: [1, 256]
+    w: [1, 256]
+    c_out: [1, 1024]
+    kd: [1, 16]
+    kh: [1, 16]
+    kw: [1, 16]
+    stride: [1, 8]
+    padding: [0, 16]
+    dilation: [1, 8]
+  constraints: "y[n,co,od,oh,ow] = bias[co] + sum_{ci<cin/groups, kd<kD, kh<kH, kw<kW} x[n,co/(cout/groups)*cin/groups+ci, od*stride+kd*dil-pad, oh*stride+kh*dil-pad, ow*stride+kw*dil-pad] * w[co,ci,kd,kh,kw]; NCDHW fp32 accum; out-of-range x reads contribute 0; stride/padding/dilation are suite axes (base 1/1/1); groups=1; finite FP32"
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/convolution.py
+  symbol: Conv3dBiasFwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/convolution.yaml row r3d-stem-k3-s1-fp16 [1,3,16,112,112]->64 3x3x3 s1 p1 (float16) scaled 1/4 in D and ~1/19 in H,W to [1,3,4,6,6]->16 3x3x3 s1 p1 for the 128 MiB / 120 s AKO-Sim budget; dtype drawn float16, ABI f32"
+input:
+  adapter: conv3d_bias_v1
+  axes: [n, c_in, d, h, w, c_out, kd, kh, kw, stride, padding, dilation]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: conv3d_bias_oracle_v1
+compare: fp32
+roi: [conv3d_bias]
+base: {n: 1, c_in: 3, d: 4, h: 6, w: 6, c_out: 16, kd: 3, kh: 3, kw: 3, stride: 1, padding: 1, dilation: 1}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: k1p0, seed: 23, c_in: 2, d: 3, h: 4, w: 4, c_out: 4, kd: 1, kh: 1, kw: 1, padding: 0, sha256: b845128e044fa58a6507cb805bc5f398a7164356af90c69efd8653b8a3121575}
+    - {id: dil2, seed: 3, c_in: 2, d: 5, h: 5, w: 5, c_out: 4, kd: 3, kh: 3, kw: 3, dilation: 2, padding: 2, sha256: ff900c86372af0f424ff65e306bc97f2aebc4a4f4bfd880d213a2f35fbe6be63}
+  boundary:
+    axis: h
+    values: [3, 4, 5, 7, 8, 9, 11, 13, 15]
+    distributions: [random, zero, constant]
+    priority_order: [3, 4, 5, 7, 8, 9, 11, 13, 15]
+  holdout: {manifest: conv3d_bias_private_v1}
+checks: [oracle, input_unchanged, bounds]

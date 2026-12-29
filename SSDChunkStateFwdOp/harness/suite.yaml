@@ -1,0 +1,52 @@
+schema: 1
+operator: tileops.ops.ssd_chunk_state.SSDChunkStateFwdOp
+workload: ssd_chunk_state
+contract: ssd_chunk_state_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [x, bmat, dt, da]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [states], joint: true, atomic_reduction: false}
+  domain:
+    b: [1, 64]
+    s: [1, 65536]
+    h: [1, 256]
+    p: [1, 512]
+    g: [1, 256]
+    n: [1, 512]
+    q: [1, 256]
+  constraints: "S == NC*Q; H % G == 0; states[b,c,h,p,n] = sum_l x[b,cQ+l,h,p] * Bmat[b,cQ+l,h//(H//G),n] * exp(min(dA_cumsum[b,h,c,Q-1] - dA_cumsum[b,h,c,l], 0)) * dt[b,h,c,l]; seq_idx None (has_seq_idx=false); finite FP32; output layout (B,NC,H,P,N), P before N"
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/ssd_chunk_state.py
+  symbol: SSDChunkStateFwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/mamba.yaml SSDChunkStateFwdOp rows (Q=256, N=128, fp16/bf16) scaled to the 128 MiB / 120 s AKO-Sim budget: B=1 S=16 H=4 P=32 G=1 N=32 Q=16 (NC=1), the bench_mamba.py smoke geometry (1,2,64,4,64,32,1,fp16) with S/NC reduced; x/Bmat drawn float16 and scaled in dtype, ABI f32; dt/dA_cumsum fp32; has_seq_idx=false; golden bench_mamba.py:267-301"
+input:
+  adapter: ssd_chunk_state_v1
+  axes: [b, s, h, p, g, n, q]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: ssd_chunk_state_oracle_v1
+compare: fp32
+roi: [ssd_chunk_state]
+base: {b: 1, s: 16, h: 4, p: 32, g: 1, n: 32, q: 16}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: q8, seed: 89, b: 1, s: 8, h: 2, p: 16, n: 16, q: 8, sha256: 23d5e7e276e6040fb73edfaae02b338c44609f07eb75fdc546a0dc2efc32d927}
+    - {id: q8h8, seed: 97, b: 2, s: 16, h: 2, p: 8, n: 8, q: 8, sha256: 3451fba9e07c25bad5fcb55a16a6d5586d5439a79d27520489588e084854681b}
+    - {id: q16p24n16, seed: 101, b: 1, s: 16, h: 2, p: 24, n: 16, q: 16, sha256: 73cbe000100f09ab42485c6b259e4c27618511b0972f41c67e4b5a0b2dff2c10}
+  boundary:
+    axis: s
+    values: [16, 32, 48, 64]
+    distributions: [random, zero, constant]
+    priority_order: [16, 32, 48, 64]
+  holdout: {manifest: ssd_chunk_state_private_v1}
+checks: [oracle, input_unchanged, bounds]

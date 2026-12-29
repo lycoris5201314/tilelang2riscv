@@ -1,0 +1,1 @@
+"[committed_insts] v4 = v3 + fused K-offset table TKO[k]=ci*vol+kdd*HpWp+khh*Wpad (2 table loads per (n-tile,k) instead of 4, no per-element mul/extsi), od/oh bases precomputed per n-tile. Expect committed_insts 404k->~340k (-16%), IntDiv 495->~470, im2col reloads down, roi_cycles 9.15M->~8.37M (-8.6%). Hot path: im2col 4032 (n-tile,k) x 4 lanes."

@@ -1,0 +1,70 @@
+{
+  "operator": "FusedMoEExpertsNopadPersistent3WGFwdOp",
+  "workload": "moe_experts",
+  "task": "moe_experts-v06-20261229-r3",
+  "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
+  "roi": "moe_experts",
+  "shapes": [
+    16,
+    8,
+    2,
+    64,
+    32
+  ],
+  "params": {
+    "activation": "silu_and_mul",
+    "routed_scaling_factor": 1.0
+  },
+  "baseline": {
+    "run_id": "20261229T124727873224-62e0c854",
+    "roi_cycles": 30391338,
+    "instructions": 1688993
+  },
+  "best": {
+    "run_id": "20261229T125039720254-c26c5c17",
+    "roi_cycles": 7339933,
+    "instructions": 708026
+  },
+  "speedup": 4.140547059489507,
+  "cycle_reduction": 0.7584860199310738,
+  "accepted_independent_holdout": true,
+  "effective_evals": {
+    "effective_evals_used": 2,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  },
+  "runs": [
+    {
+      "run_id": "20261229T124727873224-62e0c854",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": null,
+      "roi_cycles": 30391338,
+      "instructions": 1688993,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"baseline\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    },
+    {
+      "run_id": "20261229T125039720254-c26c5c17",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T124727873224-62e0c854",
+      "roi_cycles": 7339933,
+      "instructions": 708026,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] T1/T2 register-blocked: pairs grouped by expert (counting sort), per expert M=2 pair-rows x N=4 output rows in FP registers, K step = 6 flw + 8 fmadd.s + 6 addi + blt = 2.75 inst/MAC (baseline ~8.6). Perf shape: 18 M-blocks x 16 n-blocks x 64 (gate_up) + 18 x 16 x 32 (down). Expect committed_insts 1,689K -> ~700K (-58%), ifetch_bytes 27.2MB -> ~11MB, roi_cycles 30.39M -> ~13M. Risk: silu fma and per-pair DN rows add ~50K inst.\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T124727873224-62e0c854",
+        "cycles_delta": -23051405,
+        "pct_change": -75.85
+      },
+      "decision_hint": "new_trial_best"
+    }
+  ],
+  "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
+}

@@ -1,0 +1,256 @@
+{
+  "run_id": "20261229T130553891013-31816ee5",
+  "contract": {
+    "operator": "tileops.ops.ssd_chunk_state.SSDChunkStateFwdOp",
+    "contract": "ssd_chunk_state_v1",
+    "rules": {
+      "version": 1,
+      "dtype": "fp32",
+      "layout": "contiguous row-major",
+      "stride": "dense",
+      "alias": "disjoint",
+      "read_only": [
+        "x",
+        "bmat",
+        "dt",
+        "da"
+      ],
+      "in_place_buffers": [],
+      "multi_output_rules": {
+        "outputs": [
+          "states"
+        ],
+        "joint": true,
+        "atomic_reduction": false
+      },
+      "domain": {
+        "b": [
+          1,
+          64
+        ],
+        "s": [
+          1,
+          65536
+        ],
+        "h": [
+          1,
+          256
+        ],
+        "p": [
+          1,
+          512
+        ],
+        "g": [
+          1,
+          256
+        ],
+        "n": [
+          1,
+          512
+        ],
+        "q": [
+          1,
+          256
+        ]
+      },
+      "constraints": "S == NC*Q; H % G == 0; states[b,c,h,p,n] = sum_l x[b,cQ+l,h,p] * Bmat[b,cQ+l,h//(H//G),n] * exp(min(dA_cumsum[b,h,c,Q-1] - dA_cumsum[b,h,c,l], 0)) * dt[b,h,c,l]; seq_idx None (has_seq_idx=false); finite FP32; output layout (B,NC,H,P,N), P before N"
+    },
+    "invariants": [
+      "oracle",
+      "input_unchanged",
+      "bounds"
+    ],
+    "boundary_axes": [
+      "s"
+    ]
+  },
+  "suite_sha256": "054dc5828652dda9b79c29e52047a480d6453ab611abd3fe9e36d54feed76fdb",
+  "spot_checks": [
+    "s_16_random",
+    "s_16_zero"
+  ],
+  "target_id": "ame_current",
+  "workload_id": "ssd_chunk_state",
+  "config_sha256": "f9037039186435cb2096cee280dd6b021576abd4794e8197eb55e0de5cc7479f",
+  "backend": "gem5",
+  "status": "ok",
+  "compiled": true,
+  "audit": {
+    "pass": true,
+    "roi_intact": true,
+    "disasm_violations": 0
+  },
+  "correctness": {
+    "max_abs_err": 3.6517158150672913e-06,
+    "max_rel_err": 7.794967668147627,
+    "first_error": null,
+    "pass": true
+  },
+  "performance": {
+    "roi_cycles": 1048683,
+    "instructions": 68021,
+    "utilization": {
+      "effective_compute_util": 0.06249362295374293,
+      "mem_bw_util": 0.09022596676021256,
+      "roofline_efficiency": 0.06249362295374293,
+      "bound_type": "ifetch_and_latency_bound",
+      "unit_active_ratio": {
+        "transfer": null,
+        "matrix_ame": null,
+        "scalar": null,
+        "vector": null
+      },
+      "tile_efficiency": null,
+      "hybrid_overlap_ratio": null,
+      "missing_metrics": [
+        "tile_efficiency",
+        "hybrid_overlap_ratio",
+        "unit_active_ratio.transfer",
+        "unit_active_ratio.matrix_ame",
+        "unit_active_ratio.scalar",
+        "unit_active_ratio.vector"
+      ],
+      "roofline_basis": "theoretical_data_only",
+      "bottleneck_hint": "IFetch 86.3% of DRAM, BW 9.0%. Check dynamic instructions, code size and stack reloads."
+    },
+    "speedup_vs_baseline": 14.155372977343964,
+    "wall_seconds": 1.6815
+  },
+  "functional_path": "atomic",
+  "profile_capabilities": [
+    "get_isa_mix",
+    "get_memory_hierarchy",
+    "get_hotspot_pcs",
+    "get_pipeline_window",
+    "diff_runs"
+  ],
+  "parent_run_id": "20261229T130321785321-0027470a",
+  "asm_summary": {
+    "static_insts": 1685,
+    "code_size_bytes": 5858,
+    "stack_frame_bytes": 1280,
+    "spills": 219,
+    "reloads": 256,
+    "MemRead": 370,
+    "MemWrite": 331
+  },
+  "symbol_addr": {
+    "ame_ssd_chunk_state": 2147486720
+  },
+  "symbol_addr_mod_64": {
+    "ame_ssd_chunk_state": 0
+  },
+  "normalized_asm_hash": "faf73b7955a08dde91b9f569619d9d9398674d75b9068638e460eaa033d40ed3",
+  "inst_counts": {
+    "IntAlu": 16760,
+    "IntMult": 122,
+    "IntDiv": 4,
+    "MemRead": 9329,
+    "MemWrite": 3258,
+    "committed_branches": 1114,
+    "mispredicted_branches": 68,
+    "AME": 3456,
+    "committed_insts": 68021,
+    "op_class_total": 68023,
+    "delta": {
+      "AME": 3456,
+      "IntAlu": -374087,
+      "IntDiv": -2,
+      "IntMult": -4014,
+      "MemRead": 9259,
+      "MemWrite": 3209,
+      "committed_branches": -77191,
+      "committed_insts": -730305,
+      "mispredicted_branches": -4178,
+      "op_class_total": -730305
+    }
+  },
+  "traffic_breakdown": {
+    "ifetch_bytes": 1045760,
+    "data_read_bytes": 118520,
+    "data_write_bytes": 46836,
+    "data_bytes": 165356,
+    "total_dram_bytes": 1211116,
+    "ifetch_share": 0.8634680740738294
+  },
+  "vs_parent": {
+    "parent_run_id": "20261229T130321785321-0027470a",
+    "cycles_delta": -13795816,
+    "pct_change": -92.936,
+    "ifetch_bytes_delta": -12639808,
+    "inst_counts_delta": {
+      "committed": -730305,
+      "MemRead": 9259,
+      "IntAlu": -374087
+    },
+    "asm_changed": true,
+    "code_size_bytes_delta": 4968,
+    "stack_reload_delta": 216
+  },
+  "vs_best": {
+    "run_id": "20261229T130321785321-0027470a",
+    "cycles_delta": -13795816,
+    "pct_change": -92.936
+  },
+  "decision_hint": "new_trial_best",
+  "suggestion": "Verify across shapes before adoption.",
+  "vs_direct_parent": {
+    "run_id": "20261229T130321785321-0027470a",
+    "cycles_delta": -13795816,
+    "pct_change": -92.94
+  },
+  "vs_initial_baseline": {
+    "run_id": "20261229T130321785321-0027470a",
+    "cycles_delta": -13795816,
+    "pct_change": -92.94
+  },
+  "causal_counters": {
+    "roi_cycles": {
+      "current": 1048683,
+      "delta": -13795816
+    },
+    "dyn_loads": {
+      "current": 9329,
+      "delta": 9259
+    },
+    "dyn_stores": {
+      "current": 3258,
+      "delta": 3209
+    },
+    "data_write_bytes": {
+      "current": 46836,
+      "delta": 29804
+    },
+    "int_alu_insts": {
+      "current": 16760,
+      "delta": -374087
+    },
+    "committed_branches": {
+      "current": 1114,
+      "delta": -77191
+    },
+    "mispredicted_branches": {
+      "current": 68,
+      "delta": -4178
+    },
+    "fetch_bytes": {
+      "current": 1045760,
+      "delta": -12639808
+    },
+    "ame_insts": {
+      "current": 3456,
+      "delta": 3456
+    },
+    "ame_busy_cycles": {
+      "current": null,
+      "delta": null
+    }
+  },
+  "attempt_kind": "effective_perf_eval",
+  "budget_status": {
+    "effective_evals_used": 3,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  }
+}

@@ -1,0 +1,88 @@
+{
+  "operator": "SSDChunkStateFwdOp",
+  "workload": "ssd_chunk_state",
+  "task": "ssd_chunk_state-v06-20261229-r2",
+  "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
+  "roi": "ssd_chunk_state",
+  "shapes": [
+    1,
+    16,
+    4,
+    32,
+    1,
+    32,
+    16
+  ],
+  "params": {
+    "has_seq_idx": false
+  },
+  "baseline": {
+    "run_id": "20261229T130321785321-0027470a",
+    "roi_cycles": 14844499,
+    "instructions": 798326
+  },
+  "best": {
+    "run_id": "20261229T130553891013-31816ee5",
+    "roi_cycles": 1048683,
+    "instructions": 68021
+  },
+  "speedup": 14.155372977343964,
+  "cycle_reduction": 0.9293554467550572,
+  "accepted_independent_holdout": true,
+  "effective_evals": {
+    "effective_evals_used": 3,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  },
+  "runs": [
+    {
+      "run_id": "20261229T130321785321-0027470a",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": null,
+      "roi_cycles": 14844499,
+      "instructions": 798326,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"baseline (rerun in -r2 after guard_trace_end_tick fix; not counted against budget)\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    },
+    {
+      "run_id": "20261229T130344730973-53d736ee",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T130321785321-0027470a",
+      "roi_cycles": 14844499,
+      "instructions": 798326,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"baseline (rerun in -r2 after guard_trace_end_tick fix; not counted against budget)\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T130321785321-0027470a",
+        "cycles_delta": 0,
+        "pct_change": 0.0
+      },
+      "decision_hint": "noop_asm_unchanged"
+    },
+    {
+      "run_id": "20261229T130553891013-31816ee5",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T130321785321-0027470a",
+      "roi_cycles": 1048683,
+      "instructions": 68021,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] T3' AME fixed point: X=rne(x*w*2^17), Bq=rne(B*2^16), one i32 matmul per 8x8 block on 4 ACCs (+offset row 2^31), 8-byte paired loads, w table once per head; shim measured 66,890 inst on perf shape vs v1 193,082; expect committed_insts -65%, committed_branches ~1.2k->~0.4k, data loads 37.9k->~3k, roi_cycles 2.44M -> ~1.1M\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T130321785321-0027470a",
+        "cycles_delta": -13795816,
+        "pct_change": -92.94
+      },
+      "decision_hint": "new_trial_best"
+    }
+  ],
+  "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
+}
