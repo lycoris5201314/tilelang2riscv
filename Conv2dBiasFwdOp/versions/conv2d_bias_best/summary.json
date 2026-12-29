@@ -1,5 +1,5 @@
 {
-  "run_id": "20261229T124832906477-f3ca40c0",
+  "run_id": "20261229T165828916374-37b43dd4",
   "contract": {
     "operator": "tileops.convolution.Conv2dBiasFwdOp",
     "contract": "conv2d_bias_v1",
@@ -71,14 +71,14 @@
       "h"
     ]
   },
-  "suite_sha256": "dfa122e480955a58e19b85c0df0c949e20bf3d2fa19e6f342f25648fed7c8300",
+  "suite_sha256": "006e8c29c3df82b4faf98e009b6bae3249b44d9198182688b78b305af5262507",
   "spot_checks": [
     "h_3_random",
     "h_3_zero"
   ],
   "target_id": "ame_current",
   "workload_id": "conv2d_bias",
-  "config_sha256": "4b9f3180d049c1c0bbb350add5bb1c38644692c053be9ba8cfc494a831f9756f",
+  "config_sha256": "a40e097b9429c7d2504b911cdd1b28ed675b8e57e8fbfb359578474b672b2b86",
   "backend": "gem5",
   "status": "ok",
   "compiled": true,
@@ -94,12 +94,12 @@
     "pass": true
   },
   "performance": {
-    "roi_cycles": 3795314,
-    "instructions": 130585,
+    "roi_cycles": 3381060,
+    "instructions": 115389,
     "utilization": {
-      "effective_compute_util": 0.043708636492263885,
-      "mem_bw_util": 0.09391194312249262,
-      "roofline_efficiency": 0.043708636492263885,
+      "effective_compute_util": 0.049063903036325886,
+      "mem_bw_util": 0.10151577833578819,
+      "roofline_efficiency": 0.049063903036325886,
       "bound_type": "ifetch_and_latency_bound",
       "unit_active_ratio": {
         "transfer": null,
@@ -118,10 +118,10 @@
         "unit_active_ratio.vector"
       ],
       "roofline_basis": "theoretical_data_only",
-      "bottleneck_hint": "IFetch 82.7% of DRAM, BW 9.4%. Check dynamic instructions, code size and stack reloads."
+      "bottleneck_hint": "IFetch 84.1% of DRAM, BW 10.2%. Check dynamic instructions, code size and stack reloads."
     },
-    "speedup_vs_baseline": 13.286327824259073,
-    "wall_seconds": 2.2309
+    "speedup_vs_baseline": 14.914194365080773,
+    "wall_seconds": 4.9054
   },
   "functional_path": "atomic",
   "profile_capabilities": [
@@ -131,15 +131,15 @@
     "get_pipeline_window",
     "diff_runs"
   ],
-  "parent_run_id": "20261229T124746126838-c62b49d9",
+  "parent_run_id": "20261229T165414053279-aa3482bd",
   "asm_summary": {
-    "static_insts": 1293,
-    "code_size_bytes": 4446,
-    "stack_frame_bytes": 448,
-    "spills": 104,
-    "reloads": 130,
+    "static_insts": 1289,
+    "code_size_bytes": 4430,
+    "stack_frame_bytes": 464,
+    "spills": 101,
+    "reloads": 138,
     "MemRead": 253,
-    "MemWrite": 179
+    "MemWrite": 168
   },
   "symbol_addr": {
     "ame_conv2d_bias": 2147486400
@@ -147,106 +147,106 @@
   "symbol_addr_mod_64": {
     "ame_conv2d_bias": 0
   },
-  "normalized_asm_hash": "f709da5f3f3b19782e359deda4fdc5d607ed10806bf915188e225e7512e80b5d",
+  "normalized_asm_hash": "8934d0e246aebdcc6c9b1ffc0f7945bc4eb15258fd44ca662d0c1134e682ca4e",
   "inst_counts": {
-    "IntAlu": 46533,
-    "IntMult": 1629,
-    "IntDiv": 686,
-    "MemRead": 26490,
-    "MemWrite": 16501,
-    "committed_branches": 25245,
-    "mispredicted_branches": 297,
+    "IntAlu": 44617,
+    "IntMult": 514,
+    "IntDiv": 2,
+    "MemRead": 20277,
+    "MemWrite": 11233,
+    "committed_branches": 28192,
+    "mispredicted_branches": 271,
     "AME": 12816,
-    "committed_insts": 130585,
-    "op_class_total": 130587,
+    "committed_insts": 115389,
+    "op_class_total": 115391,
     "delta": {
-      "AME": 12816,
-      "IntAlu": -2946341,
-      "IntDiv": 666,
-      "IntMult": -54109,
-      "MemRead": -15027,
-      "MemWrite": 11212,
-      "committed_branches": -683232,
-      "committed_insts": -3561352,
-      "mispredicted_branches": -392,
-      "op_class_total": -3561352
+      "AME": 0,
+      "IntAlu": -1916,
+      "IntDiv": -684,
+      "IntMult": -1115,
+      "MemRead": -6213,
+      "MemWrite": -5268,
+      "committed_branches": 2947,
+      "committed_insts": -15196,
+      "mispredicted_branches": -26,
+      "op_class_total": -15196
     }
   },
   "traffic_breakdown": {
-    "ifetch_bytes": 3773760,
-    "data_read_bytes": 693596,
-    "data_write_bytes": 94888,
-    "data_bytes": 788484,
-    "total_dram_bytes": 4562244,
-    "ifetch_share": 0.8271718917269659
+    "ifetch_bytes": 3695296,
+    "data_read_bytes": 603844,
+    "data_write_bytes": 94216,
+    "data_bytes": 698060,
+    "total_dram_bytes": 4393356,
+    "ifetch_share": 0.8411100762150848
   },
   "vs_parent": {
-    "parent_run_id": "20261229T124746126838-c62b49d9",
-    "cycles_delta": -46630472,
-    "pct_change": -92.473,
-    "ifetch_bytes_delta": -50064384,
+    "parent_run_id": "20261229T165414053279-aa3482bd",
+    "cycles_delta": -414254,
+    "pct_change": -10.915,
+    "ifetch_bytes_delta": -78464,
     "inst_counts_delta": {
-      "committed": -3561352,
-      "MemRead": -15027,
-      "IntAlu": -2946341
+      "committed": -15196,
+      "MemRead": -6213,
+      "IntAlu": -1916
     },
     "asm_changed": true,
-    "code_size_bytes_delta": 3836,
-    "stack_reload_delta": 86
+    "code_size_bytes_delta": -16,
+    "stack_reload_delta": 8
   },
   "vs_best": {
-    "run_id": "20261229T124746126838-c62b49d9",
-    "cycles_delta": -46630472,
-    "pct_change": -92.473
+    "run_id": "20261229T165414053279-aa3482bd",
+    "cycles_delta": -414254,
+    "pct_change": -10.915
   },
   "decision_hint": "new_trial_best",
   "suggestion": "Verify across shapes before adoption.",
   "vs_direct_parent": {
-    "run_id": "20261229T124746126838-c62b49d9",
-    "cycles_delta": -46630472,
-    "pct_change": -92.47
+    "run_id": "20261229T165414053279-aa3482bd",
+    "cycles_delta": -414254,
+    "pct_change": -10.91
   },
   "vs_initial_baseline": {
-    "run_id": "20261229T124746126838-c62b49d9",
-    "cycles_delta": -46630472,
-    "pct_change": -92.47
+    "run_id": "20261229T165230414927-4e3422bf",
+    "cycles_delta": -47044726,
+    "pct_change": -93.29
   },
   "causal_counters": {
     "roi_cycles": {
-      "current": 3795314,
-      "delta": -46630472
+      "current": 3381060,
+      "delta": -414254
     },
     "dyn_loads": {
-      "current": 26490,
-      "delta": -15027
+      "current": 20277,
+      "delta": -6213
     },
     "dyn_stores": {
-      "current": 16501,
-      "delta": 11212
+      "current": 11233,
+      "delta": -5268
     },
     "data_write_bytes": {
-      "current": 94888,
-      "delta": 43360
+      "current": 94216,
+      "delta": -672
     },
     "int_alu_insts": {
-      "current": 46533,
-      "delta": -2946341
+      "current": 44617,
+      "delta": -1916
     },
     "committed_branches": {
-      "current": 25245,
-      "delta": -683232
+      "current": 28192,
+      "delta": 2947
     },
     "mispredicted_branches": {
-      "current": 297,
-      "delta": -392
+      "current": 271,
+      "delta": -26
     },
     "fetch_bytes": {
-      "current": 3773760,
-      "delta": -50064384
+      "current": 3695296,
+      "delta": -78464
     },
     "ame_insts": {
       "current": 12816,
-      "delta": 12816
+      "delta": 0
     },
     "ame_busy_cycles": {
       "current": null,
@@ -255,7 +255,7 @@
   },
   "attempt_kind": "effective_perf_eval",
   "budget_status": {
-    "effective_evals_used": 2,
+    "effective_evals_used": 3,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0

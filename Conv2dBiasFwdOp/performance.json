@@ -1,7 +1,7 @@
 {
   "operator": "Conv2dBiasFwdOp",
   "workload": "conv2d_bias",
-  "task": "conv2d_bias-v06-20261229-r3",
+  "task": "conv2d_bias-v06-20261229-r5",
   "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
   "roi": "conv2d_bias",
   "shapes": [
@@ -22,27 +22,27 @@
     "groups": 1
   },
   "baseline": {
-    "run_id": "20261229T124746126838-c62b49d9",
+    "run_id": "20261229T165230414927-4e3422bf",
     "roi_cycles": 50425786,
     "instructions": 3691937
   },
   "best": {
-    "run_id": "20261229T124832906477-f3ca40c0",
-    "roi_cycles": 3795314,
-    "instructions": 130585
+    "run_id": "20261229T165828916374-37b43dd4",
+    "roi_cycles": 3381060,
+    "instructions": 115389
   },
-  "speedup": 13.286327824259073,
-  "cycle_reduction": 0.9247346585732943,
+  "speedup": 14.914194365080773,
+  "cycle_reduction": 0.9329497808918635,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 2,
+    "effective_evals_used": 3,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
   },
   "runs": [
     {
-      "run_id": "20261229T124746126838-c62b49d9",
+      "run_id": "20261229T165230414927-4e3422bf",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
       "parent_run_id": null,
@@ -50,24 +50,41 @@
       "instructions": 3691937,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"baseline (re-run in -r3 task, spec guard_trace_end_tick=2e10 per coordinator; same direct-translation kernel sha a4dce415; forced redo, not counted against budget)\"",
+      "hypothesis": "\"baseline (framework redo in -r5 after adding target.functional_timeout_s=180; identical source to run 20261229T154744809120-d50d3086 = 50425786 cycles; not counted)\"",
       "vs_direct_parent": null,
       "decision_hint": null
     },
     {
-      "run_id": "20261229T124832906477-f3ca40c0",
+      "run_id": "20261229T165414053279-aa3482bd",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T124746126838-c62b49d9",
+      "parent_run_id": "20261229T165230414927-4e3422bf",
       "roi_cycles": 3795314,
       "instructions": 130585,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"[committed_insts] co-tile pairing + linear im2col: each K-step loads ONE im2col tile and two W tiles (fine/coarse) and runs 4 mmulacc.2d on 4 ACCs, i.e. 14 AME ops per 2 co tiles instead of 16 and the K back-edge count halves (perf shape MT=4 -> 2 pairs: 2592 -> 1296 K-steps); im2col (oh,t) loops fused into one linear position-tile loop. Hot path: main loop 68k inst + im2col 26k. Expect AME inst 14.1k -> ~11k, committed_insts 136k -> ~110k, ifetch -15%, roi_cycles 4.13M -> ~3.4M vs v3.\"",
+      "hypothesis": "\"[committed_insts] framework redo in -r5 of the -r3 accepted best (v4 co-tile pairing + linear im2col; identical source to run 20261229T163145687984-bd9a99f8 = 3795314 cycles); not counted\"",
       "vs_direct_parent": {
-        "run_id": "20261229T124746126838-c62b49d9",
+        "run_id": "20261229T165230414927-4e3422bf",
         "cycles_delta": -46630472,
         "pct_change": -92.47
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T165828916374-37b43dd4",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T165414053279-aa3482bd",
+      "roi_cycles": 3381060,
+      "instructions": 115389,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[MemRead] im2col i64 pair copies with alignment=8 (v4 split each into 2 lw+2 sw, 32 DRAM trips/iter -> 16) + nested (kwr,khr,cib) kt decode replacing 2 div + rem (9-cycle) with 1 select per kwr. Expect dyn_loads 26.5k->22k, committed_insts 131k->115k, roi_cycles 3.80M->3.35M (-12%) vs v4. Shim small shape -14.3%.\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T165414053279-aa3482bd",
+        "cycles_delta": -414254,
+        "pct_change": -10.91
       },
       "decision_hint": "new_trial_best"
     }

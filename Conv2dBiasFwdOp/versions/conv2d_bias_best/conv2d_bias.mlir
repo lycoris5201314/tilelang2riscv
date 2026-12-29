@@ -1,4 +1,4 @@
-// Candidate conv2d_bias_ame_v4 (v2 co-tile pairing + v3 linear im2col): AME matrix-unit path for TileOps Conv2dBiasFwdOp (ame_current).
+// Candidate conv2d_bias_ame_v6 (v4 + im2col: aligned i64 pairs, nested kt decode, no div/select): AME matrix-unit path for TileOps Conv2dBiasFwdOp (ame_current).
 //
 // Numerics (verified with numpy on the suite inputs): x, w, b come from fp16, so X = rne(x*2^16)
 // and Wf = rne(w*2^16) are exact Q16.16 integers. The 4x4 i32 ACC keeps the low 32 bits of
@@ -19,7 +19,9 @@
 // i.e. 14 AME ops per 2 tiles instead of 16, and the im2col tile is fetched once per 2 co tiles;
 // requires c_out % 8 == 0 so co-tile pairs never run past c_out.
 // The epilogue (16 outputs) is unrolled and run once per co tile.
-// im2col uses one linear position-tile loop (nt = oh*WT + t) instead of nested (oh, t) loops.
+// im2col: explicit alignment = 8 on the 8-byte pair copies (v4 disassembly: LLVM split each i64
+// into 2 x lw/sw -> 16 lw + 16 sw per row set), kt decoded by nested (kwr,khr,cib) loops instead of
+// div/rem (div = 9-cycle latency and 9-cycle issue), one select per kwr instead of per iteration.
 // Measured (v1): taken-branch / fetch-line bound (no L1): ~134 cyc per back-edge, ~2 inst per
 // fetched 64 B line; so fewer loop iterations matter more than fewer instructions.
 // Other shapes use the scalar direct-translation loop.
@@ -310,75 +312,77 @@ module {
               }
             }
           }
-          // B2: im2col B tiles [pos-tile][k-tile][k][ow], one 8-byte pair copy per row.
+          // B2: im2col B tiles [pos-tile][k-tile][k][ow], one aligned 8-byte pair copy per row.
           //     row (k-tile kt, kk) = X[ci0+kk][oh+kh-1][4t+kw-1 .. +3]; zero borders come from the pad.
-          scf.for %kt = %zero to %KT step %one : i64 {
-            %kwr = arith.divsi %kt, %C34 : i64
-            %rr = arith.remsi %kt, %C34 : i64
-            %khr = arith.divsi %rr, %C4 : i64
-            %cib = arith.remsi %rr, %C4 : i64
-            %ci0 = arith.muli %cib, %four : i64
-            %ci0RS = arith.muli %ci0, %RS : i64
-            %kt8 = arith.muli %kt, %eight : i64
+          //     kt = cib + C4*khr + 3*C4*kwr  (4 consecutive ci share kh, kw) -> nested loops, no div/rem.
+          scf.for %kwr = %zero to %three step %one : i64 {
+            %kwrC4 = arith.muli %kwr, %C34 : i64
             %kwo = arith.andi %kwr, %one : i64
             %kodd = arith.cmpi ne, %kwo, %zero : i64
-            // linear position-tile loop: nt = oh*WT + t (one loop level instead of two)
-            scf.for %nt = %zero to %NT step %one : i64 {
-              %oh = arith.divsi %nt, %WT : i64
-              %t = arith.remsi %nt, %WT : i64
-              %ohk = arith.addi %oh, %khr : i64
-              %ohkS = arith.muli %ohk, %S : i64
-              %rowbase = arith.addi %ohkS, %ci0RS : i64
-              %srcq = arith.addi %rowbase, %HP : i64
-              %srcp = arith.addi %rowbase, %kwr : i64
-              %src0 = arith.select %kodd, %srcq, %srcp : i64
-              %ntKT8 = arith.muli %nt, %KT8 : i64
-              %t4 = arith.muli %t, %four : i64
-              %srcw = arith.addi %src0, %t4 : i64
-              %src2 = arith.shrui %srcw, %one : i64
-              %dstw = arith.addi %ntKT8, %kt8 : i64
-              // kk = 0
-              %p00 = llvm.getelementptr %Xall[%src2] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %p01 = llvm.getelementptr %p00[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %v00 = llvm.load %p00 : !llvm.ptr -> i64
-              %v01 = llvm.load %p01 : !llvm.ptr -> i64
-              %d00 = llvm.getelementptr %BX[%dstw] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %d01 = llvm.getelementptr %d00[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              llvm.store %v00, %d00 : i64, !llvm.ptr
-              llvm.store %v01, %d01 : i64, !llvm.ptr
-              // kk = 1
-              %src2a = arith.addi %src2, %RS2 : i64
-              %dstwa = arith.addi %dstw, %two : i64
-              %p10 = llvm.getelementptr %Xall[%src2a] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %p11 = llvm.getelementptr %p10[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %v10 = llvm.load %p10 : !llvm.ptr -> i64
-              %v11 = llvm.load %p11 : !llvm.ptr -> i64
-              %d10 = llvm.getelementptr %BX[%dstwa] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %d11 = llvm.getelementptr %d10[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              llvm.store %v10, %d10 : i64, !llvm.ptr
-              llvm.store %v11, %d11 : i64, !llvm.ptr
-              // kk = 2
-              %src2b = arith.addi %src2a, %RS2 : i64
-              %dstwb = arith.addi %dstwa, %two : i64
-              %p20 = llvm.getelementptr %Xall[%src2b] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %p21 = llvm.getelementptr %p20[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %v20 = llvm.load %p20 : !llvm.ptr -> i64
-              %v21 = llvm.load %p21 : !llvm.ptr -> i64
-              %d20 = llvm.getelementptr %BX[%dstwb] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %d21 = llvm.getelementptr %d20[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              llvm.store %v20, %d20 : i64, !llvm.ptr
-              llvm.store %v21, %d21 : i64, !llvm.ptr
-              // kk = 3
-              %src2c = arith.addi %src2b, %RS2 : i64
-              %dstwc = arith.addi %dstwb, %two : i64
-              %p30 = llvm.getelementptr %Xall[%src2c] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %p31 = llvm.getelementptr %p30[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %v30 = llvm.load %p30 : !llvm.ptr -> i64
-              %v31 = llvm.load %p31 : !llvm.ptr -> i64
-              %d30 = llvm.getelementptr %BX[%dstwc] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              %d31 = llvm.getelementptr %d30[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-              llvm.store %v30, %d30 : i64, !llvm.ptr
-              llvm.store %v31, %d31 : i64, !llvm.ptr
+            scf.for %khr = %zero to %three step %one : i64 {
+              %khrC4 = arith.muli %khr, %C4 : i64
+              %kt0 = arith.addi %khrC4, %kwrC4 : i64
+              scf.for %cib = %zero to %C4 step %one : i64 {
+                %kt = arith.addi %kt0, %cib : i64
+                %ci0 = arith.muli %cib, %four : i64
+                %ci0RS = arith.muli %ci0, %RS : i64
+                %kt8 = arith.muli %kt, %eight : i64
+                scf.for %oh = %zero to %h_out step %one : i64 {
+                  %ohk = arith.addi %oh, %khr : i64
+                  %ohkS = arith.muli %ohk, %S : i64
+                  %rowbase = arith.addi %ohkS, %ci0RS : i64
+                  %srcq = arith.addi %rowbase, %HP : i64
+                  %srcp = arith.addi %rowbase, %kwr : i64
+                  %src0 = arith.select %kodd, %srcq, %srcp : i64
+                  %ohWT = arith.muli %oh, %WT : i64
+                  scf.for %t = %zero to %WT step %one : i64 {
+                    %ntt = arith.addi %ohWT, %t : i64
+                    %ntKT8 = arith.muli %ntt, %KT8 : i64
+                    %t4 = arith.muli %t, %four : i64
+                    %srcw = arith.addi %src0, %t4 : i64
+            %src2 = arith.shrui %srcw, %one : i64
+            %dstw = arith.addi %ntKT8, %kt8 : i64
+            %p00 = llvm.getelementptr %Xall[%src2] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %p01 = llvm.getelementptr %p00[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %v00 = llvm.load %p00 <{alignment = 8 : i64}> : !llvm.ptr -> i64
+            %v01 = llvm.load %p01 <{alignment = 8 : i64}> : !llvm.ptr -> i64
+            %d00 = llvm.getelementptr %BX[%dstw] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %d01 = llvm.getelementptr %d00[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            llvm.store %v00, %d00 <{alignment = 8 : i64}> : i64, !llvm.ptr
+            llvm.store %v01, %d01 <{alignment = 8 : i64}> : i64, !llvm.ptr
+            %src2a = arith.addi %src2, %RS2 : i64
+            %dstwa = arith.addi %dstw, %two : i64
+            %p10 = llvm.getelementptr %Xall[%src2a] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %p11 = llvm.getelementptr %p10[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %v10 = llvm.load %p10 <{alignment = 8 : i64}> : !llvm.ptr -> i64
+            %v11 = llvm.load %p11 <{alignment = 8 : i64}> : !llvm.ptr -> i64
+            %d10 = llvm.getelementptr %BX[%dstwa] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %d11 = llvm.getelementptr %d10[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            llvm.store %v10, %d10 <{alignment = 8 : i64}> : i64, !llvm.ptr
+            llvm.store %v11, %d11 <{alignment = 8 : i64}> : i64, !llvm.ptr
+            %src2b = arith.addi %src2a, %RS2 : i64
+            %dstwb = arith.addi %dstwa, %two : i64
+            %p20 = llvm.getelementptr %Xall[%src2b] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %p21 = llvm.getelementptr %p20[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %v20 = llvm.load %p20 <{alignment = 8 : i64}> : !llvm.ptr -> i64
+            %v21 = llvm.load %p21 <{alignment = 8 : i64}> : !llvm.ptr -> i64
+            %d20 = llvm.getelementptr %BX[%dstwb] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %d21 = llvm.getelementptr %d20[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            llvm.store %v20, %d20 <{alignment = 8 : i64}> : i64, !llvm.ptr
+            llvm.store %v21, %d21 <{alignment = 8 : i64}> : i64, !llvm.ptr
+            %src2c = arith.addi %src2b, %RS2 : i64
+            %dstwc = arith.addi %dstwb, %two : i64
+            %p30 = llvm.getelementptr %Xall[%src2c] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %p31 = llvm.getelementptr %p30[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %v30 = llvm.load %p30 <{alignment = 8 : i64}> : !llvm.ptr -> i64
+            %v31 = llvm.load %p31 <{alignment = 8 : i64}> : !llvm.ptr -> i64
+            %d30 = llvm.getelementptr %BX[%dstwc] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            %d31 = llvm.getelementptr %d30[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            llvm.store %v30, %d30 <{alignment = 8 : i64}> : i64, !llvm.ptr
+            llvm.store %v31, %d31 <{alignment = 8 : i64}> : i64, !llvm.ptr
+                  }
+                }
+              }
             }
           }
       // B3: main loop over (position tile, co-tile pair): 4 ACCs. Each K-step loads ONE im2col tile and

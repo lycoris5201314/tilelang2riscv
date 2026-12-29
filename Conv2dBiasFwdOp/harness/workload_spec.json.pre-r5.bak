@@ -1,0 +1,75 @@
+{
+  "op_name": "Conv2dBiasFwdOp",
+  "dtype": "fp32",
+  "shapes": [
+    1,
+    8,
+    12,
+    12,
+    16,
+    3,
+    3,
+    1,
+    1
+  ],
+  "params": {
+    "stride": 1,
+    "padding": 1,
+    "dilation": 1,
+    "groups": 1
+  },
+  "has_bias": true,
+  "source_dtype": "float16",
+  "effective_ops": 331776,
+  "min_memory_bytes": 84032,
+  "primary_unit": "scalar",
+  "definition": "FP32 conv2d NCHW N=1 Cin=8 H=W=12 -> Cout=16 kH=kW=3 stride1 pad1 dil1 groups1 with bias: 16*12*12*8*3*3 = 165888 MACs, 2 ops per MAC; x+w+bias+y bytes. shapes = [n, c_in, h, w, c_out, kh, kw, stride, padding] (stride/padding are suite axes); dilation/groups live in params",
+  "roi": [
+    "conv2d_bias"
+  ],
+  "tolerance": {
+    "atol": 0.0001,
+    "rtol": 0.0001
+  },
+  "golden_ref": "evaluation.workloads.conv2d_bias_torch:generate",
+  "target": {
+    "source_files": [
+      "conv2d_bias.mlir"
+    ],
+    "elf": "conv2d_bias.elf",
+    "inputs": {
+      "conv2d_bias.mlir": [
+        "x",
+        "w",
+        "b"
+      ]
+    },
+    "roi_symbols": [
+      "ame_conv2d_bias"
+    ],
+    "kernel_symbol": "ame_conv2d_bias",
+    "guard_trace_end_tick": 20000000000,
+    "allow_extra": [
+      "flw",
+      "fsw",
+      "fmv\\.w\\.x",
+      "fmv\\.x\\.w",
+      "fmv\\.s",
+      "fcvt\\.s\\.[wl]u?",
+      "fcvt\\.[wl]u?\\.s",
+      "f(?:add|sub|mul|div|sqrt|max|min)\\.s",
+      "f(?:eq|le|lt)\\.s",
+      "fsgnj[nx]?\\.s",
+      "asettyp",
+      "mzero\\.2d\\.acc",
+      "mmulacc\\.2d",
+      "mmov\\.m\\.a",
+      "f(?:madd|msub|nmadd|nmsub)\\.s"
+    ],
+    "compute_units": {
+      "scalar": {
+        "peak_ops_per_cycle": 2
+      }
+    }
+  }
+}
