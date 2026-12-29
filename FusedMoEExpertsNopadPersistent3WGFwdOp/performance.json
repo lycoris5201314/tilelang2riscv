@@ -1,7 +1,7 @@
 {
   "operator": "FusedMoEExpertsNopadPersistent3WGFwdOp",
   "workload": "moe_experts",
-  "task": "moe_experts-v06-20261229-r3",
+  "task": "moe_experts-v06-20261230-r5",
   "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
   "roi": "moe_experts",
   "shapes": [
@@ -16,12 +16,12 @@
     "routed_scaling_factor": 1.0
   },
   "baseline": {
-    "run_id": "20261229T124727873224-62e0c854",
+    "run_id": "20261229T211025016138-23950d79",
     "roi_cycles": 30391338,
     "instructions": 1688993
   },
   "best": {
-    "run_id": "20261229T125039720254-c26c5c17",
+    "run_id": "20261229T211055633211-1d83d53d",
     "roi_cycles": 7339933,
     "instructions": 708026
   },
@@ -36,7 +36,7 @@
   },
   "runs": [
     {
-      "run_id": "20261229T124727873224-62e0c854",
+      "run_id": "20261229T211025016138-23950d79",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
       "parent_run_id": null,
@@ -44,22 +44,22 @@
       "instructions": 1688993,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"baseline\"",
+      "hypothesis": "\"baseline re-run on the post-timeout-fix spec (functional_timeout_s=180); forced re-run, not counted\"",
       "vs_direct_parent": null,
       "decision_hint": null
     },
     {
-      "run_id": "20261229T125039720254-c26c5c17",
+      "run_id": "20261229T211055633211-1d83d53d",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T124727873224-62e0c854",
+      "parent_run_id": "20261229T211025016138-23950d79",
       "roi_cycles": 7339933,
       "instructions": 708026,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"[committed_insts] T1/T2 register-blocked: pairs grouped by expert (counting sort), per expert M=2 pair-rows x N=4 output rows in FP registers, K step = 6 flw + 8 fmadd.s + 6 addi + blt = 2.75 inst/MAC (baseline ~8.6). Perf shape: 18 M-blocks x 16 n-blocks x 64 (gate_up) + 18 x 16 x 32 (down). Expect committed_insts 1,689K -> ~700K (-58%), ifetch_bytes 27.2MB -> ~11MB, roi_cycles 30.39M -> ~13M. Risk: silu fma and per-pair DN rows add ~50K inst.\"",
+      "hypothesis": "\"[committed_insts] T1h scalar 4-row GEMM (same file as r4 T1h, sha cf261d1b): fewer insts via hoisted index math; expected ~708K inst, ~7.3M cycles vs baseline 1.69M inst\"",
       "vs_direct_parent": {
-        "run_id": "20261229T124727873224-62e0c854",
+        "run_id": "20261229T211025016138-23950d79",
         "cycles_delta": -23051405,
         "pct_change": -75.85
       },
