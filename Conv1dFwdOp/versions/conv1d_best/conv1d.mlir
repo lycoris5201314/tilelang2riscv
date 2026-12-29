@@ -233,10 +233,6 @@ module {
             scf.for %ctp = %zero to %ctp2 step %one : i64 {
               %seed = llvm.mlir.undef : !m
               %aseed = llvm.mlir.undef : !acc
-              %m1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-              %m2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-              %a1c = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-              %a2c = ame.msettyp %seed, %dtype : (!m, i64) -> !m
               %cfg1 = ame.asettyp %aseed, %dtype : (!acc, i64) -> !acc
               %cfg2 = ame.asettyp %aseed, %dtype : (!acc, i64) -> !acc
               %acc1 = ame.mzero.2d.acc %cfg1 : (!acc) -> !acc
@@ -261,7 +257,12 @@ module {
               %KTpair = arith.divsi %KT, %two : i64
               %KTodd = arith.remsi %KT, %two : i64
               %thirtytwo = arith.constant 32 : i64
-              %rp:7 = scf.for %kti = %zero to %KTpair step %one iter_args(%aaf = %aaf0, %aac = %aac0, %abf = %abf0, %abc = %abc0, %wpoA = %cbA16, %wpoB = %cbB16, %bpo = %lbase16) -> (!acc, !acc, !acc, !acc, i64, i64, i64) : i64 {
+              %im1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+              %im2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+              %im3 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+              %im4 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+              %im5 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+              %rp:12 = scf.for %kti = %zero to %KTpair step %one iter_args(%aaf = %aaf0, %aac = %aac0, %abf = %abf0, %abc = %abc0, %wpoA = %cbA16, %wpoB = %cbB16, %bpo = %lbase16, %ia = %im1, %ic = %im2, %ib = %im3, %id = %im4, %ix = %im5) -> (!acc, !acc, !acc, !acc, i64, i64, i64, !m, !m, !m, !m, !m) : i64 {
                 %wpoA1 = arith.addi %wpoA, %sixteen : i64
                 %wpoB1 = arith.addi %wpoB, %sixteen : i64
                 %bpo1 = arith.addi %bpo, %sixteen : i64
@@ -275,30 +276,20 @@ module {
                 %wpb1 = llvm.getelementptr %WP[%wpoB1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
                 %wcb1 = llvm.getelementptr %WPs[%wpoB1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
                 %bp1 = llvm.getelementptr %BX[%bpo1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                %pm1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %pm2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %pm3 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %pm4 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %pm5 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qa = ame.mls.rm %pm1, %wpa : (!m, !llvm.ptr) -> !m
-                %qc = ame.mls.rm %pm2, %wca : (!m, !llvm.ptr) -> !m
-                %qb = ame.mls.rm %pm3, %wpb : (!m, !llvm.ptr) -> !m
-                %qd = ame.mls.rm %pm4, %wcb : (!m, !llvm.ptr) -> !m
-                %bbm = ame.mls.rm %pm5, %bp : (!m, !llvm.ptr) -> !m
+                %qa = ame.mls.rm %ia, %wpa : (!m, !llvm.ptr) -> !m
+                %qc = ame.mls.rm %ic, %wca : (!m, !llvm.ptr) -> !m
+                %qb = ame.mls.rm %ib, %wpb : (!m, !llvm.ptr) -> !m
+                %qd = ame.mls.rm %id, %wcb : (!m, !llvm.ptr) -> !m
+                %bbm = ame.mls.rm %ix, %bp : (!m, !llvm.ptr) -> !m
                 %raf = ame.mmulacc.2d %aaf, %qa, %bbm : (!acc, !m, !m) -> !acc
                 %rac = ame.mmulacc.2d %aac, %qc, %bbm : (!acc, !m, !m) -> !acc
                 %rbf = ame.mmulacc.2d %abf, %qb, %bbm : (!acc, !m, !m) -> !acc
                 %rbc = ame.mmulacc.2d %abc, %qd, %bbm : (!acc, !m, !m) -> !acc
-                %qm1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qm2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qm3 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qm4 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qm5 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %qa1 = ame.mls.rm %qm1, %wpa1 : (!m, !llvm.ptr) -> !m
-                %qc1 = ame.mls.rm %qm2, %wca1 : (!m, !llvm.ptr) -> !m
-                %qb1 = ame.mls.rm %qm3, %wpb1 : (!m, !llvm.ptr) -> !m
-                %qd1 = ame.mls.rm %qm4, %wcb1 : (!m, !llvm.ptr) -> !m
-                %bbm1 = ame.mls.rm %qm5, %bp1 : (!m, !llvm.ptr) -> !m
+                %qa1 = ame.mls.rm %qa, %wpa1 : (!m, !llvm.ptr) -> !m
+                %qc1 = ame.mls.rm %qc, %wca1 : (!m, !llvm.ptr) -> !m
+                %qb1 = ame.mls.rm %qb, %wpb1 : (!m, !llvm.ptr) -> !m
+                %qd1 = ame.mls.rm %qd, %wcb1 : (!m, !llvm.ptr) -> !m
+                %bbm1 = ame.mls.rm %bbm, %bp1 : (!m, !llvm.ptr) -> !m
                 %saf = ame.mmulacc.2d %raf, %qa1, %bbm1 : (!acc, !m, !m) -> !acc
                 %sac = ame.mmulacc.2d %rac, %qc1, %bbm1 : (!acc, !m, !m) -> !acc
                 %sbf = ame.mmulacc.2d %rbf, %qb1, %bbm1 : (!acc, !m, !m) -> !acc
@@ -306,10 +297,10 @@ module {
                 %wpoA2 = arith.addi %wpoA, %thirtytwo : i64
                 %wpoB2 = arith.addi %wpoB, %thirtytwo : i64
                 %bpo2 = arith.addi %bpo, %thirtytwo : i64
-                scf.yield %saf, %sac, %sbf, %sbc, %wpoA2, %wpoB2, %bpo2 : !acc, !acc, !acc, !acc, i64, i64, i64
+                scf.yield %saf, %sac, %sbf, %sbc, %wpoA2, %wpoB2, %bpo2, %qa1, %qc1, %qb1, %qd1, %bbm1 : !acc, !acc, !acc, !acc, i64, i64, i64, !m, !m, !m, !m, !m
               }
               %ktodd = arith.cmpi eq, %KTodd, %one : i64
-              %rp2:7 = scf.if %ktodd -> (!acc, !acc, !acc, !acc, i64, i64, i64) {
+              %rp2:12 = scf.if %ktodd -> (!acc, !acc, !acc, !acc, i64, i64, i64, !m, !m, !m, !m, !m) {
                 %wppt = llvm.getelementptr %WP[%rp#4] : (!llvm.ptr, i64) -> !llvm.ptr, i32
                 %wsppt = llvm.getelementptr %WPs[%rp#4] : (!llvm.ptr, i64) -> !llvm.ptr, i32
                 %bxpt = llvm.getelementptr %BX[%rp#6] : (!llvm.ptr, i64) -> !llvm.ptr, i32
@@ -329,9 +320,9 @@ module {
                 %nac = ame.mmulacc.2d %rp#1, %ast, %bbt : (!acc, !m, !m) -> !acc
                 %nbf = ame.mmulacc.2d %rp#2, %bt, %bbt : (!acc, !m, !m) -> !acc
                 %nbc = ame.mmulacc.2d %rp#3, %bct, %bbt : (!acc, !m, !m) -> !acc
-                scf.yield %naf, %nac, %nbf, %nbc, %rp#4, %rp#5, %rp#6 : !acc, !acc, !acc, !acc, i64, i64, i64
+                scf.yield %naf, %nac, %nbf, %nbc, %rp#4, %rp#5, %rp#6, %rp#7, %rp#8, %rp#9, %rp#10, %rp#11 : !acc, !acc, !acc, !acc, i64, i64, i64, !m, !m, !m, !m, !m
               } else {
-                scf.yield %rp#0, %rp#1, %rp#2, %rp#3, %rp#4, %rp#5, %rp#6 : !acc, !acc, !acc, !acc, i64, i64, i64
+                scf.yield %rp#0, %rp#1, %rp#2, %rp#3, %rp#4, %rp#5, %rp#6, %rp#7, %rp#8, %rp#9, %rp#10, %rp#11 : !acc, !acc, !acc, !acc, i64, i64, i64, !m, !m, !m, !m, !m
               }
               %mm1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
               %mm2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m

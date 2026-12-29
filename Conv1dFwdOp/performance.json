@@ -1,7 +1,7 @@
 {
   "operator": "Conv1dFwdOp",
   "workload": "conv1d",
-  "task": "conv1d-v06-20261229-r5",
+  "task": "conv1d-v06-20261230-r2",
   "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
   "roi": "conv1d",
   "shapes": [
@@ -18,27 +18,27 @@
     "groups": 1
   },
   "baseline": {
-    "run_id": "20261229T165108140882-35539a8c",
+    "run_id": "20261229T235100972891-75a341ab",
     "roi_cycles": 61557735,
     "instructions": 5522151
   },
   "best": {
-    "run_id": "20261229T195126373167-6ae42ceb",
-    "roi_cycles": 8321338,
-    "instructions": 355899
+    "run_id": "20261229T235225819640-07d58dd5",
+    "roi_cycles": 6918329,
+    "instructions": 339352
   },
-  "speedup": 7.397576567614487,
-  "cycle_reduction": 0.8648205948448233,
+  "speedup": 8.897775026310544,
+  "cycle_reduction": 0.8876123528586619,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 8,
+    "effective_evals_used": 3,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
   },
   "runs": [
     {
-      "run_id": "20261229T165108140882-35539a8c",
+      "run_id": "20261229T235100972891-75a341ab",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
       "parent_run_id": null,
@@ -46,126 +46,41 @@
       "instructions": 5522151,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"baseline (re-run in -r5: functional_timeout_s=180 added after r4 accept timed out at 60 s on the guard trace under load; identical source to -r3 run 20261229T124103417426-5c65b849 = 61,557,735 cycles): direct translation; forced redo, not counted against budget\"",
+      "hypothesis": "\"cycle 2 baseline redo, identical source to run 20261229T165108140882-61e4a2e2 = 61,557,735; redo not counted\"",
       "vs_direct_parent": null,
       "decision_hint": null
     },
     {
-      "run_id": "20261229T165733893313-fd81bdf3",
+      "run_id": "20261229T235201428347-2d7d42ef",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T165108140882-35539a8c",
-      "roi_cycles": 10281720,
-      "instructions": 542539,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[committed_insts] v4 AME exact-modular (redo after r4 accept timed out; identical source to -r3 run 20261229T124204768326-28a9085c = 10,281,720 cycles and -r4 run 20261229T162928821220-ea2132a7); not counted against budget\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T165108140882-35539a8c",
-        "cycles_delta": -51276015,
-        "pct_change": -83.3
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T170155960993-5a540c85",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T165733893313-fd81bdf3",
-      "roi_cycles": 9459090,
-      "instructions": 408029,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[committed_insts] v5 = v4 + (a) epilogue 4x4 fully unrolled (no per-element loop machinery), (b) im2col: div/rem hoisted to once per k instead of per (k,j), j unrolled with running pointers, tile/address strength-reduced. shim: [1,8,32,8,3] 533,862 -> 440,129 cycles, inst 37,849 -> 28,311 (-25%); [1,8,64,16,3] 1,406,956 -> 1,184,608. formal -r4 run 20261229T163114906404-44dee882 = 9,459,090 cycles (408,029 inst); re-run here so it can be accepted in this task\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T165733893313-fd81bdf3",
-        "cycles_delta": -822630,
-        "pct_change": -8.0
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T170401250765-c1ee37c7",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T170155960993-5a540c85",
-      "roi_cycles": 9118616,
-      "instructions": 366344,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[committed_insts] v6 = v5 epilogue + restructured im2col: zero-padded XP[ci][lo] built once, then a (ci,kr)-outer copy loop (k/kti/kk loop-invariant: 24 div/rem instead of 1,152; 4 consecutive i32 as 2 x i64 ld/sd). shim [1,8,32,8,3] 440,129 -> 400,613 cyc, inst 28,311 -> 22,666; edge shapes (K tail, kw=5, odd l_in, batch 2) pass. expect perf inst 408K -> ~310K\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T170155960993-5a540c85",
-        "cycles_delta": -340474,
-        "pct_change": -3.6
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T171547153752-22f8785e",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T170401250765-c1ee37c7",
-      "roi_cycles": 9001435,
-      "instructions": 354730,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[committed_insts] v7 = v6 + epilogue out = n + u32(P)*2^-32 as one llvm.intr.fma (fmadd.s, allow-listed) instead of fmul+fadd; exact because the 2^-32 scale is a power of two. shim [1,8,32,8,3] 400,613 -> 395,343 cyc, inst 22,666 -> 22,430; [1,8,64,16,3] 1,094,645 -> 1,081,057. expect perf ~1% under v6\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T170401250765-c1ee37c7",
-        "cycles_delta": -117181,
-        "pct_change": -1.29
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T174820667631-a8273098",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T171547153752-22f8785e",
-      "roi_cycles": 9298898,
-      "instructions": 367087,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[committed_insts] v10 = v7 with the K-step loop unrolled x2 (odd KT takes one trailing step). shim attribution on the perf shape: removing the K loop saves 5,341K cycles but the two mmulacc are only 1,006K and the three mls ~870K; the rest is per-turn overhead (stack reloads of loop variables, branch refetch, ~22 DRAM requests x 30 cycles x 4,608 turns). x2 halves the turns. shim perf 9,001,435 -> 8,600,492 cycles (inst 354,730 -> 362,642); same mmulacc sequence so results are bit-identical to v7\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T171547153752-22f8785e",
-        "cycles_delta": 297463,
-        "pct_change": 3.3
-      },
-      "decision_hint": "regressed_consider_restore"
-    },
-    {
-      "run_id": "20261229T175256715543-a0b3d42e",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T171547153752-22f8785e",
-      "roi_cycles": 8600492,
-      "instructions": 362642,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[committed_insts] v10 = v7 with the K-step loop unrolled x2 (odd KT: one trailing step). shim ablation on the perf shape: the K loop costs 5,341K of 9,001K cycles but its two mmulacc are only 1,006K and its three mls ~870K; the rest is per-turn overhead (stack reloads, branch refetch, ~22 DRAM requests x 30 cycles x 4,608 turns). x2 halves the turns. shim perf on this exact file (sha 1d218daa): 9,001,435 -> 8,600,492, inst 354,730 -> 362,642; bit-identical output to v7\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T171547153752-22f8785e",
-        "cycles_delta": -400943,
-        "pct_change": -4.45
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T195126373167-6ae42ceb",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T175256715543-a0b3d42e",
+      "parent_run_id": "20261229T235100972891-75a341ab",
       "roi_cycles": 8321338,
       "instructions": 355899,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"[committed_insts] v14 = v10 + co-tile pairing: one K loop (x2 unrolled) serves two co tiles with four accumulators, each with its own asettyp/mzero, plus three i64 offset iter_args (the shape conv2d_bias v6 proved the Ztt backend accepts). 5 mls + 4 mmulacc per turn instead of 6+4 over two turns, and half the K-loop turns. Odd co-tile counts keep the v10 single-tile path. shim perf on this exact file (sha 6a519ebe): 8,600,492 -> 8,321,338, inst 362,642 -> 355,899; small/odd shapes pass\"",
+      "hypothesis": "\"ame_v14 cycle-2 redo of accepted_best 20261229T195126373167-6ae42ceb = 8,321,338 (sha 6a519ebe); redo not counted\"",
       "vs_direct_parent": {
-        "run_id": "20261229T175256715543-a0b3d42e",
-        "cycles_delta": -279154,
-        "pct_change": -3.25
+        "run_id": "20261229T235100972891-75a341ab",
+        "cycles_delta": -53236397,
+        "pct_change": -86.48
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T235225819640-07d58dd5",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T235201428347-2d7d42ef",
+      "roi_cycles": 6918329,
+      "instructions": 339352,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] ame_v16 (sha 41ccefa6) = v14 + the 5 !m of each K turn carried as scf.for iter_args and reused as next-turn mls destinations (zero msettyp in the K loop, was 10 per turn x 125 cyc) + 4 dead per-tile msettyp removed. Shim perf 6,918,329 / 339,352 inst (-16.8% vs v14 8,321,338); 6 small shapes pass. Expect roi_cycles 8.32M -> 6.92M\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T235201428347-2d7d42ef",
+        "cycles_delta": -1403009,
+        "pct_change": -16.86
       },
       "decision_hint": "new_trial_best"
     }
