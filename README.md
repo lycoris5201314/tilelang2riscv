@@ -17,5 +17,6 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | Conv3dBiasFwdOp | [Conv3dBiasFwdOp/](Conv3dBiasFwdOp/) | 同上 + bias | 63,458,229 | 8,366,616 | 7.58× | AME 定点 + 零填充 X′ + 融合 K 偏移表 |
 | SSDChunkStateFwdOp | [SSDChunkStateFwdOp/](SSDChunkStateFwdOp/) | B1 S16 H4 P32 N32 Q16 | 14,844,499 | 1,048,683 | 14.16× | T3′ AME 定点，+2³¹ 偏置行（单次 i32 matmul） |
 | FusedMoEExpertsNopadPersistent3WGFwdOp | [FusedMoEExpertsNopadPersistent3WGFwdOp/](FusedMoEExpertsNopadPersistent3WGFwdOp/) | T16 E8 K2 H64 F32 | 30,391,338 | 7,339,933 | 4.14× | T1/T2 标量寄存器分块 M=2×N=4 + fma |
+| GLAFwdOp | [GLAFwdOp/](GLAFwdOp/) | B1 T32 H1 K32 V32 chunk 16 | 129,729,678 | 4,860,924 | 26.69× | T3 AME hybrid：o_inter 与 chunk 内 GEMM 走矩阵单元，exp/gate 因子提升 |
 
-（其余算子陆续添加；gla_fwd 已评测 26.69×，验收中。）
+（其余算子陆续添加。）
