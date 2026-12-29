@@ -23,15 +23,15 @@
     "instructions": 5522151
   },
   "best": {
-    "run_id": "20261229T171547153752-22f8785e",
-    "roi_cycles": 9001435,
-    "instructions": 354730
+    "run_id": "20261229T175256715543-a0b3d42e",
+    "roi_cycles": 8600492,
+    "instructions": 362642
   },
-  "speedup": 6.838657947316178,
-  "cycle_reduction": 0.8537724787957192,
+  "speedup": 7.157466689114995,
+  "cycle_reduction": 0.8602857626259316,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 5,
+    "effective_evals_used": 7,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -115,6 +115,40 @@
         "run_id": "20261229T170401250765-c1ee37c7",
         "cycles_delta": -117181,
         "pct_change": -1.29
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T174820667631-a8273098",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T171547153752-22f8785e",
+      "roi_cycles": 9298898,
+      "instructions": 367087,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v10 = v7 with the K-step loop unrolled x2 (odd KT takes one trailing step). shim attribution on the perf shape: removing the K loop saves 5,341K cycles but the two mmulacc are only 1,006K and the three mls ~870K; the rest is per-turn overhead (stack reloads of loop variables, branch refetch, ~22 DRAM requests x 30 cycles x 4,608 turns). x2 halves the turns. shim perf 9,001,435 -> 8,600,492 cycles (inst 354,730 -> 362,642); same mmulacc sequence so results are bit-identical to v7\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T171547153752-22f8785e",
+        "cycles_delta": 297463,
+        "pct_change": 3.3
+      },
+      "decision_hint": "regressed_consider_restore"
+    },
+    {
+      "run_id": "20261229T175256715543-a0b3d42e",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T171547153752-22f8785e",
+      "roi_cycles": 8600492,
+      "instructions": 362642,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v10 = v7 with the K-step loop unrolled x2 (odd KT: one trailing step). shim ablation on the perf shape: the K loop costs 5,341K of 9,001K cycles but its two mmulacc are only 1,006K and its three mls ~870K; the rest is per-turn overhead (stack reloads, branch refetch, ~22 DRAM requests x 30 cycles x 4,608 turns). x2 halves the turns. shim perf on this exact file (sha 1d218daa): 9,001,435 -> 8,600,492, inst 354,730 -> 362,642; bit-identical output to v7\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T171547153752-22f8785e",
+        "cycles_delta": -400943,
+        "pct_change": -4.45
       },
       "decision_hint": "new_trial_best"
     }
