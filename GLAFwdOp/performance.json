@@ -22,15 +22,15 @@
     "instructions": 22463874
   },
   "best": {
-    "run_id": "20261229T154903786003-80debe56",
-    "roi_cycles": 4860924,
-    "instructions": 366128
+    "run_id": "20261229T165354760125-f9d96c3d",
+    "roi_cycles": 4283933,
+    "instructions": 297283
   },
-  "speedup": 26.688275315557288,
-  "cycle_reduction": 0.9625303625589821,
+  "speedup": 30.282844759710294,
+  "cycle_reduction": 0.9669780032908122,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 2,
+    "effective_evals_used": 3,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -63,6 +63,23 @@
         "run_id": "20261229T154330623419-27699423",
         "cycles_delta": -124868754,
         "pct_change": -96.25
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T165354760125-f9d96c3d",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T154903786003-80debe56",
+      "roi_cycles": 4283933,
+      "instructions": 297283,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v3 = v2 T3 hybrid + scalar trims: (a) ku=k/egc, ka=k*egl/egc reuse a cached exp(gc) buffer (per chunk 1568->544 exp, one fdiv each); (b) pass1/2 pack nests flattened to i->kt->jj, has_pre branch hoisted (targets 135 hot stack reloads); (c) A-term nest i->jct->jr->kj free of div/rem, running qg/ku pointers, upper triangle zero-filled (no select). Expect committed_insts 366K->~250K, roi_cycles 4.86M->~3.3M\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T154903786003-80debe56",
+        "cycles_delta": -576991,
+        "pct_change": -11.87
       },
       "decision_hint": "new_trial_best"
     }
