@@ -137,10 +137,17 @@ def git_head(repo: Path):
 
 
 def collect(op, workload, task):
+    return collect_runs(op, workload, [Path(p) for p in run_dirs(task)])
+
+
+def collect_runs(op, workload, runs):
+    """Collect an explicit, ordered list of run directories (possibly spanning several task names,
+    e.g. the pre-fix task and its -r2/-r3 successors) into iterations/iter-000001... in that order.
+    Nothing is deleted; an existing iter dir at the same index is overwritten file by file."""
     out_root = LIB / op / "iterations"
     out_root.mkdir(parents=True, exist_ok=True)
     made = []
-    for i, run in enumerate(run_dirs(task), 1):
+    for i, run in enumerate(runs, 1):
         summary = read(run / "summary.json") if (run / "summary.json").exists() else {}
         it = out_root / f"iter-{i:06d}"
         if (it / "summary.json").exists() and read(it / "summary.json").get("run_id") == summary.get("run_id"):
@@ -279,7 +286,9 @@ def package(op, workload, task, baseline, best, accepted):
         if f.is_file():
             shutil.copyfile(f, hd / f.name)
     for g in (AKO / "evaluation/workloads").glob("*_torch.py"):
-        if workload in g.name or g.name.startswith(workload.split("_")[0]):
+        # exact "<workload>_torch.py" only; the old startswith(workload.split("_")[0]) test also pulled in
+        # sibling ops that share the first token (conv1d -> conv1d_bias_torch.py, gated_deltanet_fwd -> ..._bwd)
+        if g.name == workload + "_torch.py":
             shutil.copyfile(g, hd / g.name)
     tools = LIB / "_tools"
     for f in ("ame_env.sh", "pin_regression.py", "ako.sh", "publish_op.py"):
@@ -420,12 +429,22 @@ def main():
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("collect"); c.add_argument("--op", required=True); c.add_argument("--workload", required=True); c.add_argument("--task", required=True)
+    cr = sub.add_parser("collect-runs"); cr.add_argument("--op", required=True); cr.add_argument("--workload", required=True)
+    cr.add_argument("--runs", required=True, help="comma-separated run_ids in display order; each searched under every ako-runs task dir")
     p = sub.add_parser("package"); p.add_argument("--op", required=True); p.add_argument("--workload", required=True); p.add_argument("--task", required=True)
     p.add_argument("--baseline", required=True); p.add_argument("--best", required=True); p.add_argument("--accepted", action="store_true")
     m = sub.add_parser("manifest"); m.add_argument("--op", required=True)
     a = ap.parse_args()
     if a.cmd == "collect":
         collect(a.op, a.workload, a.task)
+    elif a.cmd == "collect-runs":
+        found = []
+        for rid in a.runs.split(","):
+            hits = sorted(RUNS.glob(f"*/{rid}*"))
+            if len(hits) != 1:
+                raise SystemExit(f"run id {rid}: {len(hits)} matches, expected 1")
+            found.append(hits[0])
+        collect_runs(a.op, a.workload, found)
     elif a.cmd == "package":
         package(a.op, a.workload, a.task, a.baseline, a.best, a.accepted)
     else:
