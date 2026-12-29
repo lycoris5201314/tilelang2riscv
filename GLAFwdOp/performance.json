@@ -22,15 +22,15 @@
     "instructions": 22463874
   },
   "best": {
-    "run_id": "20261229T165354760125-f9d96c3d",
-    "roi_cycles": 4283933,
-    "instructions": 297283
+    "run_id": "20261229T172527047717-2c6a15b2",
+    "roi_cycles": 3490760,
+    "instructions": 213932
   },
-  "speedup": 30.282844759710294,
-  "cycle_reduction": 0.9669780032908122,
+  "speedup": 37.163734544912856,
+  "cycle_reduction": 0.9730920476037873,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 5,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -80,6 +80,40 @@
         "run_id": "20261229T154903786003-80debe56",
         "cycles_delta": -576991,
         "pct_change": -11.87
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T171758595941-5601bda4",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T165354760125-f9d96c3d",
+      "roi_cycles": 3822585,
+      "instructions": 238282,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v4 = v3 + instruction trims: (a) pass2 ka=ku*egl reuses the ku buffer (no k load, no fdiv, no kab/egcb stores); (b) A-term K loop unrolled x4, two accumulators, offset addressing (8->5.5 inst/MAC); (c) three epilogues unrolled x4 with offset addressing (8->4.5 inst/elem). Shim perf 3,822,585 vs 4,283,933. Expect committed_insts 297K->238K, roi_cycles -10.8%\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T165354760125-f9d96c3d",
+        "cycles_delta": -461348,
+        "pct_change": -10.77
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T172527047717-2c6a15b2",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T171758595941-5601bda4",
+      "roi_cycles": 3490760,
+      "instructions": 213932,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v5b = v4 + pack trims: the VCT/HT pack loops (1536 words/chunk) unrolled x4 with offset addressing and truncated Q16.16 packing (fptosi rtz, 2 FP ops instead of 4; shim error identical to v4: 6.0e-6 random / 8.3e-6 constant). QGT/KAT/AT keep RNE. Shim perf 3,490,760 vs 3,822,585. Expect committed_insts 238K->214K, roi_cycles -8.7%\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T171758595941-5601bda4",
+        "cycles_delta": -331825,
+        "pct_change": -8.68
       },
       "decision_hint": "new_trial_best"
     }
