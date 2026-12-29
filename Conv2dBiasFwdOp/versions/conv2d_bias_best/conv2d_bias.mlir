@@ -1,4 +1,5 @@
 // Candidate conv2d_bias_ame_v6 (v4 + im2col: aligned i64 pairs, nested kt decode, no div/select): AME matrix-unit path for TileOps Conv2dBiasFwdOp (ame_current).
+// v7: the 5 !m results of each K step are carried as iter_args and reused as next-step mls destinations (0 msettyp in K loop); epilogue mmov reuses the final !m values.
 //
 // Numerics (verified with numpy on the suite inputs): x, w, b come from fp16, so X = rne(x*2^16)
 // and Wf = rne(w*2^16) are exact Q16.16 integers. The 4x4 i32 ACC keeps the low 32 bits of
@@ -406,22 +407,22 @@ module {
           %aac0 = ame.mzero.2d.acc %cfgac : (!acc) -> !acc
           %abf0 = ame.mzero.2d.acc %cfgbf : (!acc) -> !acc
           %abc0 = ame.mzero.2d.acc %cfgbc : (!acc) -> !acc
-          %ra:7 = scf.for %kt = %zero to %KT step %one iter_args(%aaf = %aaf0, %aac = %aac0, %abf = %abf0, %abc = %abc0, %wpoA = %wbaseA, %wpoB = %wbaseB, %bpo = %ntKT16) -> (!acc, !acc, !acc, !acc, i64, i64, i64) : i64 {
+          %im1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+          %im2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+          %im3 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+          %im4 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+          %im5 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+          %ra:12 = scf.for %kt = %zero to %KT step %one iter_args(%aaf = %aaf0, %aac = %aac0, %abf = %abf0, %abc = %abc0, %wpoA = %wbaseA, %wpoB = %wbaseB, %bpo = %ntKT16, %ia = %im1, %ic = %im2, %i2 = %im3, %j2 = %im4, %ix = %im5) -> (!acc, !acc, !acc, !acc, i64, i64, i64, !m, !m, !m, !m, !m) : i64 {
             %wpa = llvm.getelementptr %WPf[%wpoA] : (!llvm.ptr, i64) -> !llvm.ptr, i32
             %wca = llvm.getelementptr %WPc[%wpoA] : (!llvm.ptr, i64) -> !llvm.ptr, i32
             %wpb = llvm.getelementptr %WPf[%wpoB] : (!llvm.ptr, i64) -> !llvm.ptr, i32
             %wcb = llvm.getelementptr %WPc[%wpoB] : (!llvm.ptr, i64) -> !llvm.ptr, i32
             %bp = llvm.getelementptr %BX[%bpo] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-            %m1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-            %m2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-            %m3 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-            %m4 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-            %m5 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-            %a = ame.mls.rm %m1, %wpa : (!m, !llvm.ptr) -> !m
-            %cm = ame.mls.rm %m2, %wca : (!m, !llvm.ptr) -> !m
-            %a2 = ame.mls.rm %m3, %wpb : (!m, !llvm.ptr) -> !m
-            %cm2 = ame.mls.rm %m4, %wcb : (!m, !llvm.ptr) -> !m
-            %bbm = ame.mls.rm %m5, %bp : (!m, !llvm.ptr) -> !m
+            %a = ame.mls.rm %ia, %wpa : (!m, !llvm.ptr) -> !m
+            %cm = ame.mls.rm %ic, %wca : (!m, !llvm.ptr) -> !m
+            %a2 = ame.mls.rm %i2, %wpb : (!m, !llvm.ptr) -> !m
+            %cm2 = ame.mls.rm %j2, %wcb : (!m, !llvm.ptr) -> !m
+            %bbm = ame.mls.rm %ix, %bp : (!m, !llvm.ptr) -> !m
             %naf = ame.mmulacc.2d %aaf, %a, %bbm : (!acc, !m, !m) -> !acc
             %nac = ame.mmulacc.2d %aac, %cm, %bbm : (!acc, !m, !m) -> !acc
             %nbf = ame.mmulacc.2d %abf, %a2, %bbm : (!acc, !m, !m) -> !acc
@@ -429,12 +430,10 @@ module {
             %wpoA2 = arith.addi %wpoA, %sixteen : i64
             %wpoB2 = arith.addi %wpoB, %sixteen : i64
             %bpo2 = arith.addi %bpo, %sixteen : i64
-            scf.yield %naf, %nac, %nbf, %nbc, %wpoA2, %wpoB2, %bpo2 : !acc, !acc, !acc, !acc, i64, i64, i64
+            scf.yield %naf, %nac, %nbf, %nbc, %wpoA2, %wpoB2, %bpo2, %a, %cm, %a2, %cm2, %bbm : !acc, !acc, !acc, !acc, i64, i64, i64, !m, !m, !m, !m, !m
           }
-          %mm1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-          %mm2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-          %ta1 = ame.mmov.m.a %mm1, %ra#0 : (!m, !acc) -> !m
-          %ta2 = ame.mmov.m.a %mm2, %ra#1 : (!m, !acc) -> !m
+          %ta1 = ame.mmov.m.a %ra#7, %ra#0 : (!m, !acc) -> !m
+          %ta2 = ame.mmov.m.a %ra#8, %ra#1 : (!m, !acc) -> !m
           ame.mss.rm %ta1, %S1 : (!m, !llvm.ptr) -> ()
           ame.mss.rm %ta2, %S2 : (!m, !llvm.ptr) -> ()
                 // epilogue (integer part by integer ops): n = ((Pc - (Pu32 >> 7)) + 64) >> 7
@@ -705,10 +704,8 @@ module {
                 %ov33A = arith.addf %v33A, %bv3A : f32
                 %o33A = llvm.getelementptr %orow3A[%three] : (!llvm.ptr, i64) -> !llvm.ptr, f32
                 llvm.store %ov33A, %o33A : f32, !llvm.ptr
-          %mm3 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-          %mm4 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-          %tb1 = ame.mmov.m.a %mm3, %ra#2 : (!m, !acc) -> !m
-          %tb2 = ame.mmov.m.a %mm4, %ra#3 : (!m, !acc) -> !m
+          %tb1 = ame.mmov.m.a %ra#9, %ra#2 : (!m, !acc) -> !m
+          %tb2 = ame.mmov.m.a %ra#10, %ra#3 : (!m, !acc) -> !m
           ame.mss.rm %tb1, %S1 : (!m, !llvm.ptr) -> ()
           ame.mss.rm %tb2, %S2 : (!m, !llvm.ptr) -> ()
                 // epilogue (integer part by integer ops): n = ((Pc - (Pu32 >> 7)) + 64) >> 7
