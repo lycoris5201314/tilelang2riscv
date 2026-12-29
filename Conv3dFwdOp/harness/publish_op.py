@@ -286,7 +286,9 @@ def package(op, workload, task, baseline, best, accepted):
         if f.is_file():
             shutil.copyfile(f, hd / f.name)
     for g in (AKO / "evaluation/workloads").glob("*_torch.py"):
-        if workload in g.name or g.name.startswith(workload.split("_")[0]):
+        # exact "<workload>_torch.py" only; the old startswith(workload.split("_")[0]) test also pulled in
+        # sibling ops that share the first token (conv1d -> conv1d_bias_torch.py, gated_deltanet_fwd -> ..._bwd)
+        if g.name == workload + "_torch.py":
             shutil.copyfile(g, hd / g.name)
     tools = LIB / "_tools"
     for f in ("ame_env.sh", "pin_regression.py", "ako.sh", "publish_op.py"):

@@ -1,7 +1,7 @@
 {
   "operator": "Conv3dFwdOp",
   "workload": "conv3d",
-  "task": "conv3d-v06-20261229-r2",
+  "task": "conv3d-v06-20261229-r4",
   "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
   "roi": "conv3d",
   "shapes": [
@@ -26,17 +26,17 @@
     "groups": 1
   },
   "baseline": {
-    "run_id": "20261229T124137932410-83a71ccc",
+    "run_id": "20261229T164613069436-a7d20cce",
     "roi_cycles": 62573900,
     "instructions": 4307961
   },
   "best": {
-    "run_id": "20261229T130426413949-78033f86",
-    "roi_cycles": 5962839,
-    "instructions": 262453
+    "run_id": "20261229T192012674689-8f73ff1f",
+    "roi_cycles": 5690900,
+    "instructions": 231709
   },
-  "speedup": 10.49397778474314,
-  "cycle_reduction": 0.9047072501474257,
+  "speedup": 10.995431302605915,
+  "cycle_reduction": 0.9090531355724991,
   "accepted_independent_holdout": true,
   "effective_evals": {
     "effective_evals_used": 3,
@@ -46,7 +46,7 @@
   },
   "runs": [
     {
-      "run_id": "20261229T124137932410-83a71ccc",
+      "run_id": "20261229T164613069436-a7d20cce",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
       "parent_run_id": null,
@@ -54,41 +54,41 @@
       "instructions": 4307961,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"baseline\"",
+      "hypothesis": "\"framework redo (functional_timeout_s=180 added), identical source to -r2 run 20261229T124137932410-83a71ccc = 62,573,900, not counted\"",
       "vs_direct_parent": null,
       "decision_hint": null
     },
     {
-      "run_id": "20261229T125013936529-fd50f0d3",
+      "run_id": "20261229T191949746222-b5fa1b5c",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T124137932410-83a71ccc",
-      "roi_cycles": 35301282,
-      "instructions": 2495535,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"[committed_insts] T1/T2 scalar: zero-padded XP volume removes the 3 per-MAC bounds checks and scf.if; K loops (ci,kd,kh,kw) use running pointers (strength-reduced). Hot path = 186,624 MACs on perf; baseline 23 inst/MAC -> expect ~6 inst/MAC (flw,flw,fmul,fadd + 2 ptr incr), committed_insts -75% (~1.1M), ifetch 60MB -> ~15MB; risk: dyn_loads rises (every tap loaded, no skipped branch) so roi_cycles expected -65..-75%\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T124137932410-83a71ccc",
-        "cycles_delta": -27272618,
-        "pct_change": -43.58
-      },
-      "decision_hint": "new_trial_best"
-    },
-    {
-      "run_id": "20261229T130426413949-78033f86",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T125013936529-fd50f0d3",
+      "parent_run_id": "20261229T164613069436-a7d20cce",
       "roi_cycles": 5962839,
       "instructions": 262453,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"[committed_insts] T3 AME exact fixed point: conv3d as GEMM K=81 (21 k-tiles) x 36 sp-tiles x 4 co-tiles, each K-step 3 mls.rm + 2 mmulacc.2d; scalar work only im2col (12096 elem, mask-free, i32 offsets) + epilogue (2304 out). vs T1 parent 2.50M insts / 35.3M cycles: expect committed_insts -85% (~0.4M), dyn_loads -90%, roi_cycles -85% (~5M). Shim calibration c_out=4: 2.39M vs v2 5.40M.\"",
+      "hypothesis": "\"[roi_cycles] v3_ame (sha f9fa55f2), identical source to the r2 accepted_best 78033f86 = 5,962,839 cycles (10.49x vs 62,573,900); re-evaluated on the post-freeze suite (r2 is stale) so the lineage can be accepted here. shim perf 5,962,839 / 262,453\"",
       "vs_direct_parent": {
-        "run_id": "20261229T125013936529-fd50f0d3",
-        "cycles_delta": -29338443,
-        "pct_change": -83.11
+        "run_id": "20261229T164613069436-a7d20cce",
+        "cycles_delta": -56611061,
+        "pct_change": -90.47
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T192012674689-8f73ff1f",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T191949746222-b5fa1b5c",
+      "roi_cycles": 5690900,
+      "instructions": 231709,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v4_ame (sha 3a6d78ae) = v3 + K-step loop unrolled x2 (two ktiles per turn, odd KT one trailing step); same mmulacc sequence so output is bit-identical. shim perf on this file 5,962,839 -> 5,690,900, inst 262,453 -> 231,709; per-turn AME time is 3 msettyp + 3 mls + 2 mmulacc so halving the turns saves the loop overhead\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T191949746222-b5fa1b5c",
+        "cycles_delta": -271939,
+        "pct_change": -4.56
       },
       "decision_hint": "new_trial_best"
     }
