@@ -1,0 +1,48 @@
+schema: 1
+operator: tileops.moe.routed_expert.MoeGroupedGemmNopad3WGFusedActFwdOp
+workload: moe_gg_act
+contract: moe_gg_act_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [a, b, sizes, offsets]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [c], joint: true, atomic_reduction: false}
+  domain:
+    numel: [1, 4096]
+    e: [1, 64]
+    ffn: [1, 256]
+    k: [1, 256]
+  constraints: "row slot belongs to expert e = max{j: offsets[j] <= slot} (offsets exclusive prefix sum of sizes, sum(sizes) = numel, tight/nopad); c[slot,n] = silu(sum_k a[slot,k]*b[e,n,k]) * sum_k a[slot,k]*b[e,ffn+n,k]; silu(g) = g/(1+exp(-g)) on the f32 accumulator; finite FP32"
+source_ref:
+  source: TileOps
+  path: TileOPs/tileops/ops/moe/routed_expert/moe_grouped_gemm_nopad_fused_act.py TileOPs/tileops/kernels/moe/moe_grouped_gemm_persistent_3wg_fused_act.py TileOPs/tests/ops/test_fused_moe_experts.py TileOPs/benchmarks/ops/bench_moe_fused_activation.py
+  symbol: MoeGroupedGemmNopad3WGFusedActFwdOp
+  coverage: "TileOPs f34b03f4 tests/ops/test_fused_moe_experts.py:569-585 standalone shape (numel 512, E 8, ffn 768, K 128, silu) and bench_moe_fused_activation.py:65-97 golden, scaled to numel=32 E=8 ffn=32 K=64 for the 128 MiB / 120 s AKO-Sim budget; a drawn randn float16, b drawn randn*0.02 float16, ABI f32; sizes = deterministic proportional split of the fixed profile [5,3,6,4,2,7,1,4], offsets = prefix sum"
+input:
+  adapter: moe_gg_act_v1
+  axes: [numel, e, ffn, k]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: moe_gg_act_oracle_v1
+compare: fp32
+roi: [moe_gg_act]
+base: {numel: 32, e: 8, ffn: 32, k: 64}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: n8e2, seed: 167, numel: 8, e: 2, ffn: 8, k: 16, sha256: 67057ca48812e9c65f9537db5497e5a488acbe2c3241b483af61aab1321be84c}
+    - {id: n12e3, seed: 173, numel: 12, e: 3, ffn: 4, k: 8, sha256: e0f3e0fb07d1c80a096a8a971f67d3c0e975a37652bc3f021b8e8d6f64af51ba}
+  boundary:
+    axis: numel
+    values: [8, 16, 24, 32, 40]
+    distributions: [random, zero, constant]
+    priority_order: [8, 16, 24, 32, 40]
+  holdout: {manifest: moe_gg_act_private_v1}
+checks: [oracle, input_unchanged, bounds]

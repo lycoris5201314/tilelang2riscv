@@ -1,0 +1,179 @@
+{
+  "fingerprint": "2cf410e3b5a8fd97349eb4c3d444576201a9eb20d52b15aa05f4be82ba9bbf46",
+  "source_ref": {
+    "source": "TileOps",
+    "path": "TileOPs/tileops/ops/moe/routed_expert/moe_grouped_gemm_nopad_fused_act.py TileOPs/tileops/kernels/moe/moe_grouped_gemm_persistent_3wg_fused_act.py TileOPs/tests/ops/test_fused_moe_experts.py TileOPs/benchmarks/ops/bench_moe_fused_activation.py",
+    "symbol": "MoeGroupedGemmNopad3WGFusedActFwdOp",
+    "coverage": "TileOPs f34b03f4 tests/ops/test_fused_moe_experts.py:569-585 standalone shape (numel 512, E 8, ffn 768, K 128, silu) and bench_moe_fused_activation.py:65-97 golden, scaled to numel=32 E=8 ffn=32 K=64 for the 128 MiB / 120 s AKO-Sim budget; a drawn randn float16, b drawn randn*0.02 float16, ABI f32; sizes = deterministic proportional split of the fixed profile [5,3,6,4,2,7,1,4], offsets = prefix sum"
+  },
+  "input": {
+    "adapter": "moe_gg_act_v1",
+    "axes": [
+      "numel",
+      "e",
+      "ffn",
+      "k"
+    ],
+    "origin": "synthetic",
+    "slice_policy": null,
+    "version": 1,
+    "conversion_version": 1
+  },
+  "excluded": [],
+  "cases": [
+    {
+      "id": "fast_0",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "a7ac390f5e7c7259b4a0509e7f3395f9aa2e23190b4411262f0d0afa36dd5e28"
+    },
+    {
+      "id": "fast_1",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 73,
+      "input_sha256": "c41e46934b443c157b49a6b013de0df6ee5685778d1a0f139d41b3fb6b1b5492"
+    },
+    {
+      "id": "perf_0",
+      "group": "perf",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "a7ac390f5e7c7259b4a0509e7f3395f9aa2e23190b4411262f0d0afa36dd5e28"
+    },
+    {
+      "id": "n8e2",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 167,
+      "input_sha256": "67057ca48812e9c65f9537db5497e5a488acbe2c3241b483af61aab1321be84c"
+    },
+    {
+      "id": "n12e3",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 173,
+      "input_sha256": "e0f3e0fb07d1c80a096a8a971f67d3c0e975a37652bc3f021b8e8d6f64af51ba"
+    },
+    {
+      "id": "numel_8_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "e10ccd085ad8bd7efd727c9de628343a82b7a9b0be812e8fe72519a0750f280d"
+    },
+    {
+      "id": "numel_8_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "7aed1a66544b06a159ada835ed80e7895159134e0814383b4e4eb6bf87030abb"
+    },
+    {
+      "id": "numel_8_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "42dc19e97a35ca2fc8f406a9c813dd09a4139a16749c812c209a217cb902dc5d"
+    },
+    {
+      "id": "numel_16_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "64b89205c25e09aab20f068053362564a84d31f68cb2b639a52b167749979731"
+    },
+    {
+      "id": "numel_16_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "41466d8b7e2737114f0f4aac0d12862d60d522c66c5eb12a80e6a5ec918ed3c3"
+    },
+    {
+      "id": "numel_16_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "cd6cc1eca263ce95e4fee6ee901cba65d283e4e8921628c2718ebfbf1ac70038"
+    },
+    {
+      "id": "numel_24_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "e7639ccf42b8f76382bee2c781e4576c0f8fe6c7f2c1b8ebc049f94ebebe27c9"
+    },
+    {
+      "id": "numel_24_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "73e6efc173458a7f857d7b229c881e281b6ae08db8941b8a96c079ed069ce42d"
+    },
+    {
+      "id": "numel_24_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "bc0cb431f121452eabdefe57363ff1ae4bdacc798183c0127888a6e30956d1bd"
+    },
+    {
+      "id": "numel_32_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "51795fbdb69e67b234a1fd311f0d8ef8185aa9bfe6a7907f3fc9d75b864c5431"
+    },
+    {
+      "id": "numel_32_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "0de1d133f3f29627fd60810b5d34709f16e85d4123621fd47146c91575f7465c"
+    },
+    {
+      "id": "numel_32_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "e0990ba344335272dd153c2d98484e94b8b968874ecd387aa7afce495953773f"
+    },
+    {
+      "id": "numel_40_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "a4e4e68b235f7b6830745c2ea95d2821dbea99402538bd770df4e5d96b5d17da"
+    },
+    {
+      "id": "numel_40_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "4edcb22a6bbf6d5f7ba9568bc9ba2f0e8787d530fa8834d10d2b4dc60bc33bf0"
+    },
+    {
+      "id": "numel_40_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "cc5363ad808d2449d7457852de7d0f557ae074bec586c91277f1e6a13fa06cd9"
+    },
+    {
+      "id": "holdout",
+      "group": "holdout",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "53e7ef09f10551e0f6ee7012d12f972d4f56f40dbf6afdbf041726066bf3d6cc"
+    },
+    {
+      "id": "release",
+      "group": "release",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "27515a3a68e7b9b29639057c8d4e6e69622d524cf722450d323896cf7cf208cf"
+    }
+  ]
+}

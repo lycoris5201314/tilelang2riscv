@@ -1,0 +1,68 @@
+{
+  "op_name": "MoeGroupedGemmNopad3WGFusedActFwdOp",
+  "dtype": "fp32",
+  "shapes": [
+    32,
+    8,
+    32,
+    64
+  ],
+  "params": {
+    "activation": "silu_and_mul"
+  },
+  "source_dtype": "float16",
+  "effective_ops": 262144,
+  "min_memory_bytes": 208960,
+  "primary_unit": "scalar",
+  "definition": "FP32 MoE gate_up grouped GEMM with fused silu_and_mul (nopad, tight rows) numel=32 E=8 F=32 K=64: 32*2*32*64 = 131072 MACs, 2 ops per MAC; a+b+sizes+offsets+c bytes",
+  "roi": [
+    "moe_gg_act"
+  ],
+  "tolerance": {
+    "atol": 0.0001,
+    "rtol": 0.0001
+  },
+  "golden_ref": "evaluation.workloads.moe_gg_act_torch:generate",
+  "target": {
+    "source_files": [
+      "moe_gg_act.mlir"
+    ],
+    "elf": "moe_gg_act.elf",
+    "inputs": {
+      "moe_gg_act.mlir": [
+        "a",
+        "b",
+        "sizes",
+        "offsets"
+      ]
+    },
+    "roi_symbols": [
+      "ame_moe_gg_act"
+    ],
+    "kernel_symbol": "ame_moe_gg_act",
+    "guard_trace_end_tick": 20000000000,
+    "functional_timeout_s": 120,
+    "allow_extra": [
+      "flw",
+      "fsw",
+      "fmv\\.w\\.x",
+      "fmv\\.x\\.w",
+      "fmv\\.s",
+      "fcvt\\.s\\.[wl]u?",
+      "fcvt\\.[wl]u?\\.s",
+      "f(?:add|sub|mul|div|sqrt|max|min)\\.s",
+      "f(?:eq|le|lt)\\.s",
+      "fsgnj[nx]?\\.s",
+      "asettyp",
+      "mzero\\.2d\\.acc",
+      "mmulacc\\.2d",
+      "mmov\\.m\\.a",
+      "f(?:madd|msub|nmadd|nmsub)\\.s"
+    ],
+    "compute_units": {
+      "scalar": {
+        "peak_ops_per_cycle": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+TileOPs commit f34b03f4fbf80ec311a65544bc71dd320899d244 (2026-08-09), the snapshot the operator list was built against.
+operator: MoeGroupedGemmNopad3WGFusedActFwdOp
+workload: moe_gg_act
+source_ref: {"source": "TileOps", "path": "TileOPs/tileops/ops/moe/routed_expert/moe_grouped_gemm_nopad_fused_act.py TileOPs/tileops/kernels/moe/moe_grouped_gemm_persistent_3wg_fused_act.py TileOPs/tests/ops/test_fused_moe_experts.py TileOPs/benchmarks/ops/bench_moe_fused_activation.py", "symbol": "MoeGroupedGemmNopad3WGFusedActFwdOp", "coverage": "TileOPs f34b03f4 tests/ops/test_fused_moe_experts.py:569-585 standalone shape (numel 512, E 8, ffn 768, K 128, silu) and bench_moe_fused_activation.py:65-97 golden, scaled to numel=32 E=8 ffn=32 K=64 for the 128 MiB / 120 s AKO-Sim budget; a drawn randn float16, b drawn randn*0.02 float16, ABI f32; sizes = deterministic proportional split of the fixed profile [5,3,6,4,2,7,1,4], offsets = prefix sum"}
