@@ -22,15 +22,15 @@
     "instructions": 2030937
   },
   "best": {
-    "run_id": "20261229T181334662775-77cb0915",
-    "roi_cycles": 4903335,
-    "instructions": 272989
+    "run_id": "20261229T185143258916-36b4b509",
+    "roi_cycles": 4075235,
+    "instructions": 261147
   },
-  "speedup": 5.006924062908205,
-  "cycle_reduction": 0.8002765795055491,
+  "speedup": 6.024346080655471,
+  "cycle_reduction": 0.8340068803133573,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 4,
     "consecutive_syntax_failures": 0
@@ -80,6 +80,23 @@
         "run_id": "20261229T161421284607-b2b1e005",
         "cycles_delta": -19647291,
         "pct_change": -80.03
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T185143258916-36b4b509",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T181334662775-77cb0915",
+      "roi_cycles": 4075235,
+      "instructions": 261147,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts][roi_cycles] v5 = v4 + pack B moved before bound check with max|ps|/max|x| folded in (ablation: 626k+330k cyc), exp table ep[s]/en[s] (wrow: 2 muls instead of 30-inst exp), W upper-tri masked in pack A (no wbuf zeroing), K loop running ptr + unroll x2. 261k inst; shim 4,075,235 = 6.02x, sha 168c65182992e29a\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T181334662775-77cb0915",
+        "cycles_delta": -828100,
+        "pct_change": -16.89
       },
       "decision_hint": "new_trial_best"
     }
