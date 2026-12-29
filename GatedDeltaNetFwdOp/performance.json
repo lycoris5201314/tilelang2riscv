@@ -1,0 +1,102 @@
+{
+  "operator": "GatedDeltaNetFwdOp",
+  "workload": "gated_deltanet_fwd",
+  "task": "gated_deltanet_fwd-v06-20261229-r2",
+  "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
+  "roi": "gated_deltanet_fwd",
+  "shapes": [
+    1,
+    1,
+    16,
+    32,
+    32,
+    16
+  ],
+  "params": {},
+  "baseline": {
+    "run_id": "20261229T164751214703-985b2a49",
+    "roi_cycles": 57132269,
+    "instructions": 3710063
+  },
+  "best": {
+    "run_id": "20261229T165844905690-dc278a16",
+    "roi_cycles": 7165425,
+    "instructions": 505404
+  },
+  "speedup": 7.973325936702987,
+  "cycle_reduction": 0.8745818234525221,
+  "accepted_independent_holdout": true,
+  "effective_evals": {
+    "effective_evals_used": 4,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  },
+  "runs": [
+    {
+      "run_id": "20261229T164751214703-985b2a49",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": null,
+      "roi_cycles": 57132269,
+      "instructions": 3710063,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"baseline direct translation (-r2: spec allow_extra completed with fld/fsd/fabs before this baseline; alloca aligned 64B): [committed_insts] ~3.7M, [ifetch_bytes] ~67MB, [MemRead] ~0.9M, [roi_cycles] ~57M\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    },
+    {
+      "run_id": "20261229T164932238579-2bdaa696",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T164751214703-985b2a49",
+      "roi_cycles": 57132269,
+      "instructions": 3710063,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"baseline direct translation (-r2: allow_extra completed with fld/fsd/fabs before this baseline; alloca 64B aligned): [committed_insts] ~3.7M, [ifetch_bytes] ~67MB, [MemRead] ~0.9M, [roi_cycles] ~57M\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T164751214703-985b2a49",
+        "cycles_delta": 0,
+        "pct_change": 0.0
+      },
+      "decision_hint": "noop_asm_unchanged"
+    },
+    {
+      "run_id": "20261229T165209426397-e9027a8d",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T164932238579-2bdaa696",
+      "roi_cycles": 8182372,
+      "instructions": 686590,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"v1 T1/T2 scalar register blocking: chunk staged once into aligned alloca (zero padded, no per-element bounds), every product a 1x4 register block (4 accs in iter_args, running pointers, 5 loads per 4 MACs), Gram lower-triangle mirrored, P strict-lower, Neumann rows>=1 only, o computed before h update. [committed_insts] 3.7M->0.69M, [ifetch_bytes] 67MB->~12MB, [MemRead] 0.9M->~0.2M, [roi_cycles] 57.1M->~8.2M (shim 8.18M)\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T164932238579-2bdaa696",
+        "cycles_delta": -48949897,
+        "pct_change": -85.68
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261229T165844905690-dc278a16",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T165209426397-e9027a8d",
+      "roi_cycles": 7165425,
+      "instructions": 505404,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"v3 = v1 + fused fmadd.s (llvm.intr.fma) + 2x4 register blocks for all Cx* GEMMs (6 loads per 8 MACs, 8 accs in iter_args), Neumann rows incl. 0. [committed_insts] 687K->505K, [MemRead] -30%, [roi_cycles] 8.18M->7.17M (shim)\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T165209426397-e9027a8d",
+        "cycles_delta": -1016947,
+        "pct_change": -12.43
+      },
+      "decision_hint": "new_trial_best"
+    }
+  ],
+  "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
+}

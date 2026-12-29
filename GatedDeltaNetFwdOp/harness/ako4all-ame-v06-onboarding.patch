@@ -1,0 +1,551 @@
+From a8f5003ade74a30e9cc163b5d5bfa0a93670ea41 Mon Sep 17 00:00:00 2001
+From: zcode-agent <zcode-agent@localhost>
+Date: Tue, 29 Dec 2026 13:55:35 +0800
+Subject: [PATCH] Onboard new-ABI workloads from workload_spec.json (target
+ block, declared adapters, generic golden/driver/compare) + Conv1dFwdOp
+ template
+
+---
+ backends/gem5/backend.py                      | 46 +++++++++---
+ core/asm_analyzer.py                          | 24 ++++--
+ core/target_loader.py                         | 36 +++++++++
+ evaluation/benchmark/suite.py                 | 21 +++++-
+ evaluation/workloads/conv1d/conv1d.mlir       | 72 ++++++++++++++++++
+ evaluation/workloads/conv1d/main.c            | 34 +++++++++
+ evaluation/workloads/conv1d/suite.yaml        | 49 ++++++++++++
+ .../workloads/conv1d/workload_spec.json       | 29 ++++++++
+ evaluation/workloads/conv1d_torch.py          | 74 +++++++++++++++++++
+ interfaces/service.py                         |  7 +-
+ 10 files changed, 369 insertions(+), 23 deletions(-)
+ create mode 100644 evaluation/workloads/conv1d/conv1d.mlir
+ create mode 100644 evaluation/workloads/conv1d/main.c
+ create mode 100644 evaluation/workloads/conv1d/suite.yaml
+ create mode 100644 evaluation/workloads/conv1d/workload_spec.json
+ create mode 100644 evaluation/workloads/conv1d_torch.py
+
+diff --git a/backends/gem5/backend.py b/backends/gem5/backend.py
+index 7c644e1..3a24345 100644
+--- a/backends/gem5/backend.py
++++ b/backends/gem5/backend.py
+@@ -1,4 +1,5 @@
+ from evaluation.workloads import matmul, moe, rms
++import importlib
+ import json
+ import os
+ import re
+@@ -51,12 +52,29 @@ def execute(cmd, log, timeout, **kwargs):
+         raise RuntimeError(f"{log.name}: exit {status}: {detail}")
+ 
+ 
++_GOLDEN = {
++    "evaluation.workloads.matmul:generate": matmul.generate,
++    "evaluation.workloads.moe:generate": moe.generate,
++    "evaluation.workloads.rms:generate": rms.generate,
++}
++
++
++def golden_module(spec):
++    """Trusted golden module named by workload_spec.json (new-ABI workloads import lazily)."""
++    ref = spec["golden_ref"]
++    module = _GOLDEN.get(ref)
++    if module is None:
++        module = importlib.import_module(ref.split(":")[0])
++    return module
++
++
+ def generate(spec, seed):
+-    return {
+-        "evaluation.workloads.matmul:generate": matmul.generate,
+-        "evaluation.workloads.moe:generate": moe.generate,
+-        "evaluation.workloads.rms:generate": rms.generate,
+-    }[spec["golden_ref"]](spec, seed)
++    ref = spec["golden_ref"]
++    fn = _GOLDEN.get(ref)
++    if fn is None:
++        fn = getattr(golden_module(spec), ref.split(":")[1] if ":" in ref else "generate")
++        _GOLDEN[ref] = fn
++    return fn(spec, seed)
+ 
+ 
+ def compare(actual, expected):
+@@ -163,9 +181,10 @@ class Gem5Backend(SimulatorBackend):
+         project = self.deps / self.tc["project"]
+         code = (project / self.tc["roi_driver"]).read_text()
+         if self.tc["elf"] != "moe_ame.elf":
+-            name = {"rmsnorm.elf": "rmsnorm", "matmul.elf": "ame_matmul"}[
+-                self.tc["elf"]
+-            ]
++            # Workload directory name = ELF stem; only ame_matmul predates this rule.
++            name = {"matmul.elf": "ame_matmul"}.get(
++                self.tc["elf"], Path(self.tc["elf"]).stem
++            )
+             code = (
+                 code[: code.index("int main(")]
+                 + (
+@@ -280,8 +299,9 @@ class Gem5Backend(SimulatorBackend):
+                 f"{d / 'build' / elf.name} {req} {output}",
+             ]
+             execute(cmd, where / "gem5.log", timeout)
+-            if spec["golden_ref"] == "evaluation.workloads.rms:generate":
+-                return rms.compare(output.read_bytes(), expected, spec["tolerance"])
++            module = golden_module(spec)
++            if hasattr(module, "compare"):
++                return module.compare(output.read_bytes(), expected, spec["tolerance"])
+             return compare(output.read_bytes(), expected)
+ 
+     def verify_functional(self, elf_path, workload_spec):
+@@ -315,8 +335,10 @@ class Gem5Backend(SimulatorBackend):
+         )
+ 
+     def check_boundary(self, elf_path, workload_spec, seed):
+-        # Extra correctness cases never replace the timed input or its ROI.
+-        folder = elf_path.parent.parent / f"boundary-{workload_spec['shapes'][2]}"
++        # Extra correctness cases never replace the timed input or their ROI.
++        folder = elf_path.parent.parent / (
++            "boundary-" + "_".join(map(str, workload_spec["shapes"]))
++        )
+         return self._simulate(
+             elf_path, workload_spec, folder, 60, atomic=self.cpu == "atomic", seed=seed
+         )
+diff --git a/core/asm_analyzer.py b/core/asm_analyzer.py
+index 929fe64..7806fb1 100644
+--- a/core/asm_analyzer.py
++++ b/core/asm_analyzer.py
+@@ -9,14 +9,22 @@ LABEL = re.compile(r"^([\w.$]+):")
+ INST = re.compile(r"^\s*([\da-f]+):\s+([\da-f]{4}(?:[\da-f]{4})?)\s+(\S+)(.*)")
+ 
+ 
+-def analyze_ame(build, disassembly, rois):
+-    groups = {
+-        "matmul": ["ame_matmul"],
+-        "rmsnorm": ["ame_rmsnorm"],
+-        "mapping": ["ame_get_fused_mapping"],
+-        "expand": ["ame_expand_to_fused", "ame_expand_generic", "ame_expand_fast"],
+-        "sf": ["ame_expand_sf", "ame_expand_sf_fast"],
+-    }
++BASE_GROUPS = {
++    "matmul": ["ame_matmul"],
++    "rmsnorm": ["ame_rmsnorm"],
++    "mapping": ["ame_get_fused_mapping"],
++    "expand": ["ame_expand_to_fused", "ame_expand_generic", "ame_expand_fast"],
++    "sf": ["ame_expand_sf", "ame_expand_sf_fast"],
++}
++
++
++def analyze_ame(build, disassembly, rois, declared=()):
++    """``declared`` is the target's roi_symbols list aligned with ``rois``; it only
++    resolves ROI names that have no built-in symbol group (new-ABI workloads)."""
++    groups = dict(BASE_GROUPS)
++    for roi, symbol in zip(rois, declared):
++        if roi not in groups:
++            groups[roi] = [symbol]
+     symbols = [name for roi in rois for name in groups[roi]]
+     return analyze(sorted(build.glob("*.s")), disassembly, symbols)
+ 
+diff --git a/core/target_loader.py b/core/target_loader.py
+index 677126b..cf71092 100644
+--- a/core/target_loader.py
++++ b/core/target_loader.py
+@@ -93,4 +93,40 @@ def workload_target(target_id, workload_id):
+         )
+         isa["allow"].append(r"flw|fsw|fmv\.w\.x|fcvt\.s\.l|f(?:div|mul|add|sqrt)\.s")
+         pack["hardware_spec"]["compute_units"]["scalar"]["peak_ops_per_cycle"] = None
++    apply_declared_target(pack, workload_id)
++    return pack
++
++
++def apply_declared_target(pack, workload_id):
++    """Apply the optional ``target`` block of a workload_spec.json (new-ABI onboarding).
++
++    Keeps per-workload ISA/toolchain declarations next to the workload instead of
++    adding a hard-coded branch per operator. Nothing here relaxes an audit rule.
++    """
++    path = (
++        ROOT
++        / "evaluation/workloads"
++        / identifier(workload_id)
++        / "workload_spec.json"
++    )
++    if not path.exists():
++        return pack
++    target = json.loads(path.read_text()).get("target")
++    if not target:
++        return pack
++    tc = pack["toolchain"]
++    tc.update(source_files=list(target["source_files"]), elf=target["elf"])
++    isa = pack["isa_manifest"]
++    isa.update(
++        inputs=dict(target["inputs"]),
++        roi_symbols=list(target["roi_symbols"]),
++        kernel_symbol=target["kernel_symbol"],
++    )
++    isa["allow"].extend(target.get("allow_extra", []))
++    if target.get("workload_allow"):
++        isa.setdefault("workload_allow", {})[workload_id] = list(
++            target["workload_allow"]
++        )
++    for unit, update in target.get("compute_units", {}).items():
++        pack["hardware_spec"]["compute_units"][unit].update(update)
+     return pack
+diff --git a/evaluation/benchmark/suite.py b/evaluation/benchmark/suite.py
+index 0f09f5e..f391351 100644
+--- a/evaluation/benchmark/suite.py
++++ b/evaluation/benchmark/suite.py
+@@ -1,6 +1,7 @@
+ """Trusted suite registry. Only public() is safe for the optimization agent."""
+ 
+ import hashlib
++import importlib
+ import json
+ import math
+ import os
+@@ -32,6 +33,22 @@ REGISTRY = {
+ }
+ 
+ 
++def register_declared(adapter, plan, spec):
++    """New-ABI onboarding: an adapter declared in suite.yaml registers itself.
++
++    suite.yaml carries ``input.axes`` (dimension order for base/shapes), the
++    oracle and compare names; workload_spec.json names the golden module via
++    ``golden_ref``. The golden module is trusted code under evaluation/workloads.
++    """
++    axes = plan["input"].get("axes")
++    golden = spec["golden_ref"].split(":")[0]
++    if not axes or not golden.startswith("evaluation.workloads."):
++        raise ValueError("unregistered input provider")
++    module = importlib.import_module(golden)
++    REGISTRY[adapter] = (module, plan["reference"], plan["compare"], list(axes))
++    return REGISTRY[adapter]
++
++
+ def sha(value):
+     return hashlib.sha256(
+         json.dumps(value, sort_keys=True, allow_nan=False).encode()
+@@ -90,7 +107,7 @@ class Suite:
+         src = p["input"]
+         adapter = src["adapter"]
+         if adapter not in REGISTRY:
+-            raise ValueError("unregistered input provider")
++            register_declared(adapter, p, spec)
+         sample = mapping_sample(src, p["base"])
+         spec.update(sample)
+         if not src["version"] or not src["conversion_version"] or not p["operator"]:
+@@ -217,7 +234,7 @@ class Suite:
+                 digest(ROOT / "backends/gem5/ako_config.py"),
+                 digest(ROOT / "backends/gem5/aligned.ld"),
+                 digest(ROOT / "evaluation/workloads" / name / "main.c")
+-                if module in (rms, matmul)
++                if (ROOT / "evaluation/workloads" / name / "main.c").exists()
+                 else None,
+             ]
+         )
+diff --git a/evaluation/workloads/conv1d/conv1d.mlir b/evaluation/workloads/conv1d/conv1d.mlir
+new file mode 100644
+index 0000000..1367faa
+--- /dev/null
++++ b/evaluation/workloads/conv1d/conv1d.mlir
+@@ -0,0 +1,72 @@
++// Baseline (direct translation) of TileOps Conv1dFwdOp on the ame_current target.
++// Scalar FP32 reference loop: for each (batch, output channel, output position)
++// accumulate x[n, cin, l_in*stride + k*dil - pad] * w[co, ci, k] over the input
++// channel group and the kernel tap, skipping taps that fall outside the input row.
++// No AME matrix state is used in the baseline; the ABI is fixed by the driver.
++module {
++  func.func @ame_conv1d(%x: !llvm.ptr, %w: !llvm.ptr, %out: !llvm.ptr, %n: i64, %c_in: i64, %l_in: i64, %c_out: i64, %kw: i64, %stride: i64, %pad: i64, %dil: i64, %groups: i64) -> i32 {
++    %zero = arith.constant 0 : i64
++    %one = arith.constant 1 : i64
++    %two = arith.constant 2 : i64
++    %zero_f = arith.constant 0.0 : f32
++    %ok = arith.constant 0 : i32
++    %c_in_g = arith.divsi %c_in, %groups : i64
++    %cpg = arith.divsi %c_out, %groups : i64
++    %km1 = arith.subi %kw, %one : i64
++    %span = arith.muli %dil, %km1 : i64
++    %p2 = arith.muli %pad, %two : i64
++    %num = arith.subi %l_in, %span : i64
++    %num2 = arith.addi %num, %p2 : i64
++    %num3 = arith.subi %num2, %one : i64
++    %l_out0 = arith.divsi %num3, %stride : i64
++    %l_out = arith.addi %l_out0, %one : i64
++    scf.for %b = %zero to %n step %one : i64 {
++      %xrow0 = arith.muli %b, %c_in : i64
++      %orow0 = arith.muli %b, %c_out : i64
++      scf.for %co = %zero to %c_out step %one : i64 {
++        %g = arith.divsi %co, %cpg : i64
++        %g_base = arith.muli %g, %c_in_g : i64
++        %xrow = arith.addi %xrow0, %g_base : i64
++        %wrow = arith.muli %co, %c_in_g : i64
++        %orow = arith.addi %orow0, %co : i64
++        %obase = arith.muli %orow, %l_out : i64
++        scf.for %lo = %zero to %l_out step %one : i64 {
++          %acc = scf.for %ci = %zero to %c_in_g step %one iter_args(%s = %zero_f) -> f32 : i64 {
++            %xr = arith.addi %xrow, %ci : i64
++            %xbase = arith.muli %xr, %l_in : i64
++            %wr = arith.addi %wrow, %ci : i64
++            %wbase = arith.muli %wr, %kw : i64
++            %part = scf.for %k = %zero to %kw step %one iter_args(%a = %s) -> f32 : i64 {
++              %ii0 = arith.muli %lo, %stride : i64
++              %kd = arith.muli %k, %dil : i64
++              %ii1 = arith.addi %ii0, %kd : i64
++              %ii = arith.subi %ii1, %pad : i64
++              %in_lo = arith.cmpi sge, %ii, %zero : i64
++              %in_hi = arith.cmpi slt, %ii, %l_in : i64
++              %valid = arith.andi %in_lo, %in_hi : i1
++              %next = scf.if %valid -> (f32) {
++                %xi = arith.addi %xbase, %ii : i64
++                %xp = llvm.getelementptr %x[%xi] : (!llvm.ptr, i64) -> !llvm.ptr, f32
++                %xv = llvm.load %xp : !llvm.ptr -> f32
++                %wi = arith.addi %wbase, %k : i64
++                %wp = llvm.getelementptr %w[%wi] : (!llvm.ptr, i64) -> !llvm.ptr, f32
++                %wv = llvm.load %wp : !llvm.ptr -> f32
++                %prod = arith.mulf %xv, %wv : f32
++                %sum = arith.addf %a, %prod : f32
++                scf.yield %sum : f32
++              } else {
++                scf.yield %a : f32
++              }
++              scf.yield %next : f32
++            }
++            scf.yield %part : f32
++          }
++          %oi = arith.addi %obase, %lo : i64
++          %op = llvm.getelementptr %out[%oi] : (!llvm.ptr, i64) -> !llvm.ptr, f32
++          llvm.store %acc, %op : f32, !llvm.ptr
++        }
++      }
++    }
++    return %ok : i32
++  }
++}
+diff --git a/evaluation/workloads/conv1d/main.c b/evaluation/workloads/conv1d/main.c
+new file mode 100644
+index 0000000..4528eb5
+--- /dev/null
++++ b/evaluation/workloads/conv1d/main.c
+@@ -0,0 +1,34 @@
++// Trusted ROI driver for the TileOps Conv1dFwdOp workload (f32 ABI, bare-metal).
++// Payload: uint64 header [N, C_in, L_in, C_out, kW, stride, padding, dilation, groups],
++// then x[N*C_in*L_in], weight[C_out*(C_in/groups)*kW] as FP32. Output: y[N*C_out*L_out].
++extern int32_t ame_conv1d(const float *, const float *, float *, uint64_t, uint64_t,
++                          uint64_t, uint64_t, uint64_t, uint64_t, uint64_t, uint64_t,
++                          uint64_t);
++
++int main(int argc, char **argv) {
++  if (argc != 3) return 10;
++  long input = open_file(argv[1], 1);
++  uint64_t h[9];
++  if (input < 0 || transfer(6, input, h, sizeof(h))) return 11;
++  uint64_t n = h[0], c_in = h[1], l_in = h[2], c_out = h[3], kw = h[4];
++  uint64_t stride = h[5], pad = h[6], dil = h[7], groups = h[8];
++  if (!n || !c_in || !l_in || !c_out || !kw || !stride || !dil || !groups) return 11;
++  if (!product(n, c_in) || !product(c_out, kw)) return 11;
++  uint64_t c_in_g = c_in / groups;
++  uint64_t l_out = (l_in + 2 * pad - dil * (kw - 1) - 1) / stride + 1;
++  float *x = read_buffer(input, n * c_in * l_in * 4);
++  float *w = read_buffer(input, c_out * c_in_g * kw * 4);
++  float *out = output_buffer(n * c_out * l_out * 4);
++  if (!x || !w || !out) return 12;
++  struct measurement begin = begin_measurement();
++  int32_t status = ame_conv1d(x, w, out, n, c_in, l_in, c_out, kw, stride, pad, dil, groups);
++  struct measurement m = end_measurement(begin);
++  if (status) return status;
++  close_file(input);
++  long output = open_file(argv[2], 5);
++  if (output < 0 || transfer(5, output, out, n * c_out * l_out * 4)) return 13;
++  close_file(output);
++  fprintf(stderr, "AME_ROI name=conv1d cycles=%llu instructions=%llu\n",
++          (unsigned long long)m.cycles, (unsigned long long)m.instructions);
++  return 0;
++}
+diff --git a/evaluation/workloads/conv1d/suite.yaml b/evaluation/workloads/conv1d/suite.yaml
+new file mode 100644
+index 0000000..955d6d4
+--- /dev/null
++++ b/evaluation/workloads/conv1d/suite.yaml
+@@ -0,0 +1,49 @@
++schema: 1
++operator: tileops.convolution.Conv1dFwdOp
++workload: conv1d
++contract: conv1d_v1
++rules:
++  version: 1
++  dtype: fp32
++  layout: contiguous row-major
++  stride: dense
++  alias: disjoint
++  read_only: [x, w]
++  in_place_buffers: []
++  multi_output_rules: {outputs: [y], joint: true, atomic_reduction: false}
++  domain:
++    n: [1, 64]
++    c_in: [1, 1024]
++    l_in: [1, 4096]
++    c_out: [1, 1024]
++    kw: [1, 16]
++  constraints: "y[n,co,lo] = sum_{ci<cin/groups, k<kw} x[n,co/(cout/groups)*cin/groups+ci, lo*stride+k*dil-pad] * w[co,ci,k]; stride=1 padding=0 dilation=1 groups=1; finite FP32"
++source_ref:
++  source: TileOPs
++  path: TileOPs/tileops/ops/convolution.py
++  symbol: Conv1dFwdOp
++  coverage: "TileOPs f34b03f4 tileops/manifest/convolution.yaml row whisper-large-conv1 [1,80,3000]->1280 kW=3 (float16) scaled 1/10 in C and 1/8 in L for the 128 MiB / 60 s AKO-Sim budget; dtype drawn float16, ABI f32"
++input:
++  adapter: conv1d_v1
++  axes: [n, c_in, l_in, c_out, kw]
++  origin: synthetic
++  slice_policy: null
++  version: 1
++  conversion_version: 1
++reference: conv1d_oracle_v1
++compare: fp32
++roi: [conv1d]
++base: {n: 1, c_in: 8, l_in: 384, c_out: 128, kw: 3}
++suites:
++  fast: [{seed: 42}, {seed: 73}]
++  perf: [{seed: 42}]
++  regression:
++    - {id: encodec_deep_k10, seed: 113, c_in: 16, l_in: 96, c_out: 32, kw: 10, sha256: PENDING}
++    - {id: singleton_l1, seed: 113, c_in: 1, l_in: 1, c_out: 1, kw: 1, sha256: PENDING}
++  boundary:
++    axis: l_in
++    values: [1, 2, 3, 7, 8, 9, 15, 17, 63]
++    distributions: [random, zero, constant]
++    priority_order: [3, 1, 2, 7, 8, 9, 15, 17, 63]
++  holdout: {manifest: conv1d_private_v1}
++checks: [oracle, input_unchanged, bounds]
+diff --git a/evaluation/workloads/conv1d/workload_spec.json b/evaluation/workloads/conv1d/workload_spec.json
+new file mode 100644
+index 0000000..b1c3ce0
+--- /dev/null
++++ b/evaluation/workloads/conv1d/workload_spec.json
+@@ -0,0 +1,29 @@
++{
++  "op_name": "Conv1dFwdOp",
++  "dtype": "fp32",
++  "shapes": [1, 8, 384, 128, 3],
++  "params": {"stride": 1, "padding": 0, "dilation": 1, "groups": 1},
++  "has_bias": false,
++  "source_dtype": "float16",
++  "effective_ops": 2350080,
++  "min_memory_bytes": 225280,
++  "primary_unit": "scalar",
++  "definition": "FP32 conv1d N=1 Cin=8 Lin=384 -> Cout=128 kW=3 stride1 pad0 dil1 groups1: 128*8*3*382 = 1175040 MACs, 2 ops per MAC; x+w+y bytes",
++  "roi": ["conv1d"],
++  "tolerance": {"atol": 0.0001, "rtol": 0.0001},
++  "golden_ref": "evaluation.workloads.conv1d_torch:generate",
++  "target": {
++    "source_files": ["conv1d.mlir"],
++    "elf": "conv1d.elf",
++    "inputs": {"conv1d.mlir": ["x", "w"]},
++    "roi_symbols": ["ame_conv1d"],
++    "kernel_symbol": "ame_conv1d",
++    "allow_extra": [
++      "flw", "fsw", "fmv\\.w\\.x", "fmv\\.x\\.w",
++      "fcvt\\.s\\.[wl]u?", "fcvt\\.[wl]u?\\.s",
++      "f(?:add|sub|mul|div|sqrt|max|min)\\.s",
++      "f(?:eq|le|lt)\\.s", "fsgnj[nx]?\\.s"
++    ],
++    "compute_units": {"scalar": {"peak_ops_per_cycle": 2}}
++  }
++}
+diff --git a/evaluation/workloads/conv1d_torch.py b/evaluation/workloads/conv1d_torch.py
+new file mode 100644
+index 0000000..e516036
+--- /dev/null
++++ b/evaluation/workloads/conv1d_torch.py
+@@ -0,0 +1,74 @@
++"""Trusted golden reference for TileOps Conv1dFwdOp / Conv1dBiasFwdOp (f32 ABI).
++
++Inputs follow TileOPs f34b03f4 benchmarks/ops/bench_convolution.py::_conv_inputs:
++``x = torch.randn(input_shape)``, ``weight = torch.randn(C_out, C_in // groups, kW)``
++drawn in the manifest dtype (default float16) and upcast to FP32 for the bare-metal
++ABI. The bias variant uses ``torch.randn`` bias so the add path is observable
++(TileOPs' benchmark uses zeros). The expected output is ``F.conv1d`` on CPU in FP32.
++
++Payload layout (little endian): 9 x uint64 header [N, C_in, L_in, C_out, kW, stride,
++padding, dilation, groups] followed by x, weight and (bias variant only) bias as FP32.
++"""
++
++import random
++import struct
++
++import torch
++
++from backends.base import VerifyResult
++
++HEADER = 9
++
++
++def _dims(spec):
++    n, c_in, l_in, c_out, kw = spec["shapes"]
++    p = spec["params"]
++    return n, c_in, l_in, c_out, kw, p["stride"], p["padding"], p["dilation"], p["groups"]
++
++
++def generate(spec, seed=42):
++    n, c_in, l_in, c_out, kw, stride, pad, dil, groups = _dims(spec)
++    rng = random.Random(seed)
++    mode = spec.get("distribution", "random")
++    gen = torch.Generator(device="cpu").manual_seed(rng.getrandbits(63))
++    src_dtype = getattr(torch, spec.get("source_dtype", "float16"))
++    c_in_g = c_in // groups
++    if mode == "random":
++        x = torch.randn(n, c_in, l_in, generator=gen, dtype=torch.float32).to(src_dtype)
++        w = torch.randn(c_out, c_in_g, kw, generator=gen, dtype=torch.float32).to(src_dtype)
++        b = torch.randn(c_out, generator=gen, dtype=torch.float32).to(src_dtype)
++    elif mode == "zero":
++        x = torch.zeros(n, c_in, l_in, dtype=src_dtype)
++        w = torch.randn(c_out, c_in_g, kw, generator=gen, dtype=torch.float32).to(src_dtype)
++        b = torch.randn(c_out, generator=gen, dtype=torch.float32).to(src_dtype)
++    elif mode == "constant":
++        x = torch.full((n, c_in, l_in), 1.0, dtype=src_dtype)
++        w = torch.full((c_out, c_in_g, kw), 0.5, dtype=src_dtype)
++        b = torch.ones(c_out, dtype=src_dtype)
++    else:
++        raise ValueError(mode)
++    x32, w32, b32 = x.float(), w.float(), b.float()
++    bias = b32 if spec.get("has_bias") else None
++    y = torch.nn.functional.conv1d(
++        x32, w32, bias=bias, stride=stride, padding=pad, dilation=dil, groups=groups
++    )
++    header = struct.pack("<9Q", n, c_in, l_in, c_out, kw, stride, pad, dil, groups)
++    payload = header + x32.numpy().tobytes() + w32.numpy().tobytes()
++    if bias is not None:
++        payload += b32.numpy().tobytes()
++    return payload, y.reshape(-1).tolist()
++
++
++def compare(raw, expected, tolerance):
++    if len(raw) != 4 * len(expected):
++        return VerifyResult(False, None, None, {"bytes": len(raw), "expected": 4 * len(expected)})
++    absolute = relative = 0.0
++    for i, (v, ref) in enumerate(zip(struct.unpack(f"<{len(expected)}f", raw), expected)):
++        if v != v or ref != ref:  # NaN on either side
++            return VerifyResult(False, None, None, {"nonfinite_at": i, "value": v})
++        err = abs(v - ref)
++        absolute = max(absolute, err)
++        relative = max(relative, err / max(abs(ref), 1e-30))
++        if err > tolerance["atol"] + tolerance["rtol"] * abs(ref):
++            return VerifyResult(False, absolute, relative, {"index": i, "value": v, "expected": ref})
++    return VerifyResult(True, absolute, relative)
+diff --git a/interfaces/service.py b/interfaces/service.py
+index 5eb478b..4d28872 100644
+--- a/interfaces/service.py
++++ b/interfaces/service.py
+@@ -217,7 +217,12 @@ def _eval(
+             },
+         )
+         if backend == "gem5":
+-            asm = analyze_ame(root / "build", build.disassembly, spec["roi"])
++            asm = analyze_ame(
++                root / "build",
++                build.disassembly,
++                spec["roi"],
++                pack["isa_manifest"].get("roi_symbols", []),
++            )
+             run_store.save(root / "asm.json", asm)
+             summary["asm_summary"] = asm["summary"]
+             for field in ("symbol_addr", "symbol_addr_mod_64", "normalized_asm_hash"):
+-- 
+2.43.0
+
