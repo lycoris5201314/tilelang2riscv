@@ -1,1 +1,1 @@
-"[committed_insts][roi_cycles] v5 = v4 + pack B moved before bound check with max|ps|/max|x| folded in (ablation: 626k+330k cyc), exp table ep[s]/en[s] (wrow: 2 muls instead of 30-inst exp), W upper-tri masked in pack A (no wbuf zeroing), K loop running ptr + unroll x2. 261k inst; shim 4,075,235 = 6.02x, sha 168c65182992e29a"
+"[roi_cycles] v6 = v5 + K range clipped per lt: trip = N/4 + lt + 1 (A[l,k] zero for s=k-N>l), drops unroll x2 (odd trips). AME micro-bench: msettyp 125c, mls 170c, mmulacc 107c per op -> K step ~1.1k cyc. shim 3,960,874 = 6.20x, sha 9fd2ba99f4759ba2"
