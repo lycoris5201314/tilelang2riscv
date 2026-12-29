@@ -19,5 +19,6 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | FusedMoEExpertsNopadPersistent3WGFwdOp | [FusedMoEExpertsNopadPersistent3WGFwdOp/](FusedMoEExpertsNopadPersistent3WGFwdOp/) | T16 E8 K2 H64 F32 | 30,391,338 | 7,339,933 | 4.14× | T1/T2 标量寄存器分块 M=2×N=4 + fma |
 | GLAFwdOp | [GLAFwdOp/](GLAFwdOp/) | B1 T32 H1 K32 V32 chunk 16 | 129,729,678 | 4,283,933 | 30.28× | T3 AME hybrid（o_inter 与 chunk 内 GEMM 走矩阵单元，exp/gate 因子提升）+ 指令级裁剪 |
 | GatedDeltaNetFwdOp | [GatedDeltaNetFwdOp/](GatedDeltaNetFwdOp/) | B1 H1 S16 DK32 DV32 C16 | 57,132,269 | 7,165,425 | 7.97× | T1 标量寄存器分块 2×4 + fma |
+| FusedMoeFwdCbFwdOp | [FusedMoeFwdCbFwdOp/](FusedMoeFwdCbFwdOp/) | T16 E8 K2 H64 F32 + cb | 28,861,257 | 6,605,200 | 4.37× | 标量寄存器分块 M=2×N=4 + running-ptr silu + fma |
 
 （其余算子陆续添加。）
