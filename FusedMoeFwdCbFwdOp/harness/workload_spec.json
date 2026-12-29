@@ -1,0 +1,74 @@
+{
+  "op_name": "FusedMoeFwdCbFwdOp",
+  "dtype": "fp32",
+  "shapes": [
+    16,
+    8,
+    2,
+    64,
+    32
+  ],
+  "params": {
+    "scoring_func": "sigmoid",
+    "renormalize": true,
+    "routed_scaling_factor": 2.827,
+    "activation": "silu_and_mul",
+    "with_correction_bias": true
+  },
+  "source_dtype": "float16",
+  "effective_ops": 393216,
+  "min_memory_bytes": 270880,
+  "primary_unit": "scalar",
+  "definition": "FP32 fused MoE forward with correction bias T=16 E=8 K=2 H=64 F=32 sigmoid(renorm, scale 2.827, silu_and_mul, correction_bias): T*K*(2F*H + H*F) = 32*6144 = 196608 MACs, 2 ops per MAC; hidden+gating+cb+w1+w2+out bytes",
+  "roi": [
+    "fused_moe_cb"
+  ],
+  "tolerance": {
+    "atol": 0.0001,
+    "rtol": 0.0001
+  },
+  "golden_ref": "evaluation.workloads.fused_moe_cb_torch:generate",
+  "target": {
+    "source_files": [
+      "fused_moe_cb.mlir"
+    ],
+    "elf": "fused_moe_cb.elf",
+    "inputs": {
+      "fused_moe_cb.mlir": [
+        "hidden",
+        "gating",
+        "cb",
+        "w1",
+        "w2"
+      ]
+    },
+    "roi_symbols": [
+      "ame_fused_moe_cb"
+    ],
+    "kernel_symbol": "ame_fused_moe_cb",
+    "guard_trace_end_tick": 20000000000,
+    "functional_timeout_s": 180,
+    "allow_extra": [
+      "flw",
+      "fsw",
+      "fmv\\.w\\.x",
+      "fmv\\.x\\.w",
+      "fmv\\.s",
+      "fcvt\\.s\\.[wl]u?",
+      "fcvt\\.[wl]u?\\.s",
+      "f(?:add|sub|mul|div|sqrt|max|min)\\.s",
+      "f(?:eq|le|lt)\\.s",
+      "fsgnj[nx]?\\.s",
+      "asettyp",
+      "mzero\\.2d\\.acc",
+      "mmulacc\\.2d",
+      "mmov\\.m\\.a",
+      "f(?:madd|msub|nmadd|nmsub)\\.s"
+    ],
+    "compute_units": {
+      "scalar": {
+        "peak_ops_per_cycle": 2
+      }
+    }
+  }
+}

@@ -1,0 +1,49 @@
+schema: 1
+operator: tileops.moe.FusedMoeFwdCbFwdOp
+workload: fused_moe_cb
+contract: fused_moe_cb_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [hidden, gating, cb, w1, w2]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [out], joint: true, atomic_reduction: false}
+  domain:
+    t: [1, 64]
+    e: [1, 64]
+    k: [1, 8]
+    h: [1, 256]
+    f: [1, 256]
+  constraints: "s_e = sigmoid(gating[t,e]); top-K by (s_e + cb[e]) desc with ties -> lower index (bias affects selection only); w_k = s_{e_k} / sum_k s_{e_k} (renormalize); out[t,hh] = 2.827 * sum_k w_k * ((silu(hidden[t]@w1[e_k,:F].T) * (hidden[t]@w1[e_k,F:].T)) @ w2[e_k].T); K <= E; finite FP32"
+source_ref:
+  source: TileOps
+  path: TileOPs/tileops/ops/moe/fused_moe.py TileOPs/tileops/kernels/moe/fused_topk.py TileOPs/tileops/kernels/moe/unpermute.py TileOPs/benchmarks/ops/bench_moe_fused_moe.py TileOPs/workloads/moe.py
+  symbol: FusedMoeFwdCbFwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/moe.yaml FusedMoeFwdCbFwdOp rows (T 512/4096, E 256, K 8, H 7168, F 2048, sigmoid, renormalize true, routed_scaling_factor 2.827, bf16; Kimi K2) scaled to T=16 E=8 K=2 H=64 F=32 for the 128 MiB / 120 s AKO-Sim budget; dtype drawn float16, ABI f32; correction_bias randn*0.1"
+input:
+  adapter: fused_moe_cb_v1
+  axes: [t, e, k, h, f]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: fused_moe_cb_oracle_v1
+compare: fp32
+roi: [fused_moe_cb]
+base: {t: 16, e: 8, k: 2, h: 64, f: 32}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: t8e4, seed: 149, t: 8, e: 4, k: 2, h: 32, f: 16, sha256: de92bb304dc844cd20f37fe4e62f522295bc9ee4fe7eed75da9a1cd95d88e6d5}
+    - {id: t4k1, seed: 151, t: 4, e: 4, k: 1, h: 16, f: 8, sha256: 3a7addcebc4bd24942e59f32443d0cf01b807dd53a53c4279fae872c4f09950a}
+  boundary:
+    axis: t
+    values: [4, 8, 16, 24, 32]
+    distributions: [random, zero, constant]
+    priority_order: [4, 8, 16, 24, 32]
+  holdout: {manifest: fused_moe_cb_private_v1}
+checks: [oracle, input_unchanged, bounds]
