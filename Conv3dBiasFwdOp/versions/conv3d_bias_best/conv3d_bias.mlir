@@ -332,27 +332,66 @@ module {
               %nbase16 = arith.muli %nbase, %sixteen : i64
               %cbase = arith.muli %cti, %KT : i64
               %cbase16 = arith.muli %cbase, %sixteen : i64
-              %ra:2 = scf.for %kti = %zero to %KT step %one iter_args(%a1 = %acc1, %a2 = %acc2) -> (!acc, !acc) : i64 {
-                %ko = arith.muli %kti, %sixteen : i64
-                %wpo = arith.addi %cbase16, %ko : i64
-                %wpp = llvm.getelementptr %WP[%wpo] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                %wspp = llvm.getelementptr %WPs[%wpo] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                %bxo = arith.addi %nbase16, %ko : i64
-                %bxp = llvm.getelementptr %BX[%bxo] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                %am = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %asm = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %bm = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-                %a = ame.mls.rm %am, %wpp : (!m, !llvm.ptr) -> !m
-                %as = ame.mls.rm %asm, %wspp : (!m, !llvm.ptr) -> !m
-                %bb = ame.mls.rm %bm, %bxp : (!m, !llvm.ptr) -> !m
-                %n1 = ame.mmulacc.2d %a1, %a, %bb : (!acc, !m, !m) -> !acc
-                %n2 = ame.mmulacc.2d %a2, %as, %bb : (!acc, !m, !m) -> !acc
-                scf.yield %n1, %n2 : !acc, !acc
+              // v10: two K-steps per loop turn (see header); odd KT takes one trailing step.
+              %KTpair = arith.divsi %KT, %two : i64
+              %KTodd = arith.remsi %KT, %two : i64
+              %thirtytwo = arith.constant 32 : i64
+              %ra:2 = scf.for %kti = %zero to %KTpair step %one iter_args(%a1 = %acc1, %a2 = %acc2) -> (!acc, !acc) : i64 {
+                %k32 = arith.muli %kti, %thirtytwo : i64
+                %wpoa = arith.addi %cbase16, %k32 : i64
+                %wppa = llvm.getelementptr %WP[%wpoa] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %wsppa = llvm.getelementptr %WPs[%wpoa] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %bxoa = arith.addi %nbase16, %k32 : i64
+                %bxpa = llvm.getelementptr %BX[%bxoa] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %ama = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+                %asma = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+                %bma = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+                %aa = ame.mls.rm %ama, %wppa : (!m, !llvm.ptr) -> !m
+                %asa = ame.mls.rm %asma, %wsppa : (!m, !llvm.ptr) -> !m
+                %bba = ame.mls.rm %bma, %bxpa : (!m, !llvm.ptr) -> !m
+                %n1a = ame.mmulacc.2d %a1, %aa, %bba : (!acc, !m, !m) -> !acc
+                %n2a = ame.mmulacc.2d %a2, %asa, %bba : (!acc, !m, !m) -> !acc
+                %ko1 = arith.addi %k32, %sixteen : i64
+                %wpob = arith.addi %cbase16, %ko1 : i64
+                %wppb = llvm.getelementptr %WP[%wpob] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %wsppb = llvm.getelementptr %WPs[%wpob] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %bxob = arith.addi %nbase16, %ko1 : i64
+                %bxpb = llvm.getelementptr %BX[%bxob] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %amb = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+                %asmb = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+                %bmb = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+                %ab = ame.mls.rm %amb, %wppb : (!m, !llvm.ptr) -> !m
+                %asb = ame.mls.rm %asmb, %wsppb : (!m, !llvm.ptr) -> !m
+                %bbb = ame.mls.rm %bmb, %bxpb : (!m, !llvm.ptr) -> !m
+                %n1b = ame.mmulacc.2d %n1a, %ab, %bbb : (!acc, !m, !m) -> !acc
+                %n2b = ame.mmulacc.2d %n2a, %asb, %bbb : (!acc, !m, !m) -> !acc
+                scf.yield %n1b, %n2b : !acc, !acc
+              }
+              %ktp1 = arith.muli %KTpair, %two : i64
+              %ktodd = arith.cmpi eq, %KTodd, %one : i64
+              %rt:2 = scf.if %ktodd -> (!acc, !acc) {
+                %kot = arith.muli %ktp1, %sixteen : i64
+                %wpot = arith.addi %cbase16, %kot : i64
+                %wppt = llvm.getelementptr %WP[%wpot] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %wsppt = llvm.getelementptr %WPs[%wpot] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %bxot = arith.addi %nbase16, %kot : i64
+                %bxpt = llvm.getelementptr %BX[%bxot] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %amt = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+                %asmt = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+                %bmt = ame.msettyp %seed, %dtype : (!m, i64) -> !m
+                %at = ame.mls.rm %amt, %wppt : (!m, !llvm.ptr) -> !m
+                %ast = ame.mls.rm %asmt, %wsppt : (!m, !llvm.ptr) -> !m
+                %bbt = ame.mls.rm %bmt, %bxpt : (!m, !llvm.ptr) -> !m
+                %n1t = ame.mmulacc.2d %ra#0, %at, %bbt : (!acc, !m, !m) -> !acc
+                %n2t = ame.mmulacc.2d %ra#1, %ast, %bbt : (!acc, !m, !m) -> !acc
+                scf.yield %n1t, %n2t : !acc, !acc
+              } else {
+                scf.yield %ra#0, %ra#1 : !acc, !acc
               }
               %mm1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
               %mm2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-              %t1 = ame.mmov.m.a %mm1, %ra#0 : (!m, !acc) -> !m
-              %t2 = ame.mmov.m.a %mm2, %ra#1 : (!m, !acc) -> !m
+              %t1 = ame.mmov.m.a %mm1, %rt#0 : (!m, !acc) -> !m
+              %t2 = ame.mmov.m.a %mm2, %rt#1 : (!m, !acc) -> !m
               ame.mss.rm %t1, %S1 : (!m, !llvm.ptr) -> ()
               ame.mss.rm %t2, %S2 : (!m, !llvm.ptr) -> ()
               // epilogue: out = n + f + bias[co]; f = u32(P) * 2^-32, n = ((E - (P >> 8)) + 2^23) >> 24.
