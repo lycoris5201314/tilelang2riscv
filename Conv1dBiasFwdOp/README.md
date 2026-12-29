@@ -5,7 +5,7 @@ TileOps `Conv1dBiasFwdOp` 在 AME_gem5（Ztt v0.6，AKO-Sim `ame_current` 目标
 | 版本 | ROI cycles | 指令数 | 相对基线 |
 |---|---:|---:|---:|
 | baseline（直译） | 56,034,515 | 3,670,885 | 1.000× |
-| best | 5,755,418 | 268,369 | **9.736×**（周期减少 89.73%） |
+| best | 5,486,999 | 261,536 | **10.212×**（周期减少 90.21%） |
 
 - 独立留出验收（`--accept-best`，保护构建 + MemoryAccess 追踪）：已通过
 - 评测形状、来源行与缩放说明：[harness/suite.yaml](harness/suite.yaml)、[harness/workload_spec.json](harness/workload_spec.json)

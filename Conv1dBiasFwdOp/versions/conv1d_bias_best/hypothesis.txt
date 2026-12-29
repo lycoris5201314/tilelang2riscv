@@ -1,1 +1,1 @@
-"[roi_cycles] ame_v10 = v9 + co-tile pairing (two co tiles share one K loop, 4 acc each with own asettyp+mzero, K x2 unroll kept): per turn 10 mls + 8 mmulacc serve 2 tiles instead of 2x(6+4), K turns halve. shim perf 5,755,418 / 268,369 inst (-2.7% vs v9). sha 07e49413."
+"[committed_insts] ame_v11 = v10 + im2col reads x (f32) directly and converts on the fly (no X table/loop), full-k path unrolls kk with kr/ci chained by select (div/rem once per k-tile). shim perf 5,486,999 / 261,536 (-4.7% vs v10). sha 82e1f656."
