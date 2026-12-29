@@ -1,1 +1,1 @@
-"[committed_insts][roi_cycles] v7 = v6 + pack B split into ps-part / x-part loops (N%4==0 so no k-tile straddles N): ki(4) unrolled, offset gep only, no per-element select; 229k inst (v6 259k); shim 3,386,031 = 7.25x, sha 21d4618d2962ced4"
+"[committed_insts][roi_cycles] v8 = v7 + pack A split into C part (k<N, abuf, no select/mask) and W part (kt in N/4..N/4+lt+1, off-diag unmasked, diag tile masked ki<=li); 190k inst (v7 229k); shim 3,119,699 = 7.87x, sha 767856e4c25bf3eb"

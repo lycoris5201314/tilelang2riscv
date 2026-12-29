@@ -695,107 +695,522 @@ module {
               %bmax = arith.maxnumf %rows#0, %rows#1 : f32
               %use_ame = arith.cmpf olt, %bmax, %f_thresh : f32
               %rc3 = scf.if %use_ame -> (i32) {
-                scf.for %kt = %i_zero to %KT step %i_one : i64 {
-                  %k0 = arith.muli %kt, %i_four : i64
-                  scf.for %lt = %i_zero to %ltN step %i_one : i64 {
-                    %l0 = arith.muli %lt, %i_four : i64
-                    %tb = arith.muli %kt, %ltN : i64
-                    %tb2 = arith.addi %tb, %lt : i64
-                    %tb3 = arith.muli %tb2, %i_sixteen : i64
-                    scf.for %li = %i_zero to %i_four step %i_one : i64 {
-                      %lg = arith.addi %l0, %li : i64
-                      %lN = arith.muli %lg, %n : i64
-                      %lQ = arith.muli %lg, %i_sixteen : i64
-                      %li4 = arith.muli %li, %i_four : i64
-                      %r0 = arith.addi %tb3, %li4 : i64
-                      %ap0 = llvm.getelementptr %abuf[%lN] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %wp0 = llvm.getelementptr %wbuf[%lQ] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %isc0 = arith.cmpi slt, %k0, %n : i64
-                      %ap2_0 = llvm.getelementptr %ap0[%k0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %wk0 = arith.subi %k0, %n : i64
-                      %wp2_0 = llvm.getelementptr %wp0[%wk0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %sel0 = arith.select %isc0, %ap2_0, %wp2_0 : !llvm.ptr
-                      %afr0 = llvm.load %sel0 : !llvm.ptr -> f32
-                      %isw0 = arith.cmpi sge, %k0, %n : i64
-                      %wsgt0 = arith.cmpi slt, %lg, %wk0 : i64
-                      %wmask0 = arith.andi %isw0, %wsgt0 : i1
-                      %af0 = arith.select %wmask0, %f_zero, %afr0 : f32
-                      %a16_0 = arith.mulf %af0, %f_k16 : f32
-                      %ar_0 = arith.addf %a16_0, %f_magic : f32
-                      %arr_0 = arith.subf %ar_0, %f_magic : f32
-                      %ai0 = arith.fptosi %arr_0 : f32 to i32
-                      %ast0 = arith.addi %ai0, %c_128 : i32
-                      %asv0 = arith.shrsi %ast0, %c_sh8 : i32
-                      %t_g_523 = llvm.getelementptr %AP[%r0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      llvm.store %ai0, %t_g_523 : i32, !llvm.ptr
-                      %t_g_524 = llvm.getelementptr %AS[%r0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      llvm.store %asv0, %t_g_524 : i32, !llvm.ptr
-                      %r1 = arith.addi %r0, %i_one : i64
-                      %kk1 = arith.addi %k0, %i_one : i64
-                      %isc1 = arith.cmpi slt, %kk1, %n : i64
-                      %ap2_1 = llvm.getelementptr %ap0[%kk1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %wk1 = arith.subi %kk1, %n : i64
-                      %wp2_1 = llvm.getelementptr %wp0[%wk1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %sel1 = arith.select %isc1, %ap2_1, %wp2_1 : !llvm.ptr
-                      %afr1 = llvm.load %sel1 : !llvm.ptr -> f32
-                      %isw1 = arith.cmpi sge, %kk1, %n : i64
-                      %wsgt1 = arith.cmpi slt, %lg, %wk1 : i64
-                      %wmask1 = arith.andi %isw1, %wsgt1 : i1
-                      %af1 = arith.select %wmask1, %f_zero, %afr1 : f32
-                      %a16_1 = arith.mulf %af1, %f_k16 : f32
-                      %ar_1 = arith.addf %a16_1, %f_magic : f32
-                      %arr_1 = arith.subf %ar_1, %f_magic : f32
-                      %ai1 = arith.fptosi %arr_1 : f32 to i32
-                      %ast1 = arith.addi %ai1, %c_128 : i32
-                      %asv1 = arith.shrsi %ast1, %c_sh8 : i32
-                      %t_g_528 = llvm.getelementptr %AP[%r1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      llvm.store %ai1, %t_g_528 : i32, !llvm.ptr
-                      %t_g_529 = llvm.getelementptr %AS[%r1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      llvm.store %asv1, %t_g_529 : i32, !llvm.ptr
-                      %r2 = arith.addi %r1, %i_one : i64
-                      %kk2 = arith.addi %k0, %i_two : i64
-                      %isc2 = arith.cmpi slt, %kk2, %n : i64
-                      %ap2_2 = llvm.getelementptr %ap0[%kk2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %wk2 = arith.subi %kk2, %n : i64
-                      %wp2_2 = llvm.getelementptr %wp0[%wk2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %sel2 = arith.select %isc2, %ap2_2, %wp2_2 : !llvm.ptr
-                      %afr2 = llvm.load %sel2 : !llvm.ptr -> f32
-                      %isw2 = arith.cmpi sge, %kk2, %n : i64
-                      %wsgt2 = arith.cmpi slt, %lg, %wk2 : i64
-                      %wmask2 = arith.andi %isw2, %wsgt2 : i1
-                      %af2 = arith.select %wmask2, %f_zero, %afr2 : f32
-                      %a16_2 = arith.mulf %af2, %f_k16 : f32
-                      %ar_2 = arith.addf %a16_2, %f_magic : f32
-                      %arr_2 = arith.subf %ar_2, %f_magic : f32
-                      %ai2 = arith.fptosi %arr_2 : f32 to i32
-                      %ast2 = arith.addi %ai2, %c_128 : i32
-                      %asv2 = arith.shrsi %ast2, %c_sh8 : i32
-                      %t_g_533 = llvm.getelementptr %AP[%r2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      llvm.store %ai2, %t_g_533 : i32, !llvm.ptr
-                      %t_g_534 = llvm.getelementptr %AS[%r2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      llvm.store %asv2, %t_g_534 : i32, !llvm.ptr
-                      %r3 = arith.addi %r2, %i_one : i64
-                      %kk3 = arith.addi %k0, %i_three : i64
-                      %isc3 = arith.cmpi slt, %kk3, %n : i64
-                      %ap2_3 = llvm.getelementptr %ap0[%kk3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %wk3 = arith.subi %kk3, %n : i64
-                      %wp2_3 = llvm.getelementptr %wp0[%wk3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %sel3 = arith.select %isc3, %ap2_3, %wp2_3 : !llvm.ptr
-                      %afr3 = llvm.load %sel3 : !llvm.ptr -> f32
-                      %isw3 = arith.cmpi sge, %kk3, %n : i64
-                      %wsgt3 = arith.cmpi slt, %lg, %wk3 : i64
-                      %wmask3 = arith.andi %isw3, %wsgt3 : i1
-                      %af3 = arith.select %wmask3, %f_zero, %afr3 : f32
-                      %a16_3 = arith.mulf %af3, %f_k16 : f32
-                      %ar_3 = arith.addf %a16_3, %f_magic : f32
-                      %arr_3 = arith.subf %ar_3, %f_magic : f32
-                      %ai3 = arith.fptosi %arr_3 : f32 to i32
-                      %ast3 = arith.addi %ai3, %c_128 : i32
-                      %asv3 = arith.shrsi %ast3, %c_sh8 : i32
-                      %t_g_538 = llvm.getelementptr %AP[%r3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      llvm.store %ai3, %t_g_538 : i32, !llvm.ptr
-                      %t_g_539 = llvm.getelementptr %AS[%r3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      llvm.store %asv3, %t_g_539 : i32, !llvm.ptr
+                    // ==== v8: pack A split into C part (k < N: A = abuf[l*N+k], no select/mask) and W part (k >= N: A = wbuf[l*Q+s]
+                    //          masked by s <= l). N % 4 == 0 => no k-tile straddles N. In the W part only the diagonal tile
+                    //          (kt - N/4 == lt) needs the per-element mask; off-diagonal tiles are fully below the diagonal.
+                    %astrA = arith.muli %ltN, %i_sixteen : i64
+                    scf.for %kt = %i_zero to %n4 step %i_one : i64 {
+                      %k0 = arith.muli %kt, %i_four : i64
+                      %tb = arith.muli %kt, %astrA : i64
+                      scf.for %lt = %i_zero to %ltN step %i_one : i64 {
+                        %ltN16 = arith.muli %lt, %i_sixteen : i64
+                        %tb3 = arith.addi %tb, %ltN16 : i64
+                        scf.for %li = %i_zero to %i_four step %i_one : i64 {
+                          %lg = arith.muli %lt, %i_four : i64
+                          %lg1 = arith.addi %lg, %li : i64
+                          %lN = arith.muli %lg1, %n : i64
+                          %lNk = arith.addi %lN, %k0 : i64
+                          %li4 = arith.muli %li, %i_four : i64
+                          %r0 = arith.addi %tb3, %li4 : i64
+                      %ap0 = llvm.getelementptr %abuf[%lNk] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %apP = llvm.getelementptr %AP[%r0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %asP = llvm.getelementptr %AS[%r0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_src521 = llvm.getelementptr %ap0[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_523 = llvm.load %t_src521 : !llvm.ptr -> f32
+                      %t_b16524 = arith.mulf %t_ld_523, %f_k16 : f32
+                      %t_br525 = arith.addf %t_b16524, %f_magic : f32
+                      %t_brr526 = arith.subf %t_br525, %f_magic : f32
+                      %t_ai527 = arith.fptosi %t_brr526 : f32 to i32
+                      %t_ast528 = arith.addi %t_ai527, %c_128 : i32
+                      %t_asv529 = arith.shrsi %t_ast528, %c_sh8 : i32
+                      llvm.store %t_ai527, %apP : i32, !llvm.ptr
+                      llvm.store %t_asv529, %asP : i32, !llvm.ptr
+                      %t_src530 = llvm.getelementptr %ap0[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_532 = llvm.load %t_src530 : !llvm.ptr -> f32
+                      %t_b16533 = arith.mulf %t_ld_532, %f_k16 : f32
+                      %t_br534 = arith.addf %t_b16533, %f_magic : f32
+                      %t_brr535 = arith.subf %t_br534, %f_magic : f32
+                      %t_ai536 = arith.fptosi %t_brr535 : f32 to i32
+                      %t_ast537 = arith.addi %t_ai536, %c_128 : i32
+                      %t_asv538 = arith.shrsi %t_ast537, %c_sh8 : i32
+                      %t_dstP539 = llvm.getelementptr %apP[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS541 = llvm.getelementptr %asP[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai536, %t_dstP539 : i32, !llvm.ptr
+                      llvm.store %t_asv538, %t_dstS541 : i32, !llvm.ptr
+                      %t_src543 = llvm.getelementptr %ap0[%i_two] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_545 = llvm.load %t_src543 : !llvm.ptr -> f32
+                      %t_b16546 = arith.mulf %t_ld_545, %f_k16 : f32
+                      %t_br547 = arith.addf %t_b16546, %f_magic : f32
+                      %t_brr548 = arith.subf %t_br547, %f_magic : f32
+                      %t_ai549 = arith.fptosi %t_brr548 : f32 to i32
+                      %t_ast550 = arith.addi %t_ai549, %c_128 : i32
+                      %t_asv551 = arith.shrsi %t_ast550, %c_sh8 : i32
+                      %t_dstP552 = llvm.getelementptr %apP[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS554 = llvm.getelementptr %asP[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai549, %t_dstP552 : i32, !llvm.ptr
+                      llvm.store %t_asv551, %t_dstS554 : i32, !llvm.ptr
+                      %t_src556 = llvm.getelementptr %ap0[%i_three] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_558 = llvm.load %t_src556 : !llvm.ptr -> f32
+                      %t_b16559 = arith.mulf %t_ld_558, %f_k16 : f32
+                      %t_br560 = arith.addf %t_b16559, %f_magic : f32
+                      %t_brr561 = arith.subf %t_br560, %f_magic : f32
+                      %t_ai562 = arith.fptosi %t_brr561 : f32 to i32
+                      %t_ast563 = arith.addi %t_ai562, %c_128 : i32
+                      %t_asv564 = arith.shrsi %t_ast563, %c_sh8 : i32
+                      %t_dstP565 = llvm.getelementptr %apP[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS567 = llvm.getelementptr %asP[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai562, %t_dstP565 : i32, !llvm.ptr
+                      llvm.store %t_asv564, %t_dstS567 : i32, !llvm.ptr
+                    }
+                  }
+                }
+                    scf.for %lt = %i_zero to %ltN step %i_one : i64 {
+                      %ltN16 = arith.muli %lt, %i_sixteen : i64
+                      %lt1w = arith.addi %lt, %i_one : i64
+                      %kte = arith.addi %n4, %lt1w : i64
+                      scf.for %kt = %n4 to %kte step %i_one : i64 {
+                        %k0 = arith.muli %kt, %i_four : i64
+                        %tb = arith.muli %kt, %astrA : i64
+                        %tb3 = arith.addi %tb, %ltN16 : i64
+                        %ktN = arith.subi %kt, %n4 : i64
+                        %s0W = arith.subi %k0, %n : i64
+                        %isdiag = arith.cmpi eq, %ktN, %lt : i64
+                        scf.if %isdiag {
+                      %t_lt4569 = arith.muli %lt, %i_four : i64
+                      %t_rW570 = arith.addi %tb3, %i_zero : i64
+                      %t_lgW571 = arith.addi %t_lt4569, %i_zero : i64
+                      %t_lQ572 = arith.muli %t_lgW571, %i_sixteen : i64
+                      %t_rW573 = arith.addi %t_rW570, %i_zero : i64
+                      %t_lQs574 = arith.addi %t_lQ572, %s0W : i64
+                      %t_wpW575 = llvm.getelementptr %wbuf[%t_lQs574] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_apW577 = llvm.getelementptr %AP[%t_rW573] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_asW579 = llvm.getelementptr %AS[%t_rW573] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_src581 = llvm.getelementptr %t_wpW575[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_583 = llvm.load %t_src581 : !llvm.ptr -> f32
+                      %t_b16584 = arith.mulf %t_ld_583, %f_k16 : f32
+                      %t_br585 = arith.addf %t_b16584, %f_magic : f32
+                      %t_brr586 = arith.subf %t_br585, %f_magic : f32
+                      %t_ai587 = arith.fptosi %t_brr586 : f32 to i32
+                      %t_ast588 = arith.addi %t_ai587, %c_128 : i32
+                      %t_asv589 = arith.shrsi %t_ast588, %c_sh8 : i32
+                      llvm.store %t_ai587, %t_apW577 : i32, !llvm.ptr
+                      llvm.store %t_asv589, %t_asW579 : i32, !llvm.ptr
+                      %t_src590 = llvm.getelementptr %t_wpW575[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_592 = llvm.load %t_src590 : !llvm.ptr -> f32
+                      %t_v0593 = arith.constant 0.0 : f32
+                      %t_b16594 = arith.mulf %t_v0593, %f_k16 : f32
+                      %t_br595 = arith.addf %t_b16594, %f_magic : f32
+                      %t_brr596 = arith.subf %t_br595, %f_magic : f32
+                      %t_ai597 = arith.fptosi %t_brr596 : f32 to i32
+                      %t_ast598 = arith.addi %t_ai597, %c_128 : i32
+                      %t_asv599 = arith.shrsi %t_ast598, %c_sh8 : i32
+                      %t_dstP600 = llvm.getelementptr %t_apW577[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS602 = llvm.getelementptr %t_asW579[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai597, %t_dstP600 : i32, !llvm.ptr
+                      llvm.store %t_asv599, %t_dstS602 : i32, !llvm.ptr
+                      %t_src604 = llvm.getelementptr %t_wpW575[%i_two] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_606 = llvm.load %t_src604 : !llvm.ptr -> f32
+                      %t_v0607 = arith.constant 0.0 : f32
+                      %t_b16608 = arith.mulf %t_v0607, %f_k16 : f32
+                      %t_br609 = arith.addf %t_b16608, %f_magic : f32
+                      %t_brr610 = arith.subf %t_br609, %f_magic : f32
+                      %t_ai611 = arith.fptosi %t_brr610 : f32 to i32
+                      %t_ast612 = arith.addi %t_ai611, %c_128 : i32
+                      %t_asv613 = arith.shrsi %t_ast612, %c_sh8 : i32
+                      %t_dstP614 = llvm.getelementptr %t_apW577[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS616 = llvm.getelementptr %t_asW579[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai611, %t_dstP614 : i32, !llvm.ptr
+                      llvm.store %t_asv613, %t_dstS616 : i32, !llvm.ptr
+                      %t_src618 = llvm.getelementptr %t_wpW575[%i_three] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_620 = llvm.load %t_src618 : !llvm.ptr -> f32
+                      %t_v0621 = arith.constant 0.0 : f32
+                      %t_b16622 = arith.mulf %t_v0621, %f_k16 : f32
+                      %t_br623 = arith.addf %t_b16622, %f_magic : f32
+                      %t_brr624 = arith.subf %t_br623, %f_magic : f32
+                      %t_ai625 = arith.fptosi %t_brr624 : f32 to i32
+                      %t_ast626 = arith.addi %t_ai625, %c_128 : i32
+                      %t_asv627 = arith.shrsi %t_ast626, %c_sh8 : i32
+                      %t_dstP628 = llvm.getelementptr %t_apW577[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS630 = llvm.getelementptr %t_asW579[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai625, %t_dstP628 : i32, !llvm.ptr
+                      llvm.store %t_asv627, %t_dstS630 : i32, !llvm.ptr
+                      %t_lgW632 = arith.addi %t_lt4569, %i_one : i64
+                      %t_lQ633 = arith.muli %t_lgW632, %i_sixteen : i64
+                      %t_rW634 = arith.addi %t_rW570, %i_bo4 : i64
+                      %t_lQs635 = arith.addi %t_lQ633, %s0W : i64
+                      %t_wpW636 = llvm.getelementptr %wbuf[%t_lQs635] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_apW638 = llvm.getelementptr %AP[%t_rW634] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_asW640 = llvm.getelementptr %AS[%t_rW634] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_src642 = llvm.getelementptr %t_wpW636[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_644 = llvm.load %t_src642 : !llvm.ptr -> f32
+                      %t_b16645 = arith.mulf %t_ld_644, %f_k16 : f32
+                      %t_br646 = arith.addf %t_b16645, %f_magic : f32
+                      %t_brr647 = arith.subf %t_br646, %f_magic : f32
+                      %t_ai648 = arith.fptosi %t_brr647 : f32 to i32
+                      %t_ast649 = arith.addi %t_ai648, %c_128 : i32
+                      %t_asv650 = arith.shrsi %t_ast649, %c_sh8 : i32
+                      llvm.store %t_ai648, %t_apW638 : i32, !llvm.ptr
+                      llvm.store %t_asv650, %t_asW640 : i32, !llvm.ptr
+                      %t_src651 = llvm.getelementptr %t_wpW636[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_653 = llvm.load %t_src651 : !llvm.ptr -> f32
+                      %t_b16654 = arith.mulf %t_ld_653, %f_k16 : f32
+                      %t_br655 = arith.addf %t_b16654, %f_magic : f32
+                      %t_brr656 = arith.subf %t_br655, %f_magic : f32
+                      %t_ai657 = arith.fptosi %t_brr656 : f32 to i32
+                      %t_ast658 = arith.addi %t_ai657, %c_128 : i32
+                      %t_asv659 = arith.shrsi %t_ast658, %c_sh8 : i32
+                      %t_dstP660 = llvm.getelementptr %t_apW638[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS662 = llvm.getelementptr %t_asW640[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai657, %t_dstP660 : i32, !llvm.ptr
+                      llvm.store %t_asv659, %t_dstS662 : i32, !llvm.ptr
+                      %t_src664 = llvm.getelementptr %t_wpW636[%i_two] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_666 = llvm.load %t_src664 : !llvm.ptr -> f32
+                      %t_v0667 = arith.constant 0.0 : f32
+                      %t_b16668 = arith.mulf %t_v0667, %f_k16 : f32
+                      %t_br669 = arith.addf %t_b16668, %f_magic : f32
+                      %t_brr670 = arith.subf %t_br669, %f_magic : f32
+                      %t_ai671 = arith.fptosi %t_brr670 : f32 to i32
+                      %t_ast672 = arith.addi %t_ai671, %c_128 : i32
+                      %t_asv673 = arith.shrsi %t_ast672, %c_sh8 : i32
+                      %t_dstP674 = llvm.getelementptr %t_apW638[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS676 = llvm.getelementptr %t_asW640[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai671, %t_dstP674 : i32, !llvm.ptr
+                      llvm.store %t_asv673, %t_dstS676 : i32, !llvm.ptr
+                      %t_src678 = llvm.getelementptr %t_wpW636[%i_three] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_680 = llvm.load %t_src678 : !llvm.ptr -> f32
+                      %t_v0681 = arith.constant 0.0 : f32
+                      %t_b16682 = arith.mulf %t_v0681, %f_k16 : f32
+                      %t_br683 = arith.addf %t_b16682, %f_magic : f32
+                      %t_brr684 = arith.subf %t_br683, %f_magic : f32
+                      %t_ai685 = arith.fptosi %t_brr684 : f32 to i32
+                      %t_ast686 = arith.addi %t_ai685, %c_128 : i32
+                      %t_asv687 = arith.shrsi %t_ast686, %c_sh8 : i32
+                      %t_dstP688 = llvm.getelementptr %t_apW638[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS690 = llvm.getelementptr %t_asW640[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai685, %t_dstP688 : i32, !llvm.ptr
+                      llvm.store %t_asv687, %t_dstS690 : i32, !llvm.ptr
+                      %t_lgW692 = arith.addi %t_lt4569, %i_two : i64
+                      %t_lQ693 = arith.muli %t_lgW692, %i_sixteen : i64
+                      %t_rW694 = arith.addi %t_rW570, %i_bo8 : i64
+                      %t_lQs695 = arith.addi %t_lQ693, %s0W : i64
+                      %t_wpW696 = llvm.getelementptr %wbuf[%t_lQs695] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_apW698 = llvm.getelementptr %AP[%t_rW694] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_asW700 = llvm.getelementptr %AS[%t_rW694] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_src702 = llvm.getelementptr %t_wpW696[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_704 = llvm.load %t_src702 : !llvm.ptr -> f32
+                      %t_b16705 = arith.mulf %t_ld_704, %f_k16 : f32
+                      %t_br706 = arith.addf %t_b16705, %f_magic : f32
+                      %t_brr707 = arith.subf %t_br706, %f_magic : f32
+                      %t_ai708 = arith.fptosi %t_brr707 : f32 to i32
+                      %t_ast709 = arith.addi %t_ai708, %c_128 : i32
+                      %t_asv710 = arith.shrsi %t_ast709, %c_sh8 : i32
+                      llvm.store %t_ai708, %t_apW698 : i32, !llvm.ptr
+                      llvm.store %t_asv710, %t_asW700 : i32, !llvm.ptr
+                      %t_src711 = llvm.getelementptr %t_wpW696[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_713 = llvm.load %t_src711 : !llvm.ptr -> f32
+                      %t_b16714 = arith.mulf %t_ld_713, %f_k16 : f32
+                      %t_br715 = arith.addf %t_b16714, %f_magic : f32
+                      %t_brr716 = arith.subf %t_br715, %f_magic : f32
+                      %t_ai717 = arith.fptosi %t_brr716 : f32 to i32
+                      %t_ast718 = arith.addi %t_ai717, %c_128 : i32
+                      %t_asv719 = arith.shrsi %t_ast718, %c_sh8 : i32
+                      %t_dstP720 = llvm.getelementptr %t_apW698[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS722 = llvm.getelementptr %t_asW700[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai717, %t_dstP720 : i32, !llvm.ptr
+                      llvm.store %t_asv719, %t_dstS722 : i32, !llvm.ptr
+                      %t_src724 = llvm.getelementptr %t_wpW696[%i_two] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_726 = llvm.load %t_src724 : !llvm.ptr -> f32
+                      %t_b16727 = arith.mulf %t_ld_726, %f_k16 : f32
+                      %t_br728 = arith.addf %t_b16727, %f_magic : f32
+                      %t_brr729 = arith.subf %t_br728, %f_magic : f32
+                      %t_ai730 = arith.fptosi %t_brr729 : f32 to i32
+                      %t_ast731 = arith.addi %t_ai730, %c_128 : i32
+                      %t_asv732 = arith.shrsi %t_ast731, %c_sh8 : i32
+                      %t_dstP733 = llvm.getelementptr %t_apW698[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS735 = llvm.getelementptr %t_asW700[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai730, %t_dstP733 : i32, !llvm.ptr
+                      llvm.store %t_asv732, %t_dstS735 : i32, !llvm.ptr
+                      %t_src737 = llvm.getelementptr %t_wpW696[%i_three] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_739 = llvm.load %t_src737 : !llvm.ptr -> f32
+                      %t_v0740 = arith.constant 0.0 : f32
+                      %t_b16741 = arith.mulf %t_v0740, %f_k16 : f32
+                      %t_br742 = arith.addf %t_b16741, %f_magic : f32
+                      %t_brr743 = arith.subf %t_br742, %f_magic : f32
+                      %t_ai744 = arith.fptosi %t_brr743 : f32 to i32
+                      %t_ast745 = arith.addi %t_ai744, %c_128 : i32
+                      %t_asv746 = arith.shrsi %t_ast745, %c_sh8 : i32
+                      %t_dstP747 = llvm.getelementptr %t_apW698[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS749 = llvm.getelementptr %t_asW700[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai744, %t_dstP747 : i32, !llvm.ptr
+                      llvm.store %t_asv746, %t_dstS749 : i32, !llvm.ptr
+                      %t_lgW751 = arith.addi %t_lt4569, %i_three : i64
+                      %t_lQ752 = arith.muli %t_lgW751, %i_sixteen : i64
+                      %t_rW753 = arith.addi %t_rW570, %i_bo12 : i64
+                      %t_lQs754 = arith.addi %t_lQ752, %s0W : i64
+                      %t_wpW755 = llvm.getelementptr %wbuf[%t_lQs754] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_apW757 = llvm.getelementptr %AP[%t_rW753] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_asW759 = llvm.getelementptr %AS[%t_rW753] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_src761 = llvm.getelementptr %t_wpW755[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_763 = llvm.load %t_src761 : !llvm.ptr -> f32
+                      %t_b16764 = arith.mulf %t_ld_763, %f_k16 : f32
+                      %t_br765 = arith.addf %t_b16764, %f_magic : f32
+                      %t_brr766 = arith.subf %t_br765, %f_magic : f32
+                      %t_ai767 = arith.fptosi %t_brr766 : f32 to i32
+                      %t_ast768 = arith.addi %t_ai767, %c_128 : i32
+                      %t_asv769 = arith.shrsi %t_ast768, %c_sh8 : i32
+                      llvm.store %t_ai767, %t_apW757 : i32, !llvm.ptr
+                      llvm.store %t_asv769, %t_asW759 : i32, !llvm.ptr
+                      %t_src770 = llvm.getelementptr %t_wpW755[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_772 = llvm.load %t_src770 : !llvm.ptr -> f32
+                      %t_b16773 = arith.mulf %t_ld_772, %f_k16 : f32
+                      %t_br774 = arith.addf %t_b16773, %f_magic : f32
+                      %t_brr775 = arith.subf %t_br774, %f_magic : f32
+                      %t_ai776 = arith.fptosi %t_brr775 : f32 to i32
+                      %t_ast777 = arith.addi %t_ai776, %c_128 : i32
+                      %t_asv778 = arith.shrsi %t_ast777, %c_sh8 : i32
+                      %t_dstP779 = llvm.getelementptr %t_apW757[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS781 = llvm.getelementptr %t_asW759[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai776, %t_dstP779 : i32, !llvm.ptr
+                      llvm.store %t_asv778, %t_dstS781 : i32, !llvm.ptr
+                      %t_src783 = llvm.getelementptr %t_wpW755[%i_two] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_785 = llvm.load %t_src783 : !llvm.ptr -> f32
+                      %t_b16786 = arith.mulf %t_ld_785, %f_k16 : f32
+                      %t_br787 = arith.addf %t_b16786, %f_magic : f32
+                      %t_brr788 = arith.subf %t_br787, %f_magic : f32
+                      %t_ai789 = arith.fptosi %t_brr788 : f32 to i32
+                      %t_ast790 = arith.addi %t_ai789, %c_128 : i32
+                      %t_asv791 = arith.shrsi %t_ast790, %c_sh8 : i32
+                      %t_dstP792 = llvm.getelementptr %t_apW757[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS794 = llvm.getelementptr %t_asW759[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai789, %t_dstP792 : i32, !llvm.ptr
+                      llvm.store %t_asv791, %t_dstS794 : i32, !llvm.ptr
+                      %t_src796 = llvm.getelementptr %t_wpW755[%i_three] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_798 = llvm.load %t_src796 : !llvm.ptr -> f32
+                      %t_b16799 = arith.mulf %t_ld_798, %f_k16 : f32
+                      %t_br800 = arith.addf %t_b16799, %f_magic : f32
+                      %t_brr801 = arith.subf %t_br800, %f_magic : f32
+                      %t_ai802 = arith.fptosi %t_brr801 : f32 to i32
+                      %t_ast803 = arith.addi %t_ai802, %c_128 : i32
+                      %t_asv804 = arith.shrsi %t_ast803, %c_sh8 : i32
+                      %t_dstP805 = llvm.getelementptr %t_apW757[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS807 = llvm.getelementptr %t_asW759[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai802, %t_dstP805 : i32, !llvm.ptr
+                      llvm.store %t_asv804, %t_dstS807 : i32, !llvm.ptr
+                    } else {
+                      %t_lt4809 = arith.muli %lt, %i_four : i64
+                      %t_rW810 = arith.addi %tb3, %i_zero : i64
+                      %t_lgW811 = arith.addi %t_lt4809, %i_zero : i64
+                      %t_lQ812 = arith.muli %t_lgW811, %i_sixteen : i64
+                      %t_rW813 = arith.addi %t_rW810, %i_zero : i64
+                      %t_lQs814 = arith.addi %t_lQ812, %s0W : i64
+                      %t_wpW815 = llvm.getelementptr %wbuf[%t_lQs814] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_apW817 = llvm.getelementptr %AP[%t_rW813] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_asW819 = llvm.getelementptr %AS[%t_rW813] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_src821 = llvm.getelementptr %t_wpW815[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_823 = llvm.load %t_src821 : !llvm.ptr -> f32
+                      %t_b16824 = arith.mulf %t_ld_823, %f_k16 : f32
+                      %t_br825 = arith.addf %t_b16824, %f_magic : f32
+                      %t_brr826 = arith.subf %t_br825, %f_magic : f32
+                      %t_ai827 = arith.fptosi %t_brr826 : f32 to i32
+                      %t_ast828 = arith.addi %t_ai827, %c_128 : i32
+                      %t_asv829 = arith.shrsi %t_ast828, %c_sh8 : i32
+                      llvm.store %t_ai827, %t_apW817 : i32, !llvm.ptr
+                      llvm.store %t_asv829, %t_asW819 : i32, !llvm.ptr
+                      %t_src830 = llvm.getelementptr %t_wpW815[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_832 = llvm.load %t_src830 : !llvm.ptr -> f32
+                      %t_b16833 = arith.mulf %t_ld_832, %f_k16 : f32
+                      %t_br834 = arith.addf %t_b16833, %f_magic : f32
+                      %t_brr835 = arith.subf %t_br834, %f_magic : f32
+                      %t_ai836 = arith.fptosi %t_brr835 : f32 to i32
+                      %t_ast837 = arith.addi %t_ai836, %c_128 : i32
+                      %t_asv838 = arith.shrsi %t_ast837, %c_sh8 : i32
+                      %t_dstP839 = llvm.getelementptr %t_apW817[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS841 = llvm.getelementptr %t_asW819[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai836, %t_dstP839 : i32, !llvm.ptr
+                      llvm.store %t_asv838, %t_dstS841 : i32, !llvm.ptr
+                      %t_src843 = llvm.getelementptr %t_wpW815[%i_two] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_845 = llvm.load %t_src843 : !llvm.ptr -> f32
+                      %t_b16846 = arith.mulf %t_ld_845, %f_k16 : f32
+                      %t_br847 = arith.addf %t_b16846, %f_magic : f32
+                      %t_brr848 = arith.subf %t_br847, %f_magic : f32
+                      %t_ai849 = arith.fptosi %t_brr848 : f32 to i32
+                      %t_ast850 = arith.addi %t_ai849, %c_128 : i32
+                      %t_asv851 = arith.shrsi %t_ast850, %c_sh8 : i32
+                      %t_dstP852 = llvm.getelementptr %t_apW817[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS854 = llvm.getelementptr %t_asW819[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai849, %t_dstP852 : i32, !llvm.ptr
+                      llvm.store %t_asv851, %t_dstS854 : i32, !llvm.ptr
+                      %t_src856 = llvm.getelementptr %t_wpW815[%i_three] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_858 = llvm.load %t_src856 : !llvm.ptr -> f32
+                      %t_b16859 = arith.mulf %t_ld_858, %f_k16 : f32
+                      %t_br860 = arith.addf %t_b16859, %f_magic : f32
+                      %t_brr861 = arith.subf %t_br860, %f_magic : f32
+                      %t_ai862 = arith.fptosi %t_brr861 : f32 to i32
+                      %t_ast863 = arith.addi %t_ai862, %c_128 : i32
+                      %t_asv864 = arith.shrsi %t_ast863, %c_sh8 : i32
+                      %t_dstP865 = llvm.getelementptr %t_apW817[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS867 = llvm.getelementptr %t_asW819[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai862, %t_dstP865 : i32, !llvm.ptr
+                      llvm.store %t_asv864, %t_dstS867 : i32, !llvm.ptr
+                      %t_lgW869 = arith.addi %t_lt4809, %i_one : i64
+                      %t_lQ870 = arith.muli %t_lgW869, %i_sixteen : i64
+                      %t_rW871 = arith.addi %t_rW810, %i_bo4 : i64
+                      %t_lQs872 = arith.addi %t_lQ870, %s0W : i64
+                      %t_wpW873 = llvm.getelementptr %wbuf[%t_lQs872] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_apW875 = llvm.getelementptr %AP[%t_rW871] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_asW877 = llvm.getelementptr %AS[%t_rW871] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_src879 = llvm.getelementptr %t_wpW873[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_881 = llvm.load %t_src879 : !llvm.ptr -> f32
+                      %t_b16882 = arith.mulf %t_ld_881, %f_k16 : f32
+                      %t_br883 = arith.addf %t_b16882, %f_magic : f32
+                      %t_brr884 = arith.subf %t_br883, %f_magic : f32
+                      %t_ai885 = arith.fptosi %t_brr884 : f32 to i32
+                      %t_ast886 = arith.addi %t_ai885, %c_128 : i32
+                      %t_asv887 = arith.shrsi %t_ast886, %c_sh8 : i32
+                      llvm.store %t_ai885, %t_apW875 : i32, !llvm.ptr
+                      llvm.store %t_asv887, %t_asW877 : i32, !llvm.ptr
+                      %t_src888 = llvm.getelementptr %t_wpW873[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_890 = llvm.load %t_src888 : !llvm.ptr -> f32
+                      %t_b16891 = arith.mulf %t_ld_890, %f_k16 : f32
+                      %t_br892 = arith.addf %t_b16891, %f_magic : f32
+                      %t_brr893 = arith.subf %t_br892, %f_magic : f32
+                      %t_ai894 = arith.fptosi %t_brr893 : f32 to i32
+                      %t_ast895 = arith.addi %t_ai894, %c_128 : i32
+                      %t_asv896 = arith.shrsi %t_ast895, %c_sh8 : i32
+                      %t_dstP897 = llvm.getelementptr %t_apW875[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS899 = llvm.getelementptr %t_asW877[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai894, %t_dstP897 : i32, !llvm.ptr
+                      llvm.store %t_asv896, %t_dstS899 : i32, !llvm.ptr
+                      %t_src901 = llvm.getelementptr %t_wpW873[%i_two] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_903 = llvm.load %t_src901 : !llvm.ptr -> f32
+                      %t_b16904 = arith.mulf %t_ld_903, %f_k16 : f32
+                      %t_br905 = arith.addf %t_b16904, %f_magic : f32
+                      %t_brr906 = arith.subf %t_br905, %f_magic : f32
+                      %t_ai907 = arith.fptosi %t_brr906 : f32 to i32
+                      %t_ast908 = arith.addi %t_ai907, %c_128 : i32
+                      %t_asv909 = arith.shrsi %t_ast908, %c_sh8 : i32
+                      %t_dstP910 = llvm.getelementptr %t_apW875[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS912 = llvm.getelementptr %t_asW877[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai907, %t_dstP910 : i32, !llvm.ptr
+                      llvm.store %t_asv909, %t_dstS912 : i32, !llvm.ptr
+                      %t_src914 = llvm.getelementptr %t_wpW873[%i_three] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_916 = llvm.load %t_src914 : !llvm.ptr -> f32
+                      %t_b16917 = arith.mulf %t_ld_916, %f_k16 : f32
+                      %t_br918 = arith.addf %t_b16917, %f_magic : f32
+                      %t_brr919 = arith.subf %t_br918, %f_magic : f32
+                      %t_ai920 = arith.fptosi %t_brr919 : f32 to i32
+                      %t_ast921 = arith.addi %t_ai920, %c_128 : i32
+                      %t_asv922 = arith.shrsi %t_ast921, %c_sh8 : i32
+                      %t_dstP923 = llvm.getelementptr %t_apW875[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS925 = llvm.getelementptr %t_asW877[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai920, %t_dstP923 : i32, !llvm.ptr
+                      llvm.store %t_asv922, %t_dstS925 : i32, !llvm.ptr
+                      %t_lgW927 = arith.addi %t_lt4809, %i_two : i64
+                      %t_lQ928 = arith.muli %t_lgW927, %i_sixteen : i64
+                      %t_rW929 = arith.addi %t_rW810, %i_bo8 : i64
+                      %t_lQs930 = arith.addi %t_lQ928, %s0W : i64
+                      %t_wpW931 = llvm.getelementptr %wbuf[%t_lQs930] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_apW933 = llvm.getelementptr %AP[%t_rW929] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_asW935 = llvm.getelementptr %AS[%t_rW929] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_src937 = llvm.getelementptr %t_wpW931[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_939 = llvm.load %t_src937 : !llvm.ptr -> f32
+                      %t_b16940 = arith.mulf %t_ld_939, %f_k16 : f32
+                      %t_br941 = arith.addf %t_b16940, %f_magic : f32
+                      %t_brr942 = arith.subf %t_br941, %f_magic : f32
+                      %t_ai943 = arith.fptosi %t_brr942 : f32 to i32
+                      %t_ast944 = arith.addi %t_ai943, %c_128 : i32
+                      %t_asv945 = arith.shrsi %t_ast944, %c_sh8 : i32
+                      llvm.store %t_ai943, %t_apW933 : i32, !llvm.ptr
+                      llvm.store %t_asv945, %t_asW935 : i32, !llvm.ptr
+                      %t_src946 = llvm.getelementptr %t_wpW931[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_948 = llvm.load %t_src946 : !llvm.ptr -> f32
+                      %t_b16949 = arith.mulf %t_ld_948, %f_k16 : f32
+                      %t_br950 = arith.addf %t_b16949, %f_magic : f32
+                      %t_brr951 = arith.subf %t_br950, %f_magic : f32
+                      %t_ai952 = arith.fptosi %t_brr951 : f32 to i32
+                      %t_ast953 = arith.addi %t_ai952, %c_128 : i32
+                      %t_asv954 = arith.shrsi %t_ast953, %c_sh8 : i32
+                      %t_dstP955 = llvm.getelementptr %t_apW933[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS957 = llvm.getelementptr %t_asW935[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai952, %t_dstP955 : i32, !llvm.ptr
+                      llvm.store %t_asv954, %t_dstS957 : i32, !llvm.ptr
+                      %t_src959 = llvm.getelementptr %t_wpW931[%i_two] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_961 = llvm.load %t_src959 : !llvm.ptr -> f32
+                      %t_b16962 = arith.mulf %t_ld_961, %f_k16 : f32
+                      %t_br963 = arith.addf %t_b16962, %f_magic : f32
+                      %t_brr964 = arith.subf %t_br963, %f_magic : f32
+                      %t_ai965 = arith.fptosi %t_brr964 : f32 to i32
+                      %t_ast966 = arith.addi %t_ai965, %c_128 : i32
+                      %t_asv967 = arith.shrsi %t_ast966, %c_sh8 : i32
+                      %t_dstP968 = llvm.getelementptr %t_apW933[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS970 = llvm.getelementptr %t_asW935[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai965, %t_dstP968 : i32, !llvm.ptr
+                      llvm.store %t_asv967, %t_dstS970 : i32, !llvm.ptr
+                      %t_src972 = llvm.getelementptr %t_wpW931[%i_three] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_974 = llvm.load %t_src972 : !llvm.ptr -> f32
+                      %t_b16975 = arith.mulf %t_ld_974, %f_k16 : f32
+                      %t_br976 = arith.addf %t_b16975, %f_magic : f32
+                      %t_brr977 = arith.subf %t_br976, %f_magic : f32
+                      %t_ai978 = arith.fptosi %t_brr977 : f32 to i32
+                      %t_ast979 = arith.addi %t_ai978, %c_128 : i32
+                      %t_asv980 = arith.shrsi %t_ast979, %c_sh8 : i32
+                      %t_dstP981 = llvm.getelementptr %t_apW933[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS983 = llvm.getelementptr %t_asW935[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai978, %t_dstP981 : i32, !llvm.ptr
+                      llvm.store %t_asv980, %t_dstS983 : i32, !llvm.ptr
+                      %t_lgW985 = arith.addi %t_lt4809, %i_three : i64
+                      %t_lQ986 = arith.muli %t_lgW985, %i_sixteen : i64
+                      %t_rW987 = arith.addi %t_rW810, %i_bo12 : i64
+                      %t_lQs988 = arith.addi %t_lQ986, %s0W : i64
+                      %t_wpW989 = llvm.getelementptr %wbuf[%t_lQs988] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_apW991 = llvm.getelementptr %AP[%t_rW987] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_asW993 = llvm.getelementptr %AS[%t_rW987] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %t_src995 = llvm.getelementptr %t_wpW989[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_997 = llvm.load %t_src995 : !llvm.ptr -> f32
+                      %t_b16998 = arith.mulf %t_ld_997, %f_k16 : f32
+                      %t_br999 = arith.addf %t_b16998, %f_magic : f32
+                      %t_brr1000 = arith.subf %t_br999, %f_magic : f32
+                      %t_ai1001 = arith.fptosi %t_brr1000 : f32 to i32
+                      %t_ast1002 = arith.addi %t_ai1001, %c_128 : i32
+                      %t_asv1003 = arith.shrsi %t_ast1002, %c_sh8 : i32
+                      llvm.store %t_ai1001, %t_apW991 : i32, !llvm.ptr
+                      llvm.store %t_asv1003, %t_asW993 : i32, !llvm.ptr
+                      %t_src1004 = llvm.getelementptr %t_wpW989[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_1006 = llvm.load %t_src1004 : !llvm.ptr -> f32
+                      %t_b161007 = arith.mulf %t_ld_1006, %f_k16 : f32
+                      %t_br1008 = arith.addf %t_b161007, %f_magic : f32
+                      %t_brr1009 = arith.subf %t_br1008, %f_magic : f32
+                      %t_ai1010 = arith.fptosi %t_brr1009 : f32 to i32
+                      %t_ast1011 = arith.addi %t_ai1010, %c_128 : i32
+                      %t_asv1012 = arith.shrsi %t_ast1011, %c_sh8 : i32
+                      %t_dstP1013 = llvm.getelementptr %t_apW991[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS1015 = llvm.getelementptr %t_asW993[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai1010, %t_dstP1013 : i32, !llvm.ptr
+                      llvm.store %t_asv1012, %t_dstS1015 : i32, !llvm.ptr
+                      %t_src1017 = llvm.getelementptr %t_wpW989[%i_two] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_1019 = llvm.load %t_src1017 : !llvm.ptr -> f32
+                      %t_b161020 = arith.mulf %t_ld_1019, %f_k16 : f32
+                      %t_br1021 = arith.addf %t_b161020, %f_magic : f32
+                      %t_brr1022 = arith.subf %t_br1021, %f_magic : f32
+                      %t_ai1023 = arith.fptosi %t_brr1022 : f32 to i32
+                      %t_ast1024 = arith.addi %t_ai1023, %c_128 : i32
+                      %t_asv1025 = arith.shrsi %t_ast1024, %c_sh8 : i32
+                      %t_dstP1026 = llvm.getelementptr %t_apW991[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS1028 = llvm.getelementptr %t_asW993[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai1023, %t_dstP1026 : i32, !llvm.ptr
+                      llvm.store %t_asv1025, %t_dstS1028 : i32, !llvm.ptr
+                      %t_src1030 = llvm.getelementptr %t_wpW989[%i_three] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_ld_1032 = llvm.load %t_src1030 : !llvm.ptr -> f32
+                      %t_b161033 = arith.mulf %t_ld_1032, %f_k16 : f32
+                      %t_br1034 = arith.addf %t_b161033, %f_magic : f32
+                      %t_brr1035 = arith.subf %t_br1034, %f_magic : f32
+                      %t_ai1036 = arith.fptosi %t_brr1035 : f32 to i32
+                      %t_ast1037 = arith.addi %t_ai1036, %c_128 : i32
+                      %t_asv1038 = arith.shrsi %t_ast1037, %c_sh8 : i32
+                      %t_dstP1039 = llvm.getelementptr %t_apW991[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %t_dstS1041 = llvm.getelementptr %t_asW993[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      llvm.store %t_ai1036, %t_dstP1039 : i32, !llvm.ptr
+                      llvm.store %t_asv1038, %t_dstS1041 : i32, !llvm.ptr
                     }
                   }
                 }
@@ -847,230 +1262,230 @@ module {
                     %ob1 = arith.addi %ob0h, %hi : i64
                     %ob2 = arith.muli %ob1, %p : i64
                     %ob3 = arith.addi %ob2, %pbase : i64
-                    %t_gp548 = llvm.getelementptr %S1[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp550 = llvm.getelementptr %S2[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp552 = llvm.getelementptr %out[%ob3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_554 = llvm.load %t_gp548 : !llvm.ptr -> i32
-                    %t_ld_555 = llvm.load %t_gp550 : !llvm.ptr -> i32
-                    %t_ps8556 = arith.shrui %t_ld_554, %c_sh8 : i32
-                    %t_e1557 = arith.subi %t_ld_555, %t_ps8556 : i32
-                    %t_e2558 = arith.addi %t_e1557, %c_half_u : i32
-                    %t_nv559 = arith.shrsi %t_e2558, %c_sh24 : i32
-                    %t_pf560 = arith.uitofp %t_ld_554 : i32 to f32
-                    %t_ff561 = arith.mulf %t_pf560, %f_neg32 : f32
-                    %t_nf562 = arith.sitofp %t_nv559 : i32 to f32
-                    %t_ov563 = arith.addf %t_nf562, %t_ff561 : f32
-                    llvm.store %t_ov563, %t_gp552 : f32, !llvm.ptr
-                    %t_gp564 = llvm.getelementptr %t_gp548[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp566 = llvm.getelementptr %t_gp550[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp568 = llvm.getelementptr %t_gp552[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_570 = llvm.load %t_gp564 : !llvm.ptr -> i32
-                    %t_ld_571 = llvm.load %t_gp566 : !llvm.ptr -> i32
-                    %t_ps8572 = arith.shrui %t_ld_570, %c_sh8 : i32
-                    %t_e1573 = arith.subi %t_ld_571, %t_ps8572 : i32
-                    %t_e2574 = arith.addi %t_e1573, %c_half_u : i32
-                    %t_nv575 = arith.shrsi %t_e2574, %c_sh24 : i32
-                    %t_pf576 = arith.uitofp %t_ld_570 : i32 to f32
-                    %t_ff577 = arith.mulf %t_pf576, %f_neg32 : f32
-                    %t_nf578 = arith.sitofp %t_nv575 : i32 to f32
-                    %t_ov579 = arith.addf %t_nf578, %t_ff577 : f32
-                    llvm.store %t_ov579, %t_gp568 : f32, !llvm.ptr
-                    %t_gp580 = llvm.getelementptr %t_gp564[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp582 = llvm.getelementptr %t_gp566[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp584 = llvm.getelementptr %t_gp568[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_586 = llvm.load %t_gp580 : !llvm.ptr -> i32
-                    %t_ld_587 = llvm.load %t_gp582 : !llvm.ptr -> i32
-                    %t_ps8588 = arith.shrui %t_ld_586, %c_sh8 : i32
-                    %t_e1589 = arith.subi %t_ld_587, %t_ps8588 : i32
-                    %t_e2590 = arith.addi %t_e1589, %c_half_u : i32
-                    %t_nv591 = arith.shrsi %t_e2590, %c_sh24 : i32
-                    %t_pf592 = arith.uitofp %t_ld_586 : i32 to f32
-                    %t_ff593 = arith.mulf %t_pf592, %f_neg32 : f32
-                    %t_nf594 = arith.sitofp %t_nv591 : i32 to f32
-                    %t_ov595 = arith.addf %t_nf594, %t_ff593 : f32
-                    llvm.store %t_ov595, %t_gp584 : f32, !llvm.ptr
-                    %t_gp596 = llvm.getelementptr %t_gp580[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp598 = llvm.getelementptr %t_gp582[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp600 = llvm.getelementptr %t_gp584[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_602 = llvm.load %t_gp596 : !llvm.ptr -> i32
-                    %t_ld_603 = llvm.load %t_gp598 : !llvm.ptr -> i32
-                    %t_ps8604 = arith.shrui %t_ld_602, %c_sh8 : i32
-                    %t_e1605 = arith.subi %t_ld_603, %t_ps8604 : i32
-                    %t_e2606 = arith.addi %t_e1605, %c_half_u : i32
-                    %t_nv607 = arith.shrsi %t_e2606, %c_sh24 : i32
-                    %t_pf608 = arith.uitofp %t_ld_602 : i32 to f32
-                    %t_ff609 = arith.mulf %t_pf608, %f_neg32 : f32
-                    %t_nf610 = arith.sitofp %t_nv607 : i32 to f32
-                    %t_ov611 = arith.addf %t_nf610, %t_ff609 : f32
-                    llvm.store %t_ov611, %t_gp600 : f32, !llvm.ptr
-                    %t_gp612 = llvm.getelementptr %t_gp596[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp614 = llvm.getelementptr %t_gp598[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp616 = llvm.getelementptr %t_gp600[%HPm3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_618 = llvm.load %t_gp612 : !llvm.ptr -> i32
-                    %t_ld_619 = llvm.load %t_gp614 : !llvm.ptr -> i32
-                    %t_ps8620 = arith.shrui %t_ld_618, %c_sh8 : i32
-                    %t_e1621 = arith.subi %t_ld_619, %t_ps8620 : i32
-                    %t_e2622 = arith.addi %t_e1621, %c_half_u : i32
-                    %t_nv623 = arith.shrsi %t_e2622, %c_sh24 : i32
-                    %t_pf624 = arith.uitofp %t_ld_618 : i32 to f32
-                    %t_ff625 = arith.mulf %t_pf624, %f_neg32 : f32
-                    %t_nf626 = arith.sitofp %t_nv623 : i32 to f32
-                    %t_ov627 = arith.addf %t_nf626, %t_ff625 : f32
-                    llvm.store %t_ov627, %t_gp616 : f32, !llvm.ptr
-                    %t_gp628 = llvm.getelementptr %t_gp612[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp630 = llvm.getelementptr %t_gp614[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp632 = llvm.getelementptr %t_gp616[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_634 = llvm.load %t_gp628 : !llvm.ptr -> i32
-                    %t_ld_635 = llvm.load %t_gp630 : !llvm.ptr -> i32
-                    %t_ps8636 = arith.shrui %t_ld_634, %c_sh8 : i32
-                    %t_e1637 = arith.subi %t_ld_635, %t_ps8636 : i32
-                    %t_e2638 = arith.addi %t_e1637, %c_half_u : i32
-                    %t_nv639 = arith.shrsi %t_e2638, %c_sh24 : i32
-                    %t_pf640 = arith.uitofp %t_ld_634 : i32 to f32
-                    %t_ff641 = arith.mulf %t_pf640, %f_neg32 : f32
-                    %t_nf642 = arith.sitofp %t_nv639 : i32 to f32
-                    %t_ov643 = arith.addf %t_nf642, %t_ff641 : f32
-                    llvm.store %t_ov643, %t_gp632 : f32, !llvm.ptr
-                    %t_gp644 = llvm.getelementptr %t_gp628[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp646 = llvm.getelementptr %t_gp630[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp648 = llvm.getelementptr %t_gp632[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_650 = llvm.load %t_gp644 : !llvm.ptr -> i32
-                    %t_ld_651 = llvm.load %t_gp646 : !llvm.ptr -> i32
-                    %t_ps8652 = arith.shrui %t_ld_650, %c_sh8 : i32
-                    %t_e1653 = arith.subi %t_ld_651, %t_ps8652 : i32
-                    %t_e2654 = arith.addi %t_e1653, %c_half_u : i32
-                    %t_nv655 = arith.shrsi %t_e2654, %c_sh24 : i32
-                    %t_pf656 = arith.uitofp %t_ld_650 : i32 to f32
-                    %t_ff657 = arith.mulf %t_pf656, %f_neg32 : f32
-                    %t_nf658 = arith.sitofp %t_nv655 : i32 to f32
-                    %t_ov659 = arith.addf %t_nf658, %t_ff657 : f32
-                    llvm.store %t_ov659, %t_gp648 : f32, !llvm.ptr
-                    %t_gp660 = llvm.getelementptr %t_gp644[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp662 = llvm.getelementptr %t_gp646[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp664 = llvm.getelementptr %t_gp648[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_666 = llvm.load %t_gp660 : !llvm.ptr -> i32
-                    %t_ld_667 = llvm.load %t_gp662 : !llvm.ptr -> i32
-                    %t_ps8668 = arith.shrui %t_ld_666, %c_sh8 : i32
-                    %t_e1669 = arith.subi %t_ld_667, %t_ps8668 : i32
-                    %t_e2670 = arith.addi %t_e1669, %c_half_u : i32
-                    %t_nv671 = arith.shrsi %t_e2670, %c_sh24 : i32
-                    %t_pf672 = arith.uitofp %t_ld_666 : i32 to f32
-                    %t_ff673 = arith.mulf %t_pf672, %f_neg32 : f32
-                    %t_nf674 = arith.sitofp %t_nv671 : i32 to f32
-                    %t_ov675 = arith.addf %t_nf674, %t_ff673 : f32
-                    llvm.store %t_ov675, %t_gp664 : f32, !llvm.ptr
-                    %t_gp676 = llvm.getelementptr %t_gp660[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp678 = llvm.getelementptr %t_gp662[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp680 = llvm.getelementptr %t_gp664[%HPm3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_682 = llvm.load %t_gp676 : !llvm.ptr -> i32
-                    %t_ld_683 = llvm.load %t_gp678 : !llvm.ptr -> i32
-                    %t_ps8684 = arith.shrui %t_ld_682, %c_sh8 : i32
-                    %t_e1685 = arith.subi %t_ld_683, %t_ps8684 : i32
-                    %t_e2686 = arith.addi %t_e1685, %c_half_u : i32
-                    %t_nv687 = arith.shrsi %t_e2686, %c_sh24 : i32
-                    %t_pf688 = arith.uitofp %t_ld_682 : i32 to f32
-                    %t_ff689 = arith.mulf %t_pf688, %f_neg32 : f32
-                    %t_nf690 = arith.sitofp %t_nv687 : i32 to f32
-                    %t_ov691 = arith.addf %t_nf690, %t_ff689 : f32
-                    llvm.store %t_ov691, %t_gp680 : f32, !llvm.ptr
-                    %t_gp692 = llvm.getelementptr %t_gp676[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp694 = llvm.getelementptr %t_gp678[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp696 = llvm.getelementptr %t_gp680[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_698 = llvm.load %t_gp692 : !llvm.ptr -> i32
-                    %t_ld_699 = llvm.load %t_gp694 : !llvm.ptr -> i32
-                    %t_ps8700 = arith.shrui %t_ld_698, %c_sh8 : i32
-                    %t_e1701 = arith.subi %t_ld_699, %t_ps8700 : i32
-                    %t_e2702 = arith.addi %t_e1701, %c_half_u : i32
-                    %t_nv703 = arith.shrsi %t_e2702, %c_sh24 : i32
-                    %t_pf704 = arith.uitofp %t_ld_698 : i32 to f32
-                    %t_ff705 = arith.mulf %t_pf704, %f_neg32 : f32
-                    %t_nf706 = arith.sitofp %t_nv703 : i32 to f32
-                    %t_ov707 = arith.addf %t_nf706, %t_ff705 : f32
-                    llvm.store %t_ov707, %t_gp696 : f32, !llvm.ptr
-                    %t_gp708 = llvm.getelementptr %t_gp692[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp710 = llvm.getelementptr %t_gp694[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp712 = llvm.getelementptr %t_gp696[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_714 = llvm.load %t_gp708 : !llvm.ptr -> i32
-                    %t_ld_715 = llvm.load %t_gp710 : !llvm.ptr -> i32
-                    %t_ps8716 = arith.shrui %t_ld_714, %c_sh8 : i32
-                    %t_e1717 = arith.subi %t_ld_715, %t_ps8716 : i32
-                    %t_e2718 = arith.addi %t_e1717, %c_half_u : i32
-                    %t_nv719 = arith.shrsi %t_e2718, %c_sh24 : i32
-                    %t_pf720 = arith.uitofp %t_ld_714 : i32 to f32
-                    %t_ff721 = arith.mulf %t_pf720, %f_neg32 : f32
-                    %t_nf722 = arith.sitofp %t_nv719 : i32 to f32
-                    %t_ov723 = arith.addf %t_nf722, %t_ff721 : f32
-                    llvm.store %t_ov723, %t_gp712 : f32, !llvm.ptr
-                    %t_gp724 = llvm.getelementptr %t_gp708[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp726 = llvm.getelementptr %t_gp710[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp728 = llvm.getelementptr %t_gp712[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_730 = llvm.load %t_gp724 : !llvm.ptr -> i32
-                    %t_ld_731 = llvm.load %t_gp726 : !llvm.ptr -> i32
-                    %t_ps8732 = arith.shrui %t_ld_730, %c_sh8 : i32
-                    %t_e1733 = arith.subi %t_ld_731, %t_ps8732 : i32
-                    %t_e2734 = arith.addi %t_e1733, %c_half_u : i32
-                    %t_nv735 = arith.shrsi %t_e2734, %c_sh24 : i32
-                    %t_pf736 = arith.uitofp %t_ld_730 : i32 to f32
-                    %t_ff737 = arith.mulf %t_pf736, %f_neg32 : f32
-                    %t_nf738 = arith.sitofp %t_nv735 : i32 to f32
-                    %t_ov739 = arith.addf %t_nf738, %t_ff737 : f32
-                    llvm.store %t_ov739, %t_gp728 : f32, !llvm.ptr
-                    %t_gp740 = llvm.getelementptr %t_gp724[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp742 = llvm.getelementptr %t_gp726[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp744 = llvm.getelementptr %t_gp728[%HPm3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_746 = llvm.load %t_gp740 : !llvm.ptr -> i32
-                    %t_ld_747 = llvm.load %t_gp742 : !llvm.ptr -> i32
-                    %t_ps8748 = arith.shrui %t_ld_746, %c_sh8 : i32
-                    %t_e1749 = arith.subi %t_ld_747, %t_ps8748 : i32
-                    %t_e2750 = arith.addi %t_e1749, %c_half_u : i32
-                    %t_nv751 = arith.shrsi %t_e2750, %c_sh24 : i32
-                    %t_pf752 = arith.uitofp %t_ld_746 : i32 to f32
-                    %t_ff753 = arith.mulf %t_pf752, %f_neg32 : f32
-                    %t_nf754 = arith.sitofp %t_nv751 : i32 to f32
-                    %t_ov755 = arith.addf %t_nf754, %t_ff753 : f32
-                    llvm.store %t_ov755, %t_gp744 : f32, !llvm.ptr
-                    %t_gp756 = llvm.getelementptr %t_gp740[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp758 = llvm.getelementptr %t_gp742[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp760 = llvm.getelementptr %t_gp744[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_762 = llvm.load %t_gp756 : !llvm.ptr -> i32
-                    %t_ld_763 = llvm.load %t_gp758 : !llvm.ptr -> i32
-                    %t_ps8764 = arith.shrui %t_ld_762, %c_sh8 : i32
-                    %t_e1765 = arith.subi %t_ld_763, %t_ps8764 : i32
-                    %t_e2766 = arith.addi %t_e1765, %c_half_u : i32
-                    %t_nv767 = arith.shrsi %t_e2766, %c_sh24 : i32
-                    %t_pf768 = arith.uitofp %t_ld_762 : i32 to f32
-                    %t_ff769 = arith.mulf %t_pf768, %f_neg32 : f32
-                    %t_nf770 = arith.sitofp %t_nv767 : i32 to f32
-                    %t_ov771 = arith.addf %t_nf770, %t_ff769 : f32
-                    llvm.store %t_ov771, %t_gp760 : f32, !llvm.ptr
-                    %t_gp772 = llvm.getelementptr %t_gp756[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp774 = llvm.getelementptr %t_gp758[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp776 = llvm.getelementptr %t_gp760[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_778 = llvm.load %t_gp772 : !llvm.ptr -> i32
-                    %t_ld_779 = llvm.load %t_gp774 : !llvm.ptr -> i32
-                    %t_ps8780 = arith.shrui %t_ld_778, %c_sh8 : i32
-                    %t_e1781 = arith.subi %t_ld_779, %t_ps8780 : i32
-                    %t_e2782 = arith.addi %t_e1781, %c_half_u : i32
-                    %t_nv783 = arith.shrsi %t_e2782, %c_sh24 : i32
-                    %t_pf784 = arith.uitofp %t_ld_778 : i32 to f32
-                    %t_ff785 = arith.mulf %t_pf784, %f_neg32 : f32
-                    %t_nf786 = arith.sitofp %t_nv783 : i32 to f32
-                    %t_ov787 = arith.addf %t_nf786, %t_ff785 : f32
-                    llvm.store %t_ov787, %t_gp776 : f32, !llvm.ptr
-                    %t_gp788 = llvm.getelementptr %t_gp772[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp790 = llvm.getelementptr %t_gp774[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                    %t_gp792 = llvm.getelementptr %t_gp776[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    %t_ld_794 = llvm.load %t_gp788 : !llvm.ptr -> i32
-                    %t_ld_795 = llvm.load %t_gp790 : !llvm.ptr -> i32
-                    %t_ps8796 = arith.shrui %t_ld_794, %c_sh8 : i32
-                    %t_e1797 = arith.subi %t_ld_795, %t_ps8796 : i32
-                    %t_e2798 = arith.addi %t_e1797, %c_half_u : i32
-                    %t_nv799 = arith.shrsi %t_e2798, %c_sh24 : i32
-                    %t_pf800 = arith.uitofp %t_ld_794 : i32 to f32
-                    %t_ff801 = arith.mulf %t_pf800, %f_neg32 : f32
-                    %t_nf802 = arith.sitofp %t_nv799 : i32 to f32
-                    %t_ov803 = arith.addf %t_nf802, %t_ff801 : f32
-                    llvm.store %t_ov803, %t_gp792 : f32, !llvm.ptr
+                    %t_gp1051 = llvm.getelementptr %S1[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1053 = llvm.getelementptr %S2[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1055 = llvm.getelementptr %out[%ob3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1057 = llvm.load %t_gp1051 : !llvm.ptr -> i32
+                    %t_ld_1058 = llvm.load %t_gp1053 : !llvm.ptr -> i32
+                    %t_ps81059 = arith.shrui %t_ld_1057, %c_sh8 : i32
+                    %t_e11060 = arith.subi %t_ld_1058, %t_ps81059 : i32
+                    %t_e21061 = arith.addi %t_e11060, %c_half_u : i32
+                    %t_nv1062 = arith.shrsi %t_e21061, %c_sh24 : i32
+                    %t_pf1063 = arith.uitofp %t_ld_1057 : i32 to f32
+                    %t_ff1064 = arith.mulf %t_pf1063, %f_neg32 : f32
+                    %t_nf1065 = arith.sitofp %t_nv1062 : i32 to f32
+                    %t_ov1066 = arith.addf %t_nf1065, %t_ff1064 : f32
+                    llvm.store %t_ov1066, %t_gp1055 : f32, !llvm.ptr
+                    %t_gp1067 = llvm.getelementptr %t_gp1051[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1069 = llvm.getelementptr %t_gp1053[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1071 = llvm.getelementptr %t_gp1055[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1073 = llvm.load %t_gp1067 : !llvm.ptr -> i32
+                    %t_ld_1074 = llvm.load %t_gp1069 : !llvm.ptr -> i32
+                    %t_ps81075 = arith.shrui %t_ld_1073, %c_sh8 : i32
+                    %t_e11076 = arith.subi %t_ld_1074, %t_ps81075 : i32
+                    %t_e21077 = arith.addi %t_e11076, %c_half_u : i32
+                    %t_nv1078 = arith.shrsi %t_e21077, %c_sh24 : i32
+                    %t_pf1079 = arith.uitofp %t_ld_1073 : i32 to f32
+                    %t_ff1080 = arith.mulf %t_pf1079, %f_neg32 : f32
+                    %t_nf1081 = arith.sitofp %t_nv1078 : i32 to f32
+                    %t_ov1082 = arith.addf %t_nf1081, %t_ff1080 : f32
+                    llvm.store %t_ov1082, %t_gp1071 : f32, !llvm.ptr
+                    %t_gp1083 = llvm.getelementptr %t_gp1067[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1085 = llvm.getelementptr %t_gp1069[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1087 = llvm.getelementptr %t_gp1071[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1089 = llvm.load %t_gp1083 : !llvm.ptr -> i32
+                    %t_ld_1090 = llvm.load %t_gp1085 : !llvm.ptr -> i32
+                    %t_ps81091 = arith.shrui %t_ld_1089, %c_sh8 : i32
+                    %t_e11092 = arith.subi %t_ld_1090, %t_ps81091 : i32
+                    %t_e21093 = arith.addi %t_e11092, %c_half_u : i32
+                    %t_nv1094 = arith.shrsi %t_e21093, %c_sh24 : i32
+                    %t_pf1095 = arith.uitofp %t_ld_1089 : i32 to f32
+                    %t_ff1096 = arith.mulf %t_pf1095, %f_neg32 : f32
+                    %t_nf1097 = arith.sitofp %t_nv1094 : i32 to f32
+                    %t_ov1098 = arith.addf %t_nf1097, %t_ff1096 : f32
+                    llvm.store %t_ov1098, %t_gp1087 : f32, !llvm.ptr
+                    %t_gp1099 = llvm.getelementptr %t_gp1083[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1101 = llvm.getelementptr %t_gp1085[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1103 = llvm.getelementptr %t_gp1087[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1105 = llvm.load %t_gp1099 : !llvm.ptr -> i32
+                    %t_ld_1106 = llvm.load %t_gp1101 : !llvm.ptr -> i32
+                    %t_ps81107 = arith.shrui %t_ld_1105, %c_sh8 : i32
+                    %t_e11108 = arith.subi %t_ld_1106, %t_ps81107 : i32
+                    %t_e21109 = arith.addi %t_e11108, %c_half_u : i32
+                    %t_nv1110 = arith.shrsi %t_e21109, %c_sh24 : i32
+                    %t_pf1111 = arith.uitofp %t_ld_1105 : i32 to f32
+                    %t_ff1112 = arith.mulf %t_pf1111, %f_neg32 : f32
+                    %t_nf1113 = arith.sitofp %t_nv1110 : i32 to f32
+                    %t_ov1114 = arith.addf %t_nf1113, %t_ff1112 : f32
+                    llvm.store %t_ov1114, %t_gp1103 : f32, !llvm.ptr
+                    %t_gp1115 = llvm.getelementptr %t_gp1099[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1117 = llvm.getelementptr %t_gp1101[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1119 = llvm.getelementptr %t_gp1103[%HPm3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1121 = llvm.load %t_gp1115 : !llvm.ptr -> i32
+                    %t_ld_1122 = llvm.load %t_gp1117 : !llvm.ptr -> i32
+                    %t_ps81123 = arith.shrui %t_ld_1121, %c_sh8 : i32
+                    %t_e11124 = arith.subi %t_ld_1122, %t_ps81123 : i32
+                    %t_e21125 = arith.addi %t_e11124, %c_half_u : i32
+                    %t_nv1126 = arith.shrsi %t_e21125, %c_sh24 : i32
+                    %t_pf1127 = arith.uitofp %t_ld_1121 : i32 to f32
+                    %t_ff1128 = arith.mulf %t_pf1127, %f_neg32 : f32
+                    %t_nf1129 = arith.sitofp %t_nv1126 : i32 to f32
+                    %t_ov1130 = arith.addf %t_nf1129, %t_ff1128 : f32
+                    llvm.store %t_ov1130, %t_gp1119 : f32, !llvm.ptr
+                    %t_gp1131 = llvm.getelementptr %t_gp1115[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1133 = llvm.getelementptr %t_gp1117[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1135 = llvm.getelementptr %t_gp1119[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1137 = llvm.load %t_gp1131 : !llvm.ptr -> i32
+                    %t_ld_1138 = llvm.load %t_gp1133 : !llvm.ptr -> i32
+                    %t_ps81139 = arith.shrui %t_ld_1137, %c_sh8 : i32
+                    %t_e11140 = arith.subi %t_ld_1138, %t_ps81139 : i32
+                    %t_e21141 = arith.addi %t_e11140, %c_half_u : i32
+                    %t_nv1142 = arith.shrsi %t_e21141, %c_sh24 : i32
+                    %t_pf1143 = arith.uitofp %t_ld_1137 : i32 to f32
+                    %t_ff1144 = arith.mulf %t_pf1143, %f_neg32 : f32
+                    %t_nf1145 = arith.sitofp %t_nv1142 : i32 to f32
+                    %t_ov1146 = arith.addf %t_nf1145, %t_ff1144 : f32
+                    llvm.store %t_ov1146, %t_gp1135 : f32, !llvm.ptr
+                    %t_gp1147 = llvm.getelementptr %t_gp1131[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1149 = llvm.getelementptr %t_gp1133[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1151 = llvm.getelementptr %t_gp1135[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1153 = llvm.load %t_gp1147 : !llvm.ptr -> i32
+                    %t_ld_1154 = llvm.load %t_gp1149 : !llvm.ptr -> i32
+                    %t_ps81155 = arith.shrui %t_ld_1153, %c_sh8 : i32
+                    %t_e11156 = arith.subi %t_ld_1154, %t_ps81155 : i32
+                    %t_e21157 = arith.addi %t_e11156, %c_half_u : i32
+                    %t_nv1158 = arith.shrsi %t_e21157, %c_sh24 : i32
+                    %t_pf1159 = arith.uitofp %t_ld_1153 : i32 to f32
+                    %t_ff1160 = arith.mulf %t_pf1159, %f_neg32 : f32
+                    %t_nf1161 = arith.sitofp %t_nv1158 : i32 to f32
+                    %t_ov1162 = arith.addf %t_nf1161, %t_ff1160 : f32
+                    llvm.store %t_ov1162, %t_gp1151 : f32, !llvm.ptr
+                    %t_gp1163 = llvm.getelementptr %t_gp1147[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1165 = llvm.getelementptr %t_gp1149[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1167 = llvm.getelementptr %t_gp1151[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1169 = llvm.load %t_gp1163 : !llvm.ptr -> i32
+                    %t_ld_1170 = llvm.load %t_gp1165 : !llvm.ptr -> i32
+                    %t_ps81171 = arith.shrui %t_ld_1169, %c_sh8 : i32
+                    %t_e11172 = arith.subi %t_ld_1170, %t_ps81171 : i32
+                    %t_e21173 = arith.addi %t_e11172, %c_half_u : i32
+                    %t_nv1174 = arith.shrsi %t_e21173, %c_sh24 : i32
+                    %t_pf1175 = arith.uitofp %t_ld_1169 : i32 to f32
+                    %t_ff1176 = arith.mulf %t_pf1175, %f_neg32 : f32
+                    %t_nf1177 = arith.sitofp %t_nv1174 : i32 to f32
+                    %t_ov1178 = arith.addf %t_nf1177, %t_ff1176 : f32
+                    llvm.store %t_ov1178, %t_gp1167 : f32, !llvm.ptr
+                    %t_gp1179 = llvm.getelementptr %t_gp1163[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1181 = llvm.getelementptr %t_gp1165[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1183 = llvm.getelementptr %t_gp1167[%HPm3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1185 = llvm.load %t_gp1179 : !llvm.ptr -> i32
+                    %t_ld_1186 = llvm.load %t_gp1181 : !llvm.ptr -> i32
+                    %t_ps81187 = arith.shrui %t_ld_1185, %c_sh8 : i32
+                    %t_e11188 = arith.subi %t_ld_1186, %t_ps81187 : i32
+                    %t_e21189 = arith.addi %t_e11188, %c_half_u : i32
+                    %t_nv1190 = arith.shrsi %t_e21189, %c_sh24 : i32
+                    %t_pf1191 = arith.uitofp %t_ld_1185 : i32 to f32
+                    %t_ff1192 = arith.mulf %t_pf1191, %f_neg32 : f32
+                    %t_nf1193 = arith.sitofp %t_nv1190 : i32 to f32
+                    %t_ov1194 = arith.addf %t_nf1193, %t_ff1192 : f32
+                    llvm.store %t_ov1194, %t_gp1183 : f32, !llvm.ptr
+                    %t_gp1195 = llvm.getelementptr %t_gp1179[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1197 = llvm.getelementptr %t_gp1181[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1199 = llvm.getelementptr %t_gp1183[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1201 = llvm.load %t_gp1195 : !llvm.ptr -> i32
+                    %t_ld_1202 = llvm.load %t_gp1197 : !llvm.ptr -> i32
+                    %t_ps81203 = arith.shrui %t_ld_1201, %c_sh8 : i32
+                    %t_e11204 = arith.subi %t_ld_1202, %t_ps81203 : i32
+                    %t_e21205 = arith.addi %t_e11204, %c_half_u : i32
+                    %t_nv1206 = arith.shrsi %t_e21205, %c_sh24 : i32
+                    %t_pf1207 = arith.uitofp %t_ld_1201 : i32 to f32
+                    %t_ff1208 = arith.mulf %t_pf1207, %f_neg32 : f32
+                    %t_nf1209 = arith.sitofp %t_nv1206 : i32 to f32
+                    %t_ov1210 = arith.addf %t_nf1209, %t_ff1208 : f32
+                    llvm.store %t_ov1210, %t_gp1199 : f32, !llvm.ptr
+                    %t_gp1211 = llvm.getelementptr %t_gp1195[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1213 = llvm.getelementptr %t_gp1197[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1215 = llvm.getelementptr %t_gp1199[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1217 = llvm.load %t_gp1211 : !llvm.ptr -> i32
+                    %t_ld_1218 = llvm.load %t_gp1213 : !llvm.ptr -> i32
+                    %t_ps81219 = arith.shrui %t_ld_1217, %c_sh8 : i32
+                    %t_e11220 = arith.subi %t_ld_1218, %t_ps81219 : i32
+                    %t_e21221 = arith.addi %t_e11220, %c_half_u : i32
+                    %t_nv1222 = arith.shrsi %t_e21221, %c_sh24 : i32
+                    %t_pf1223 = arith.uitofp %t_ld_1217 : i32 to f32
+                    %t_ff1224 = arith.mulf %t_pf1223, %f_neg32 : f32
+                    %t_nf1225 = arith.sitofp %t_nv1222 : i32 to f32
+                    %t_ov1226 = arith.addf %t_nf1225, %t_ff1224 : f32
+                    llvm.store %t_ov1226, %t_gp1215 : f32, !llvm.ptr
+                    %t_gp1227 = llvm.getelementptr %t_gp1211[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1229 = llvm.getelementptr %t_gp1213[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1231 = llvm.getelementptr %t_gp1215[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1233 = llvm.load %t_gp1227 : !llvm.ptr -> i32
+                    %t_ld_1234 = llvm.load %t_gp1229 : !llvm.ptr -> i32
+                    %t_ps81235 = arith.shrui %t_ld_1233, %c_sh8 : i32
+                    %t_e11236 = arith.subi %t_ld_1234, %t_ps81235 : i32
+                    %t_e21237 = arith.addi %t_e11236, %c_half_u : i32
+                    %t_nv1238 = arith.shrsi %t_e21237, %c_sh24 : i32
+                    %t_pf1239 = arith.uitofp %t_ld_1233 : i32 to f32
+                    %t_ff1240 = arith.mulf %t_pf1239, %f_neg32 : f32
+                    %t_nf1241 = arith.sitofp %t_nv1238 : i32 to f32
+                    %t_ov1242 = arith.addf %t_nf1241, %t_ff1240 : f32
+                    llvm.store %t_ov1242, %t_gp1231 : f32, !llvm.ptr
+                    %t_gp1243 = llvm.getelementptr %t_gp1227[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1245 = llvm.getelementptr %t_gp1229[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1247 = llvm.getelementptr %t_gp1231[%HPm3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1249 = llvm.load %t_gp1243 : !llvm.ptr -> i32
+                    %t_ld_1250 = llvm.load %t_gp1245 : !llvm.ptr -> i32
+                    %t_ps81251 = arith.shrui %t_ld_1249, %c_sh8 : i32
+                    %t_e11252 = arith.subi %t_ld_1250, %t_ps81251 : i32
+                    %t_e21253 = arith.addi %t_e11252, %c_half_u : i32
+                    %t_nv1254 = arith.shrsi %t_e21253, %c_sh24 : i32
+                    %t_pf1255 = arith.uitofp %t_ld_1249 : i32 to f32
+                    %t_ff1256 = arith.mulf %t_pf1255, %f_neg32 : f32
+                    %t_nf1257 = arith.sitofp %t_nv1254 : i32 to f32
+                    %t_ov1258 = arith.addf %t_nf1257, %t_ff1256 : f32
+                    llvm.store %t_ov1258, %t_gp1247 : f32, !llvm.ptr
+                    %t_gp1259 = llvm.getelementptr %t_gp1243[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1261 = llvm.getelementptr %t_gp1245[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1263 = llvm.getelementptr %t_gp1247[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1265 = llvm.load %t_gp1259 : !llvm.ptr -> i32
+                    %t_ld_1266 = llvm.load %t_gp1261 : !llvm.ptr -> i32
+                    %t_ps81267 = arith.shrui %t_ld_1265, %c_sh8 : i32
+                    %t_e11268 = arith.subi %t_ld_1266, %t_ps81267 : i32
+                    %t_e21269 = arith.addi %t_e11268, %c_half_u : i32
+                    %t_nv1270 = arith.shrsi %t_e21269, %c_sh24 : i32
+                    %t_pf1271 = arith.uitofp %t_ld_1265 : i32 to f32
+                    %t_ff1272 = arith.mulf %t_pf1271, %f_neg32 : f32
+                    %t_nf1273 = arith.sitofp %t_nv1270 : i32 to f32
+                    %t_ov1274 = arith.addf %t_nf1273, %t_ff1272 : f32
+                    llvm.store %t_ov1274, %t_gp1263 : f32, !llvm.ptr
+                    %t_gp1275 = llvm.getelementptr %t_gp1259[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1277 = llvm.getelementptr %t_gp1261[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1279 = llvm.getelementptr %t_gp1263[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1281 = llvm.load %t_gp1275 : !llvm.ptr -> i32
+                    %t_ld_1282 = llvm.load %t_gp1277 : !llvm.ptr -> i32
+                    %t_ps81283 = arith.shrui %t_ld_1281, %c_sh8 : i32
+                    %t_e11284 = arith.subi %t_ld_1282, %t_ps81283 : i32
+                    %t_e21285 = arith.addi %t_e11284, %c_half_u : i32
+                    %t_nv1286 = arith.shrsi %t_e21285, %c_sh24 : i32
+                    %t_pf1287 = arith.uitofp %t_ld_1281 : i32 to f32
+                    %t_ff1288 = arith.mulf %t_pf1287, %f_neg32 : f32
+                    %t_nf1289 = arith.sitofp %t_nv1286 : i32 to f32
+                    %t_ov1290 = arith.addf %t_nf1289, %t_ff1288 : f32
+                    llvm.store %t_ov1290, %t_gp1279 : f32, !llvm.ptr
+                    %t_gp1291 = llvm.getelementptr %t_gp1275[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1293 = llvm.getelementptr %t_gp1277[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_gp1295 = llvm.getelementptr %t_gp1279[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_1297 = llvm.load %t_gp1291 : !llvm.ptr -> i32
+                    %t_ld_1298 = llvm.load %t_gp1293 : !llvm.ptr -> i32
+                    %t_ps81299 = arith.shrui %t_ld_1297, %c_sh8 : i32
+                    %t_e11300 = arith.subi %t_ld_1298, %t_ps81299 : i32
+                    %t_e21301 = arith.addi %t_e11300, %c_half_u : i32
+                    %t_nv1302 = arith.shrsi %t_e21301, %c_sh24 : i32
+                    %t_pf1303 = arith.uitofp %t_ld_1297 : i32 to f32
+                    %t_ff1304 = arith.mulf %t_pf1303, %f_neg32 : f32
+                    %t_nf1305 = arith.sitofp %t_nv1302 : i32 to f32
+                    %t_ov1306 = arith.addf %t_nf1305, %t_ff1304 : f32
+                    llvm.store %t_ov1306, %t_gp1295 : f32, !llvm.ptr
                   }
                 }
                 scf.yield %ok : i32
@@ -1083,8 +1498,8 @@ module {
                     %psr0 = arith.addi %psbn, %psrow : i64
                     %psrp0 = llvm.getelementptr %ps[%psr0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
                     %yoff:3 = scf.for %ni2 = %i_zero to %n step %i_one iter_args(%acc = %f_zero, %ai2 = %l2n, %psq3 = %psrp0) -> (f32, i64, !llvm.ptr) : i64 {
-                      %t_g_805 = llvm.getelementptr %abuf[%ai2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %av = llvm.load %t_g_805 : !llvm.ptr -> f32
+                      %t_g_1308 = llvm.getelementptr %abuf[%ai2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %av = llvm.load %t_g_1308 : !llvm.ptr -> f32
                       %psv2 = llvm.load %psq3 : !llvm.ptr -> f32
                       %pr = arith.mulf %av, %psv2 : f32
                       %acc2 = arith.addf %acc, %pr : f32
@@ -1094,15 +1509,15 @@ module {
                     }
                     %l2q1 = arith.addi %l2, %i_one : i64
                     %ydiag:3 = scf.for %si3 = %i_zero to %l2q1 step %i_one iter_args(%acc3 = %f_zero, %wi2 = %l2q, %xi2 = %i_zero) -> (f32, i64, i64) : i64 {
-                      %t_g_809 = llvm.getelementptr %wbuf[%wi2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %wv2 = llvm.load %t_g_809 : !llvm.ptr -> f32
+                      %t_g_1312 = llvm.getelementptr %wbuf[%wi2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %wv2 = llvm.load %t_g_1312 : !llvm.ptr -> f32
                       %xsg2 = arith.addi %bsc, %si3 : i64
                       %xsh6 = arith.muli %xsg2, %h : i64
                       %xsh7 = arith.addi %xsh6, %hi : i64
                       %xsh8 = arith.muli %xsh7, %p : i64
                       %xsh9 = arith.addi %xsh8, %pi2 : i64
-                      %t_g_811 = llvm.getelementptr %x[%xsh9] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %xv3 = llvm.load %t_g_811 : !llvm.ptr -> f32
+                      %t_g_1314 = llvm.getelementptr %x[%xsh9] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                      %xv3 = llvm.load %t_g_1314 : !llvm.ptr -> f32
                       %tt = arith.mulf %wv2, %xv3 : f32
                       %acc4 = arith.addf %acc3, %tt : f32
                       %wi3 = arith.addi %wi2, %i_one : i64
@@ -1114,8 +1529,8 @@ module {
                     %oxh2 = arith.addi %oxh, %hi : i64
                     %oxp = arith.muli %oxh2, %p : i64
                     %oxp2 = arith.addi %oxp, %pi2 : i64
-                    %t_g_813 = llvm.getelementptr %out[%oxp2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                    llvm.store %ov2, %t_g_813 : f32, !llvm.ptr
+                    %t_g_1316 = llvm.getelementptr %out[%oxp2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    llvm.store %ov2, %t_g_1316 : f32, !llvm.ptr
                   }
                 }
                 scf.yield %ok : i32
@@ -1160,36 +1575,36 @@ module {
             %psbn2 = arith.muli %psb2, %n : i64
             scf.for %l3 = %i_zero to %q step %i_one : i64 {
               %dai3 = arith.addi %dab2, %l3 : i64
-              %t_g_814 = llvm.getelementptr %da[%dai3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-              %dal2 = llvm.load %t_g_814 : !llvm.ptr -> f32
-              %t_y816 = arith.mulf %dal2, %f_log2e : f32
-              %t_nf0817 = arith.addf %t_y816, %f_magic : f32
-              %t_nf818 = arith.subf %t_nf0817, %f_magic : f32
-              %t_ni819 = arith.fptosi %t_nf818 : f32 to i32
-              %t_ml820 = arith.mulf %t_nf818, %f_ln2 : f32
-              %t_f821 = arith.subf %dal2, %t_ml820 : f32
-              %t_t822 = arith.mulf %t_f821, %f_c8 : f32
-              %t_r823 = arith.addf %t_t822, %f_c7 : f32
-              %t_t824 = arith.mulf %t_f821, %t_r823 : f32
-              %t_r825 = arith.addf %t_t824, %f_c6 : f32
-              %t_t826 = arith.mulf %t_f821, %t_r825 : f32
-              %t_r827 = arith.addf %t_t826, %f_c5 : f32
-              %t_t828 = arith.mulf %t_f821, %t_r827 : f32
-              %t_r829 = arith.addf %t_t828, %f_c4 : f32
-              %t_t830 = arith.mulf %t_f821, %t_r829 : f32
-              %t_r831 = arith.addf %t_t830, %f_c3 : f32
-              %t_t832 = arith.mulf %t_f821, %t_r831 : f32
-              %t_r833 = arith.addf %t_t832, %f_c2 : f32
-              %t_t834 = arith.mulf %t_f821, %t_r833 : f32
-              %t_r835 = arith.addf %t_t834, %f_one : f32
-              %t_t836 = arith.mulf %t_f821, %t_r835 : f32
-              %t_r837 = arith.addf %t_t836, %f_one : f32
-              %t_sm838 = arith.cmpi slt, %t_ni819, %c_m126 : i32
-              %t_ei839 = arith.addi %t_ni819, %c_c127 : i32
-              %t_sh840 = arith.shli %t_ei839, %c_c23 : i32
-              %t_sb841 = arith.select %t_sm838, %c_zero, %t_sh840 : i32
-              %t_sf842 = arith.bitcast %t_sb841 : i32 to f32
-              %exl2 = arith.mulf %t_r837, %t_sf842 : f32
+              %t_g_1317 = llvm.getelementptr %da[%dai3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+              %dal2 = llvm.load %t_g_1317 : !llvm.ptr -> f32
+              %t_y1319 = arith.mulf %dal2, %f_log2e : f32
+              %t_nf01320 = arith.addf %t_y1319, %f_magic : f32
+              %t_nf1321 = arith.subf %t_nf01320, %f_magic : f32
+              %t_ni1322 = arith.fptosi %t_nf1321 : f32 to i32
+              %t_ml1323 = arith.mulf %t_nf1321, %f_ln2 : f32
+              %t_f1324 = arith.subf %dal2, %t_ml1323 : f32
+              %t_t1325 = arith.mulf %t_f1324, %f_c8 : f32
+              %t_r1326 = arith.addf %t_t1325, %f_c7 : f32
+              %t_t1327 = arith.mulf %t_f1324, %t_r1326 : f32
+              %t_r1328 = arith.addf %t_t1327, %f_c6 : f32
+              %t_t1329 = arith.mulf %t_f1324, %t_r1328 : f32
+              %t_r1330 = arith.addf %t_t1329, %f_c5 : f32
+              %t_t1331 = arith.mulf %t_f1324, %t_r1330 : f32
+              %t_r1332 = arith.addf %t_t1331, %f_c4 : f32
+              %t_t1333 = arith.mulf %t_f1324, %t_r1332 : f32
+              %t_r1334 = arith.addf %t_t1333, %f_c3 : f32
+              %t_t1335 = arith.mulf %t_f1324, %t_r1334 : f32
+              %t_r1336 = arith.addf %t_t1335, %f_c2 : f32
+              %t_t1337 = arith.mulf %t_f1324, %t_r1336 : f32
+              %t_r1338 = arith.addf %t_t1337, %f_one : f32
+              %t_t1339 = arith.mulf %t_f1324, %t_r1338 : f32
+              %t_r1340 = arith.addf %t_t1339, %f_one : f32
+              %t_sm1341 = arith.cmpi slt, %t_ni1322, %c_m126 : i32
+              %t_ei1342 = arith.addi %t_ni1322, %c_c127 : i32
+              %t_sh1343 = arith.shli %t_ei1342, %c_c23 : i32
+              %t_sb1344 = arith.select %t_sm1341, %c_zero, %t_sh1343 : i32
+              %t_sf1345 = arith.bitcast %t_sb1344 : i32 to f32
+              %exl2 = arith.mulf %t_r1340, %t_sf1345 : f32
               scf.for %pi3 = %i_zero to %p step %i_one : i64 {
                 %psrow2 = arith.muli %pi3, %n : i64
                 %acc5 = scf.for %ni3 = %i_zero to %n step %i_one iter_args(%a5 = %f_zero) -> f32 : i64 {
@@ -1200,12 +1615,12 @@ module {
                   %xg1 = arith.addi %xg, %gi2 : i64
                   %cn = arith.muli %xg1, %n : i64
                   %c_i = arith.addi %cn, %ni3 : i64
-                  %t_g_844 = llvm.getelementptr %c[%c_i] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                  %cv2 = llvm.load %t_g_844 : !llvm.ptr -> f32
+                  %t_g_1347 = llvm.getelementptr %c[%c_i] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %cv2 = llvm.load %t_g_1347 : !llvm.ptr -> f32
                   %ps_i = arith.addi %psbn2, %psrow2 : i64
                   %ps_i2 = arith.addi %ps_i, %ni3 : i64
-                  %t_g_846 = llvm.getelementptr %ps[%ps_i2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                  %pv2 = llvm.load %t_g_846 : !llvm.ptr -> f32
+                  %t_g_1349 = llvm.getelementptr %ps[%ps_i2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %pv2 = llvm.load %t_g_1349 : !llvm.ptr -> f32
                   %prod = arith.mulf %cv2, %pv2 : f32
                   %sum = arith.addf %a5, %prod : f32
                   scf.yield %sum : f32
@@ -1216,43 +1631,43 @@ module {
                   %lq2 = arith.muli %l3, %q : i64
                   %cb_i = arith.addi %cbb2, %lq2 : i64
                   %cb_i2 = arith.addi %cb_i, %si4 : i64
-                  %t_g_848 = llvm.getelementptr %cb[%cb_i2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                  %cbv = llvm.load %t_g_848 : !llvm.ptr -> f32
+                  %t_g_1351 = llvm.getelementptr %cb[%cb_i2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %cbv = llvm.load %t_g_1351 : !llvm.ptr -> f32
                   %das_i = arith.addi %dab2, %si4 : i64
-                  %t_g_850 = llvm.getelementptr %da[%das_i] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                  %das = llvm.load %t_g_850 : !llvm.ptr -> f32
+                  %t_g_1353 = llvm.getelementptr %da[%das_i] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %das = llvm.load %t_g_1353 : !llvm.ptr -> f32
                   %dd2 = arith.subf %dal2, %das : f32
-                  %t_y852 = arith.mulf %dd2, %f_log2e : f32
-                  %t_nf0853 = arith.addf %t_y852, %f_magic : f32
-                  %t_nf854 = arith.subf %t_nf0853, %f_magic : f32
-                  %t_ni855 = arith.fptosi %t_nf854 : f32 to i32
-                  %t_ml856 = arith.mulf %t_nf854, %f_ln2 : f32
-                  %t_f857 = arith.subf %dd2, %t_ml856 : f32
-                  %t_t858 = arith.mulf %t_f857, %f_c8 : f32
-                  %t_r859 = arith.addf %t_t858, %f_c7 : f32
-                  %t_t860 = arith.mulf %t_f857, %t_r859 : f32
-                  %t_r861 = arith.addf %t_t860, %f_c6 : f32
-                  %t_t862 = arith.mulf %t_f857, %t_r861 : f32
-                  %t_r863 = arith.addf %t_t862, %f_c5 : f32
-                  %t_t864 = arith.mulf %t_f857, %t_r863 : f32
-                  %t_r865 = arith.addf %t_t864, %f_c4 : f32
-                  %t_t866 = arith.mulf %t_f857, %t_r865 : f32
-                  %t_r867 = arith.addf %t_t866, %f_c3 : f32
-                  %t_t868 = arith.mulf %t_f857, %t_r867 : f32
-                  %t_r869 = arith.addf %t_t868, %f_c2 : f32
-                  %t_t870 = arith.mulf %t_f857, %t_r869 : f32
-                  %t_r871 = arith.addf %t_t870, %f_one : f32
-                  %t_t872 = arith.mulf %t_f857, %t_r871 : f32
-                  %t_r873 = arith.addf %t_t872, %f_one : f32
-                  %t_sm874 = arith.cmpi slt, %t_ni855, %c_m126 : i32
-                  %t_ei875 = arith.addi %t_ni855, %c_c127 : i32
-                  %t_sh876 = arith.shli %t_ei875, %c_c23 : i32
-                  %t_sb877 = arith.select %t_sm874, %c_zero, %t_sh876 : i32
-                  %t_sf878 = arith.bitcast %t_sb877 : i32 to f32
-                  %exd2 = arith.mulf %t_r873, %t_sf878 : f32
+                  %t_y1355 = arith.mulf %dd2, %f_log2e : f32
+                  %t_nf01356 = arith.addf %t_y1355, %f_magic : f32
+                  %t_nf1357 = arith.subf %t_nf01356, %f_magic : f32
+                  %t_ni1358 = arith.fptosi %t_nf1357 : f32 to i32
+                  %t_ml1359 = arith.mulf %t_nf1357, %f_ln2 : f32
+                  %t_f1360 = arith.subf %dd2, %t_ml1359 : f32
+                  %t_t1361 = arith.mulf %t_f1360, %f_c8 : f32
+                  %t_r1362 = arith.addf %t_t1361, %f_c7 : f32
+                  %t_t1363 = arith.mulf %t_f1360, %t_r1362 : f32
+                  %t_r1364 = arith.addf %t_t1363, %f_c6 : f32
+                  %t_t1365 = arith.mulf %t_f1360, %t_r1364 : f32
+                  %t_r1366 = arith.addf %t_t1365, %f_c5 : f32
+                  %t_t1367 = arith.mulf %t_f1360, %t_r1366 : f32
+                  %t_r1368 = arith.addf %t_t1367, %f_c4 : f32
+                  %t_t1369 = arith.mulf %t_f1360, %t_r1368 : f32
+                  %t_r1370 = arith.addf %t_t1369, %f_c3 : f32
+                  %t_t1371 = arith.mulf %t_f1360, %t_r1370 : f32
+                  %t_r1372 = arith.addf %t_t1371, %f_c2 : f32
+                  %t_t1373 = arith.mulf %t_f1360, %t_r1372 : f32
+                  %t_r1374 = arith.addf %t_t1373, %f_one : f32
+                  %t_t1375 = arith.mulf %t_f1360, %t_r1374 : f32
+                  %t_r1376 = arith.addf %t_t1375, %f_one : f32
+                  %t_sm1377 = arith.cmpi slt, %t_ni1358, %c_m126 : i32
+                  %t_ei1378 = arith.addi %t_ni1358, %c_c127 : i32
+                  %t_sh1379 = arith.shli %t_ei1378, %c_c23 : i32
+                  %t_sb1380 = arith.select %t_sm1377, %c_zero, %t_sh1379 : i32
+                  %t_sf1381 = arith.bitcast %t_sb1380 : i32 to f32
+                  %exd2 = arith.mulf %t_r1376, %t_sf1381 : f32
                   %dt_i = arith.addi %dab2, %si4 : i64
-                  %t_g_880 = llvm.getelementptr %dt[%dt_i] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                  %dtv2 = llvm.load %t_g_880 : !llvm.ptr -> f32
+                  %t_g_1383 = llvm.getelementptr %dt[%dt_i] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %dtv2 = llvm.load %t_g_1383 : !llvm.ptr -> f32
                   %w = arith.mulf %cbv, %exd2 : f32
                   %w2 = arith.mulf %w, %dtv2 : f32
                   %cl2 = arith.muli %ci4, %q : i64
@@ -1262,8 +1677,8 @@ module {
                   %xh1 = arith.addi %xh, %hi2 : i64
                   %xp_i = arith.muli %xh1, %p : i64
                   %xp_i2 = arith.addi %xp_i, %pi3 : i64
-                  %t_g_882 = llvm.getelementptr %x[%xp_i2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                  %xv = llvm.load %t_g_882 : !llvm.ptr -> f32
+                  %t_g_1385 = llvm.getelementptr %x[%xp_i2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %xv = llvm.load %t_g_1385 : !llvm.ptr -> f32
                   %t = arith.mulf %w2, %xv : f32
                   %sum2 = arith.addf %a6, %t : f32
                   scf.yield %sum2 : f32
@@ -1276,8 +1691,8 @@ module {
                 %xh3 = arith.addi %xh2, %hi2 : i64
                 %op_i = arith.muli %xh3, %p : i64
                 %op_i2 = arith.addi %op_i, %pi3 : i64
-                %t_g_884 = llvm.getelementptr %out[%op_i2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                llvm.store %ov3, %t_g_884 : f32, !llvm.ptr
+                %t_g_1387 = llvm.getelementptr %out[%op_i2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                llvm.store %ov3, %t_g_1387 : f32, !llvm.ptr
               }
             }
           }
