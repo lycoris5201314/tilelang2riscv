@@ -1,0 +1,49 @@
+schema: 1
+operator: tileops.convolution.Conv1dFwdOp
+workload: conv1d
+contract: conv1d_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [x, w]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [y], joint: true, atomic_reduction: false}
+  domain:
+    n: [1, 64]
+    c_in: [1, 1024]
+    l_in: [3, 4096]
+    c_out: [1, 1024]
+    kw: [1, 16]
+  constraints: "y[n,co,lo] = sum_{ci<cin/groups, k<kw} x[n,co/(cout/groups)*cin/groups+ci, lo*stride+k*dil-pad] * w[co,ci,k]; stride=1 padding=0 dilation=1 groups=1; l_in >= kW (L_out > 0); finite FP32"
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/convolution.py
+  symbol: Conv1dFwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/convolution.yaml row whisper-large-conv1 [1,80,3000]->1280 kW=3 (float16) scaled 1/10 in C and 1/16 in L for the 128 MiB / 120 s AKO-Sim budget; dtype drawn float16, ABI f32"
+input:
+  adapter: conv1d_v1
+  axes: [n, c_in, l_in, c_out, kw]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: conv1d_oracle_v1
+compare: fp32
+roi: [conv1d]
+base: {n: 1, c_in: 8, l_in: 192, c_out: 64, kw: 3}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: encodec_deep_k10, seed: 113, c_in: 16, l_in: 96, c_out: 32, kw: 10, sha256: 65a9aefe5ebb6e8c3bd9ebec5754383b872b8fd6242a39b0e2cf8831444cc540}
+    - {id: singleton_k1, seed: 113, c_in: 1, l_in: 3, c_out: 1, kw: 1, sha256: f46f9fe39de4a1756622ef6ba471bcdaace59379b50deab651c280a4ff7de391}
+  boundary:
+    axis: l_in
+    values: [3, 4, 5, 7, 8, 9, 15, 17, 63]
+    distributions: [random, zero, constant]
+    priority_order: [3, 5, 4, 7, 8, 9, 15, 17, 63]
+  holdout: {manifest: conv1d_private_v1}
+checks: [oracle, input_unchanged, bounds]

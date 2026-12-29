@@ -1,0 +1,70 @@
+{
+  "op_name": "Conv1dFwdOp",
+  "dtype": "fp32",
+  "shapes": [
+    1,
+    8,
+    192,
+    64,
+    3
+  ],
+  "params": {
+    "stride": 1,
+    "padding": 0,
+    "dilation": 1,
+    "groups": 1
+  },
+  "has_bias": false,
+  "source_dtype": "float16",
+  "effective_ops": 583680,
+  "min_memory_bytes": 60928,
+  "primary_unit": "scalar",
+  "definition": "FP32 conv1d N=1 Cin=8 Lin=192 -> Cout=64 kW=3 stride1 pad0 dil1 groups1: 64*8*3*190 = 291840 MACs, 2 ops per MAC; x+w+y bytes",
+  "roi": [
+    "conv1d"
+  ],
+  "tolerance": {
+    "atol": 0.0001,
+    "rtol": 0.0001
+  },
+  "golden_ref": "evaluation.workloads.conv1d_torch:generate",
+  "target": {
+    "source_files": [
+      "conv1d.mlir"
+    ],
+    "elf": "conv1d.elf",
+    "inputs": {
+      "conv1d.mlir": [
+        "x",
+        "w"
+      ]
+    },
+    "roi_symbols": [
+      "ame_conv1d"
+    ],
+    "kernel_symbol": "ame_conv1d",
+    "allow_extra": [
+      "flw",
+      "fsw",
+      "fmv\\.w\\.x",
+      "fmv\\.x\\.w",
+      "fmv\\.s",
+      "fcvt\\.s\\.[wl]u?",
+      "fcvt\\.[wl]u?\\.s",
+      "f(?:add|sub|mul|div|sqrt|max|min)\\.s",
+      "f(?:eq|le|lt)\\.s",
+      "fsgnj[nx]?\\.s",
+      "asettyp",
+      "mzero\\.2d\\.acc",
+      "mmulacc\\.2d",
+      "mmov\\.m\\.a",
+      "f(?:madd|msub|nmadd|nmsub)\\.s"
+    ],
+    "compute_units": {
+      "scalar": {
+        "peak_ops_per_cycle": 2
+      }
+    },
+    "guard_trace_end_tick": 20000000000
+  }
+}
