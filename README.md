@@ -24,5 +24,6 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | FusedMoeFwdOp | [FusedMoeFwdOp/](FusedMoeFwdOp/) | T16 E8 K2 H64 F32 softmax | 30,646,583 | 6,569,633 | 4.66× | 标量寄存器分块 + running ptr |
 | SSDChunkScanFwdOp | [SSDChunkScanFwdOp/](SSDChunkScanFwdOp/) | B1 S16 H4 P32 N32 Q16 | 24,550,626 | 2650205 | 9.26× | AME 定点 + exp 表共享 + pack B/A 各拆两段（无 select）+ K 范围裁剪 |
 | Conv1dBiasFwdOp | [Conv1dBiasFwdOp/](Conv1dBiasFwdOp/) | [1,8,128,64,3] + bias | 56,034,515 | 4,628,732 | 12.11× | AME 精确模定点 + 行分组 + fma + K 展开 ×2 + 全 K 快速 im2col + 权重转换融入 repack + co-tile 配对 + im2col 瘦身 + repack 展开 + !m 跨拍复用(0 msettyp) + !m 跨拍复用(0 msettyp) |
+| Mamba2FwdOp |[Mamba2FwdOp/](Mamba2FwdOp/)| [1,16,4,32,1,32,16] | 38,592,360 | 31,146,797 | 1.24× | T2 exp 不变量外提（w/g/eL 表），bitwise 等价 |
 
 （其余算子陆续添加。）
