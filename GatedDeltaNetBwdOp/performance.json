@@ -21,15 +21,15 @@
     "instructions": 812971
   },
   "best": {
-    "run_id": "20261230T113332940161-b6993f77",
-    "roi_cycles": 1812974,
-    "instructions": 137277
+    "run_id": "20261230T132445345758-8835e7fa",
+    "roi_cycles": 1708120,
+    "instructions": 131566
   },
-  "speedup": 6.8871456512889875,
-  "cycle_reduction": 0.8548019672252987,
+  "speedup": 7.309917336018547,
+  "cycle_reduction": 0.8631995474049143,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 2,
+    "effective_evals_used": 3,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -62,6 +62,23 @@
         "run_id": "20261230T020939834424-c45303ec",
         "cycles_delta": -10673242,
         "pct_change": -85.48
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T132445345758-8835e7fa",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T113332940161-b6993f77",
+      "roi_cycles": 1708120,
+      "instructions": 131566,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] T3d = T2c + 2 identities, GEMM inner loops unchanged: (1) Ainv^T D = Ainv^T(dw k^T+du v^T) = atdw k^T + atdu v^T (atdw/atdu needed later anyway) -> D buffer + separate tmp GEMM (288 MAC,128 ld) gone; (2) dbeta tail = diag(atdw k^T)+diag(atdu v^T) = diag(tmp): 256 fma+512 ld -> 8 ld. [committed_insts] 137,277->131,566 (-4.2%); [MemRead] flw+fsw 8857->8298; stack ops 1801->1175; code 77.1->73.7KB. Shim 1,708,120 (-5.78%).\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T113332940161-b6993f77",
+        "cycles_delta": -104854,
+        "pct_change": -5.78
       },
       "decision_hint": "new_trial_best"
     }
