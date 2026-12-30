@@ -30,15 +30,15 @@
     "instructions": 4324173
   },
   "best": {
-    "run_id": "20261230T095132988627-21ebde50",
-    "roi_cycles": 5585409,
-    "instructions": 224824
+    "run_id": "20261230T115232860862-781c6417",
+    "roi_cycles": 5514328,
+    "instructions": 225194
   },
-  "speedup": 11.361429216732382,
-  "cycle_reduction": 0.9119829045339415,
+  "speedup": 11.50788074267617,
+  "cycle_reduction": 0.913103027189744,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 7,
+    "effective_evals_used": 8,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -156,6 +156,23 @@
         "run_id": "20261230T013412173186-a2ab5587",
         "cycles_delta": -823582,
         "pct_change": -12.85
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T115232860862-781c6417",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T095132988627-21ebde50",
+      "roi_cycles": 5514328,
+      "instructions": 225194,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] v9 = v8 (5,585,409) + fix of a v7 K-loop bug: the x4 unroll ran KT/4 turns plus ONE odd step, so for KT%4 in {2,3} the last 1..2 k-tiles were never accumulated (perf KT=21 and holdout never trigger it; 19/19 shapes match: KT%4 in {0,1} pass, {2,3} fail). v9 adds odd steps u/v under scf.if(KTodd>1)/(KTodd>2); perf takes the else path so accumulators are unchanged: output bit-identical on perf and 7 holdout-style shapes; 9 failing shapes now pass. shim 5,514,328 (-1.27%, layout).\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T095132988627-21ebde50",
+        "cycles_delta": -71081,
+        "pct_change": -1.27
       },
       "decision_hint": "new_trial_best"
     }

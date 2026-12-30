@@ -560,8 +560,45 @@ module {
               } else {
                 scf.yield %ra#0, %ra#1, %ra#2, %ra#3, %ra#4, %ra#5 : !acc, !acc, !m, !m, !m, i64
               }
-              %t1 = ame.mmov.m.a %rt#2, %rt#0 : (!m, !acc) -> !m
-              %t2 = ame.mmov.m.a %rt#3, %rt#1 : (!m, !acc) -> !m
+              // v9: KT % 4 may be 2 or 3 -- the remaining odd k-tiles (never taken for perf, KTodd = 1).
+              %ktodd2 = arith.cmpi sgt, %KTodd, %one : i64
+              %ru:6 = scf.if %ktodd2 -> (!acc, !acc, !m, !m, !m, i64) {
+                %ktp2 = arith.addi %ktp1, %one : i64
+                %kou = arith.muli %ktp2, %sixteen : i64
+                %wpou = arith.addi %cbase16, %kou : i64
+                %wppu = llvm.getelementptr %WP[%wpou] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %wsppu = llvm.getelementptr %WPs[%wpou] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %bxou = arith.addi %nbase16, %kou : i64
+                %bxpu = llvm.getelementptr %BX[%bxou] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %au = ame.mls.rm %rt#2, %wppu : (!m, !llvm.ptr) -> !m
+                %asu = ame.mls.rm %rt#3, %wsppu : (!m, !llvm.ptr) -> !m
+                %bbu = ame.mls.rm %rt#4, %bxpu : (!m, !llvm.ptr) -> !m
+                %n1u = ame.mmulacc.2d %rt#0, %au, %bbu : (!acc, !m, !m) -> !acc
+                %n2u = ame.mmulacc.2d %rt#1, %asu, %bbu : (!acc, !m, !m) -> !acc
+                scf.yield %n1u, %n2u, %au, %asu, %bbu, %rt#5 : !acc, !acc, !m, !m, !m, i64
+              } else {
+                scf.yield %rt#0, %rt#1, %rt#2, %rt#3, %rt#4, %rt#5 : !acc, !acc, !m, !m, !m, i64
+              }
+              %ktodd3 = arith.cmpi sgt, %KTodd, %two : i64
+              %rv:6 = scf.if %ktodd3 -> (!acc, !acc, !m, !m, !m, i64) {
+                %ktp3 = arith.addi %ktp1, %two : i64
+                %kov = arith.muli %ktp3, %sixteen : i64
+                %wpov = arith.addi %cbase16, %kov : i64
+                %wppv = llvm.getelementptr %WP[%wpov] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %wsppv = llvm.getelementptr %WPs[%wpov] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %bxov = arith.addi %nbase16, %kov : i64
+                %bxpv = llvm.getelementptr %BX[%bxov] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                %av = ame.mls.rm %ru#2, %wppv : (!m, !llvm.ptr) -> !m
+                %asv = ame.mls.rm %ru#3, %wsppv : (!m, !llvm.ptr) -> !m
+                %bbv = ame.mls.rm %ru#4, %bxpv : (!m, !llvm.ptr) -> !m
+                %n1v = ame.mmulacc.2d %ru#0, %av, %bbv : (!acc, !m, !m) -> !acc
+                %n2v = ame.mmulacc.2d %ru#1, %asv, %bbv : (!acc, !m, !m) -> !acc
+                scf.yield %n1v, %n2v, %av, %asv, %bbv, %ru#5 : !acc, !acc, !m, !m, !m, i64
+              } else {
+                scf.yield %ru#0, %ru#1, %ru#2, %ru#3, %ru#4, %ru#5 : !acc, !acc, !m, !m, !m, i64
+              }
+              %t1 = ame.mmov.m.a %rv#2, %rv#0 : (!m, !acc) -> !m
+              %t2 = ame.mmov.m.a %rv#3, %rv#1 : (!m, !acc) -> !m
               ame.mss.rm %t1, %S1 : (!m, !llvm.ptr) -> ()
               ame.mss.rm %t2, %S2 : (!m, !llvm.ptr) -> ()
               // epilogue: out = n + f + bias[co]; f = u32(P) * 2^-32, n = ((E - (P >> 8)) + 2^23) >> 24.
