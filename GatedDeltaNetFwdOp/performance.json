@@ -19,15 +19,15 @@
     "instructions": 3710063
   },
   "best": {
-    "run_id": "20261230T115250091662-19a42932",
-    "roi_cycles": 4367910,
-    "instructions": 313327
+    "run_id": "20261230T131641620979-a127571b",
+    "roi_cycles": 4055364,
+    "instructions": 282740
   },
-  "speedup": 13.080001419443166,
-  "cycle_reduction": 0.9235474089082651,
+  "speedup": 14.08807421479305,
+  "cycle_reduction": 0.9290179775636077,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 7,
+    "effective_evals_used": 8,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -145,6 +145,23 @@
         "run_id": "20261230T095531330026-e4d57449",
         "cycles_delta": -562442,
         "pct_change": -11.41
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T131641620979-a127571b",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T115250091662-19a42932",
+      "roi_cycles": 4055364,
+      "instructions": 282740,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] v8_qrst + (u) attn.vn as one 2x4 triangular GEMM accumulating into ub (replaces the 1x1 RMW inner loop; 2 rows share vn loads), (y) P@P written in place by reverse row pairs with explicit P^2[i+1,i]=0 (removes the Tb copy pass and its stale-read). Shim perf 4,055,364 vs 4,367,910 (-7.15%), 10/10 pass max_abs<1.2e-7. sha 662f8149b13d2956\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T115250091662-19a42932",
+        "cycles_delta": -312546,
+        "pct_change": -7.16
       },
       "decision_hint": "new_trial_best"
     }
