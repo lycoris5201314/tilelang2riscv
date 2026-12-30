@@ -5,7 +5,7 @@ TileOps `DeltaNetOp` 在 AME_gem5（Ztt v0.6，AKO-Sim `ame_current` 目标）�
 | 版本 | ROI cycles | 指令数 | 相对基线 |
 |---|---:|---:|---:|
 | baseline（直译） | 11,995,239 | 842,611 | 1.000× |
-| best | 4,724,184 | 346,611 | **2.539×**（周期减少 60.62%） |
+| best | 3,430,304 | 232,397 | **3.497×**（周期减少 71.40%） |
 
 - 独立留出验收（`--accept-best`，保护构建 + MemoryAccess 追踪）：已通过
 - 评测形状、来源行与缩放说明：[harness/suite.yaml](harness/suite.yaml)、[harness/workload_spec.json](harness/workload_spec.json)
