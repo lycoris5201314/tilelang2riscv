@@ -21,15 +21,15 @@
     "instructions": 1161866
   },
   "best": {
-    "run_id": "20261230T083350052441-e2f0bb1c",
-    "roi_cycles": 4897826,
-    "instructions": 315925
+    "run_id": "20261230T085810467047-9ae60b64",
+    "roi_cycles": 4190901,
+    "instructions": 265635
   },
-  "speedup": 3.1172881600938864,
-  "cycle_reduction": 0.6792083539784523,
+  "speedup": 3.6431151678362244,
+  "cycle_reduction": 0.725509638336815,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 2,
+    "effective_evals_used": 3,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -62,6 +62,23 @@
         "run_id": "20261230T081916104449-5bc6e4ef",
         "cycles_delta": -10370109,
         "pct_change": -67.92
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T085810467047-9ae60b64",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T083350052441-e2f0bb1c",
+      "roi_cycles": 4190901,
+      "instructions": 265635,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] T2 on T1's fast path: two output rows per GEMM pass share every B load (flw per MAC halved, K split 8+8 keeps live FP <= 19), gates via products (eg=eE, es=E/e, gamma=e_i/e_j: 9 exps/chunk instead of 89, select 90->11), gram/qk lower triangle only, triangular masks as Python-level bounds. T1 4,897,826 cyc/316k inst; shim T2 perf 4190901 cyc/265635 inst\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T083350052441-e2f0bb1c",
+        "cycles_delta": -706925,
+        "pct_change": -14.43
       },
       "decision_hint": "new_trial_best"
     }
