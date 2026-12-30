@@ -19,15 +19,15 @@
     "instructions": 842611
   },
   "best": {
-    "run_id": "20261230T130346413857-78f2ddcb",
-    "roi_cycles": 2665729,
-    "instructions": 179654
+    "run_id": "20261230T174032672804-da974ce9",
+    "roi_cycles": 2167116,
+    "instructions": 155489
   },
-  "speedup": 4.499796866073033,
-  "cycle_reduction": 0.7777677460199001,
+  "speedup": 5.535116255890317,
+  "cycle_reduction": 0.8193353212887213,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 5,
+    "effective_evals_used": 6,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -111,6 +111,23 @@
         "run_id": "20261230T112424428705-ef679c15",
         "cycles_delta": -487282,
         "pct_change": -15.45
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T174032672804-da974ce9",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T130346413857-78f2ddcb",
+      "roi_cycles": 2167116,
+      "instructions": 155489,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v5_epi: every K=16 GEMM loop reloaded its 16 A values (spilled: 8 B loaded as a list first, 26 live regs), five zero_range loops and the Neumann/staging loops ran ~1k short iterations per chunk. v6: B loaded right before its fma (19 live regs), load_chunk 8 rows + pointer-select zero rows, Ainv by forward substitution (56 fma, no loops), attn/dattn/dP zeroing dropped, X=dkb kb^T+dvb vb^T, -w stored. Shim 2,167,116 cyc (-18.7%), ifetch -22%, 10 cases pass.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T130346413857-78f2ddcb",
+        "cycles_delta": -498613,
+        "pct_change": -18.7
       },
       "decision_hint": "new_trial_best"
     }
