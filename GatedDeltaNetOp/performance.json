@@ -1,0 +1,53 @@
+{
+  "operator": "GatedDeltaNetOp",
+  "workload": "gated_deltanet",
+  "task": "gated_deltanet-v06-20261230-r1",
+  "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
+  "roi": "gated_deltanet",
+  "shapes": [
+    1,
+    1,
+    16,
+    16,
+    16,
+    8
+  ],
+  "params": {
+    "chunk_size": 8
+  },
+  "baseline": {
+    "run_id": "20261230T081916104449-5bc6e4ef",
+    "roi_cycles": 15267935,
+    "instructions": 1161866
+  },
+  "best": {
+    "run_id": "20261230T081916104449-5bc6e4ef",
+    "roi_cycles": 15267935,
+    "instructions": 1161866
+  },
+  "speedup": 1.0,
+  "cycle_reduction": 0.0,
+  "accepted_independent_holdout": true,
+  "effective_evals": {
+    "effective_evals_used": 1,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  },
+  "runs": [
+    {
+      "run_id": "20261230T081916104449-5bc6e4ef",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": null,
+      "roi_cycles": 15267935,
+      "instructions": 1161866,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"baseline: direct scalar FP32 translation of GatedDeltaNetOp (fwd: chunk-local cumsum gates + exp via Taylor, Neumann-doubling Ainv, saved chunk states S[0..NC]; bwd: closed-form chunkwise reverse scan == autograd of loss sum(o*do)); zero-padded C-row chunk buffers, every product an i-j-k scf.for with iter_args accumulator; numpy-mirror verified vs FD truth; expect ~1.4M inst on perf\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    }
+  ],
+  "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
+}
