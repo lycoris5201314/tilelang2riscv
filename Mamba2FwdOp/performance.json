@@ -25,15 +25,15 @@
     "instructions": 4273485
   },
   "best": {
-    "run_id": "20261230T114145381170-1331cb4e",
-    "roi_cycles": 7283266,
-    "instructions": 534711
+    "run_id": "20261230T115637379397-79bb16b5",
+    "roi_cycles": 6450724,
+    "instructions": 433395
   },
-  "speedup": 5.29877118314778,
-  "cycle_reduction": 0.8112769988671333,
+  "speedup": 5.982640088151346,
+  "cycle_reduction": 0.8328497142957829,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 4,
+    "effective_evals_used": 5,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -113,6 +113,23 @@
         "run_id": "20261230T021410761411-619780c6",
         "cycles_delta": -2724036,
         "pct_change": -27.22
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T115637379397-79bb16b5",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T114145381170-1331cb4e",
+      "roi_cycles": 6450724,
+      "instructions": 433395,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts][ifetch_bytes] v6 = v5c + restructured chunk_state, the measured hot spot (its l loop = 4096 iters x 86 instr = 66% of ROI inst): (1) bw[l,n]=B[l,n]*w[l] table per (b,h,c) so the l loop is fmul x*bw; fadd acc (2 instr/MAC, no w load); (2) eend*st folds into the accumulator init, so the 63-instr per-block epilogue becomes 16 stores and the result is written back to stbuf (nwbuf + copy pass removed). Scan = v5c. Re-association only, ~1 ulp. Expect inst 535K->~440K, cycles 7.28M->~6.2M.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T114145381170-1331cb4e",
+        "cycles_delta": -832542,
+        "pct_change": -11.43
       },
       "decision_hint": "new_trial_best"
     }
