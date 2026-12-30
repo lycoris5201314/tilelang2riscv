@@ -1,0 +1,52 @@
+schema: 1
+operator: tileops.ops.mamba2_fwd.Mamba2FwdOp
+workload: mamba2_fwd
+contract: mamba2_fwd_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [x, dt, a, bmat, cmat, dtb]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [y, final_states], joint: true, atomic_reduction: false}
+  domain:
+    b: [1, 64]
+    s: [1, 65536]
+    h: [1, 256]
+    p: [1, 512]
+    g: [1, 256]
+    n: [1, 512]
+    q: [1, 256]
+  constraints: "S == NC*Q; H % G == 0; dt_softplus=True; initial states = 0; all intermediates FP32 (dt not rounded to the input dtype); d = clamp(softplus(dt + dt_bias), 0, inf); dA_cumsum[b,h,c,l] = sum_{i<=l} d[c,i]*A[h]; cb[b,c,g,l,s] = sum_n C[l,g,n]*B[s,g,n] (s<=l else 0); states[c,h,p,n] = sum_l x[l,h,p]*B[l,g(h),n]*exp(dA[c,Q-1]-dA[c,l])*d[l]; s_{c+1} = exp(dA[c,Q-1])*s_c + states[c]; y[l,h,p] = exp(dA[c,l])*sum_n C[l,g(h),n]*s_c[p,n] + sum_{s<=l} cb[c,l,s]*exp(dA[c,l]-dA[c,s])*d[s]*x[s,h,p]; finite FP32; output buffer = y[B,S,H,P] then final_states[B,H,P,N]"
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/mamba2_fwd.py
+  symbol: Mamba2FwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/mamba.yaml Mamba2FwdOp rows (Q=256, N=128, bf16/fp16) scaled to the 128 MiB / 120 s AKO-Sim budget: B=1 S=16 H=4 P=32 G=1 N=32 Q=16 (NC=1), chunk_size=16, dt_softplus=True, has_initial_states=False, return_final_states=True; inputs drawn float16 (x/B/C=randn*0.1), dt=randn*0.5, A=-rand, dt_bias=randn*0.1 in FP32; ABI f32; golden tileops/testing/mamba2_reference.py::mamba2_fwd_ref + final states"
+input:
+  adapter: mamba2_fwd_v1
+  axes: [b, s, h, p, g, n, q]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: mamba2_fwd_oracle_v1
+compare: fp32
+roi: [mamba2_fwd]
+base: {b: 1, s: 16, h: 4, p: 32, g: 1, n: 32, q: 16}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: q8, seed: 107, b: 1, s: 8, h: 2, p: 16, g: 1, n: 16, q: 8, sha256: 0ec750c72da106ab54aaf81bc7b01d89eeb991ffe8e1d3566064faa9c1b7e464}
+    - {id: h8, seed: 109, b: 2, s: 16, h: 2, p: 8, g: 1, n: 8, q: 8, sha256: 62c20f1829621e5caa07bc311672cfdce8c03793b42cd7e0a02b6f30f3240b4c}
+    - {id: g2s32, seed: 103, b: 1, s: 32, h: 4, p: 32, g: 2, n: 16, q: 16, sha256: 1d8a16f1baec77d16383c4474790c1fe372900c70fcdaf729f848fb8fd48c056}
+  boundary:
+    axis: s
+    values: [16, 32, 48, 64]
+    distributions: [random, zero, constant]
+    priority_order: [16, 32, 48, 64]
+  holdout: {manifest: mamba2_fwd_private_v1}
+checks: [oracle, input_unchanged, bounds]

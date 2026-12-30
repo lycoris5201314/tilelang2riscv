@@ -1,0 +1,84 @@
+{
+  "op_name": "Mamba2FwdOp",
+  "dtype": "fp32",
+  "shapes": [
+    1,
+    16,
+    4,
+    32,
+    1,
+    32,
+    16
+  ],
+  "params": {
+    "chunk_size": 16,
+    "dt_softplus": true,
+    "has_initial_states": false,
+    "return_final_states": true
+  },
+  "source_dtype": "float16",
+  "effective_ops": 313344,
+  "min_memory_bytes": 90368,
+  "primary_unit": "scalar",
+  "definition": "FP32 Mamba-2 SSD forward B=1 S=16 H=4 P=32 G=1 N=32 Q=16 (NC=1, dt_softplus, no initial states, final states returned): cb B*NC*G*Q^2*N = 8192 MACs + chunk_state B*NC*H*P*N*Q = 65536 + scan history B*NC*Q*H*N*P = 65536 + scan intra B*NC*H*Q*(Q+1)/2*P = 17408 -> 156672 MACs, 2 ops per MAC = 313344; x+dt+A+B+C+dt_bias+y+final_states bytes",
+  "roi": [
+    "mamba2_fwd"
+  ],
+  "tolerance": {
+    "atol": 0.0001,
+    "rtol": 0.0001
+  },
+  "golden_ref": "evaluation.workloads.mamba2_fwd_torch:generate",
+  "target": {
+    "source_files": [
+      "mamba2_fwd.mlir"
+    ],
+    "elf": "mamba2_fwd.elf",
+    "inputs": {
+      "mamba2_fwd.mlir": [
+        "x",
+        "dt",
+        "a",
+        "bmat",
+        "cmat",
+        "dtb"
+      ]
+    },
+    "roi_symbols": [
+      "ame_mamba2_fwd"
+    ],
+    "kernel_symbol": "ame_mamba2_fwd",
+    "guard_trace_end_tick": 20000000000,
+    "allow_extra": [
+      "flw",
+      "fsw",
+      "fld",
+      "fsd",
+      "fmv\\.w\\.x",
+      "fmv\\.x\\.w",
+      "fmv\\.s",
+      "fcvt\\.s\\.[wl]u?",
+      "fcvt\\.[wl]u?\\.s",
+      "f(?:add|sub|mul|div|sqrt|max|min)\\.s",
+      "f(?:eq|le|lt)\\.s",
+      "fsgnj[nx]?\\.s",
+      "fneg\\.s",
+      "fabs\\.s",
+      "asettyp",
+      "mzero\\.2d\\.acc",
+      "mmulacc\\.2d",
+      "mmov\\.m\\.a",
+      "f(?:madd|msub|nmadd|nmsub)\\.s"
+    ],
+    "compute_units": {
+      "scalar": {
+        "peak_ops_per_cycle": 2
+      },
+      "matrix_ame": {
+        "peak_ops_per_cycle": 8,
+        "work_unit": "4x4 i32 MAC, 128 operations per 16 cycles"
+      }
+    },
+    "functional_timeout_s": 120
+  }
+}

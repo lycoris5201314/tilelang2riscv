@@ -1,0 +1,74 @@
+{
+  "operator": "Mamba2FwdOp",
+  "workload": "mamba2_fwd",
+  "task": "mamba2_fwd-v06-20261230-r1",
+  "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
+  "roi": "mamba2_fwd",
+  "shapes": [
+    1,
+    16,
+    4,
+    32,
+    1,
+    32,
+    16
+  ],
+  "params": {
+    "chunk_size": 16,
+    "dt_softplus": true,
+    "has_initial_states": false,
+    "return_final_states": true
+  },
+  "baseline": {
+    "run_id": "20261230T013518451039-b54b95d9",
+    "roi_cycles": 38592360,
+    "instructions": 4273485
+  },
+  "best": {
+    "run_id": "20261230T020041450215-0896845b",
+    "roi_cycles": 31146797,
+    "instructions": 1657768
+  },
+  "speedup": 1.2390474693112103,
+  "cycle_reduction": 0.1929284189927747,
+  "accepted_independent_holdout": true,
+  "effective_evals": {
+    "effective_evals_used": 2,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  },
+  "runs": [
+    {
+      "run_id": "20261230T013518451039-b54b95d9",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": null,
+      "roi_cycles": 38592360,
+      "instructions": 4273485,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"baseline: direct scalar FP32 translation of the Mamba2FwdOp chain (DaCumsum -> CB -> chunk state -> state passing -> chunk scan) after fixing the final_states output base offset (b*h*h*p*s -> b*s*h*p); expect ~38.6M cycles / 4.27M inst on perf shape\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    },
+    {
+      "run_id": "20261230T020041450215-0896845b",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T013518451039-b54b95d9",
+      "roi_cycles": 31146797,
+      "instructions": 1657768,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] T2 invariant hoisting: w[l]=exp(dA_end-dA[l])*d[l] Q-table replaces the exp inside the chunk_state (p,n,l) triple loop (65536->16 exp/head), g[l,s]=cb*exp(dA_l-dA_s)*d QxQ table replaces the exp inside the scan p loop (17408->136 exp), eL[l] table. Expect committed_insts 4.27M->~1.66M (-61%), ifetch_bytes 35.0M->~14M, roi_cycles 38.59M->~31M (-19%, now memory-latency bound). Shim: perf bitwise == baseline, g2s32 (NC=2,G=2) pass.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T013518451039-b54b95d9",
+        "cycles_delta": -7445563,
+        "pct_change": -19.29
+      },
+      "decision_hint": "new_trial_best"
+    }
+  ],
+  "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
+}
