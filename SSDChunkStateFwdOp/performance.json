@@ -1,7 +1,7 @@
 {
   "operator": "SSDChunkStateFwdOp",
   "workload": "ssd_chunk_state",
-  "task": "ssd_chunk_state-v06-20261229-r2",
+  "task": "ssd_chunk_state-v06-20261229-r4",
   "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
   "roi": "ssd_chunk_state",
   "shapes": [
@@ -17,17 +17,17 @@
     "has_seq_idx": false
   },
   "baseline": {
-    "run_id": "20261229T130321785321-0027470a",
+    "run_id": "20261229T164712904182-4905a1f1",
     "roi_cycles": 14844499,
     "instructions": 798326
   },
   "best": {
-    "run_id": "20261229T130553891013-31816ee5",
-    "roi_cycles": 1048683,
-    "instructions": 68021
+    "run_id": "20261230T014741852100-a1717849",
+    "roi_cycles": 928240,
+    "instructions": 67700
   },
-  "speedup": 14.155372977343964,
-  "cycle_reduction": 0.9293554467550572,
+  "speedup": 15.992091484960786,
+  "cycle_reduction": 0.9374690920858966,
   "accepted_independent_holdout": true,
   "effective_evals": {
     "effective_evals_used": 3,
@@ -37,7 +37,7 @@
   },
   "runs": [
     {
-      "run_id": "20261229T130321785321-0027470a",
+      "run_id": "20261229T164712904182-4905a1f1",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
       "parent_run_id": null,
@@ -45,41 +45,41 @@
       "instructions": 798326,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"baseline (rerun in -r2 after guard_trace_end_tick fix; not counted against budget)\"",
+      "hypothesis": "\"framework redo in -r4 (spec functional_timeout_s=180 added per coordinator; frozen suite), identical source to -r2/-r3 baseline = 14,844,499; not counted\"",
       "vs_direct_parent": null,
       "decision_hint": null
     },
     {
-      "run_id": "20261229T130344730973-53d736ee",
+      "run_id": "20261229T164927909135-ee044213",
       "status": "ok",
       "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T130321785321-0027470a",
-      "roi_cycles": 14844499,
-      "instructions": 798326,
-      "failed_stage": null,
-      "reason": null,
-      "hypothesis": "\"baseline (rerun in -r2 after guard_trace_end_tick fix; not counted against budget)\"",
-      "vs_direct_parent": {
-        "run_id": "20261229T130321785321-0027470a",
-        "cycles_delta": 0,
-        "pct_change": 0.0
-      },
-      "decision_hint": "noop_asm_unchanged"
-    },
-    {
-      "run_id": "20261229T130553891013-31816ee5",
-      "status": "ok",
-      "attempt_kind": "effective_perf_eval",
-      "parent_run_id": "20261229T130321785321-0027470a",
+      "parent_run_id": "20261229T164712904182-4905a1f1",
       "roi_cycles": 1048683,
       "instructions": 68021,
       "failed_stage": null,
       "reason": null,
-      "hypothesis": "\"[committed_insts] T3' AME fixed point: X=rne(x*w*2^17), Bq=rne(B*2^16), one i32 matmul per 8x8 block on 4 ACCs (+offset row 2^31), 8-byte paired loads, w table once per head; shim measured 66,890 inst on perf shape vs v1 193,082; expect committed_insts -65%, committed_branches ~1.2k->~0.4k, data loads 37.9k->~3k, roi_cycles 2.44M -> ~1.1M\"",
+      "hypothesis": "\"framework redo in -r4 (frozen suite, spec functional_timeout_s=180): identical source (sha256 d7963f03) to -r2 best 20261229T130553891013-31816ee5 = 1,048,683 cycles; T3' AME fixed point X=rne(x*w*2^17), Bq=rne(B*2^16), +2^31 bias row; not counted\"",
       "vs_direct_parent": {
-        "run_id": "20261229T130321785321-0027470a",
+        "run_id": "20261229T164712904182-4905a1f1",
         "cycles_delta": -13795816,
         "pct_change": -92.94
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T014741852100-a1717849",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T164927909135-ee044213",
+      "roi_cycles": 928240,
+      "instructions": 67700,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] ssd_chunk_state v3_ame (sha 608d573c): K loop !m carried as scf.for iter_args (0 msettyp in loop, 22->4 per block) + carried-out !m reused for AC/BC mls and mmov.m.a destinations. shim perf [1,16,4,32,1,32,16] = 928,240 passed (v2 1,048,683, -11.5%).\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T164927909135-ee044213",
+        "cycles_delta": -120443,
+        "pct_change": -11.49
       },
       "decision_hint": "new_trial_best"
     }
