@@ -19,15 +19,15 @@
     "instructions": 702648
   },
   "best": {
-    "run_id": "20261230T183859852906-df3259d1",
-    "roi_cycles": 2378990,
-    "instructions": 173816
+    "run_id": "20261230T185812231426-2d782950",
+    "roi_cycles": 2135247,
+    "instructions": 154489
   },
-  "speedup": 4.326810116898348,
-  "cycle_reduction": 0.7688828552714846,
+  "speedup": 4.8207247217769185,
+  "cycle_reduction": 0.7925623100853184,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -77,6 +77,23 @@
         "run_id": "20261230T082652105775-68954242",
         "cycles_delta": -322700,
         "pct_change": -11.94
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T185812231426-2d782950",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T183859852906-df3259d1",
+      "roi_cycles": 2135247,
+      "instructions": 154489,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] parent 174K inst: load_chunk memcpys q,k,v,do,w,u,Aw,Au,S into staging allocas (~5.9K loads + 3.4K stores = DRAM round trips). ZC (ZL extended): when n==8 the ten C-row buffers point straight at the input tensors (arith.select !llvm.ptr per chunk, outside hot loops), so every copy/fill loop disappears; partial chunks keep staging. Also drops kb/vb. Shim perf 2,378,990->2,135,247 (-10.2%), inst 173,816->154,489; s8c8/s24c8/const40 bad=0.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T183859852906-df3259d1",
+        "cycles_delta": -243743,
+        "pct_change": -10.25
       },
       "decision_hint": "new_trial_best"
     }

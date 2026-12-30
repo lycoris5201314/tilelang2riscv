@@ -27,7 +27,7 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | Mamba2FwdOp |[Mamba2FwdOp/](Mamba2FwdOp/)| [1,16,4,32,1,32,16] | 38,592,360 | 5367405 | 7.19× | T2 exp 不变量外提（w/g/eL 表），bitwise 等价 |
 | FP8LightningIndexerOp |[FP8LightningIndexerOp/](FP8LightningIndexerOp/)| [1,16,2,32,16,1] | 9,076,793 | 437947 | 20.73× | q8/k8 预量化（转换 32K→1.5K）+ 窗口外跳过 + 分支版 e4m3 RNE + fma 单链 |
 | DeltaNetOp |[DeltaNetOp/](DeltaNetOp/)| [1,1,16,16,16,8] | 11,995,239 | 2167116 | 5.54× | 运行时特化（c=8/dk=16/dv=16 快路径）+ 常量折叠，IntMult 6450→7 |
-| DeltaNetBwdOp |[DeltaNetBwdOp/](DeltaNetBwdOp/)| [1,1,16,16,16,8] | 10293438 | 2378990 | 4.33× | baseline 直译（接入修复 3 个数值 bug + 5 类语法错）；T2c 寄存器 GEMM + intr.fma 候选待送评 |
+| DeltaNetBwdOp |[DeltaNetBwdOp/](DeltaNetBwdOp/)| [1,1,16,16,16,8] | 10293438 | 2135247 | 4.821x, -10.25% vs T3_zl; budget 4/8; scalar convergence declared at 4.82x - no whole deletable pure-store/copy loops remain (IL/epilogue fold est. <3%)× | baseline 直译（接入修复 3 个数值 bug + 5 类语法错）；T2c 寄存器 GEMM + intr.fma 候选待送评 |
 | GatedDeltaNetBwdOp |[GatedDeltaNetBwdOp/](GatedDeltaNetBwdOp/)| [1,1,16,16,16,8] | 12486216 | 1708120 | 7.31× | baseline 直译（接入修复 4 个生成器 bug）；与 deltanet_bwd 同构，优化待送评 |
 | DeltaNetFwdOp |[DeltaNetFwdOp/](DeltaNetFwdOp/)| [1,1,16,32,32,16] | 16449034 | 6623939 | 2.48× | 运行时特化（c=8/dk=16/dv=16）+ 常量折叠 GEMM 地址 + M 展开；baseline 经用户批准的 clamp-before-load 修复（5 处 chunk 尾部越界 load） |
 | GLABwdOp |[GLABwdOp/](GLABwdOp/)| [1,1,16,16,16,64] | 22372842 | 4761918 | 4.68× | 提升 exp + 各梯度项化为纯 GEMM（指令 −41%）；接入修复 5 个生成器 bug；r2 重做（r1 因 .o 误删 guard 链接失败） |
