@@ -25,15 +25,15 @@
     "instructions": 4273485
   },
   "best": {
-    "run_id": "20261230T021410761411-619780c6",
-    "roi_cycles": 10007302,
-    "instructions": 839655
+    "run_id": "20261230T114145381170-1331cb4e",
+    "roi_cycles": 7283266,
+    "instructions": 534711
   },
-  "speedup": 3.8564200420852695,
-  "cycle_reduction": 0.7406921473576635,
+  "speedup": 5.29877118314778,
+  "cycle_reduction": 0.8112769988671333,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -83,6 +83,36 @@
         "run_id": "20261230T020041450215-0896845b",
         "cycles_delta": -21139495,
         "pct_change": -67.87
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T082144916648-cce735f1",
+      "status": "failed",
+      "attempt_kind": "functional_fail",
+      "parent_run_id": "20261230T021410761411-619780c6",
+      "roi_cycles": null,
+      "instructions": null,
+      "failed_stage": "functional",
+      "reason": "h8: output mismatch",
+      "hypothesis": "\"[committed_insts][MemRead][ifetch_bytes] v5 = v3 with the scan history re-blocked as a (4 l)x(4 p) register GEMM over n reading a transposed state scratch stT[n,p] (maintained by the state-copy pass): C[l,n] and stT[n,4p..] loaded once per n for 16 outputs -> history loads 82K->8K, back-edges 16K->1K; intra keeps per-l loops with consecutive x[s,4p..] loads. Op order per element == baseline. Expect inst 0.84M->~0.62M, cycles 10.0M->~7.5M.\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    },
+    {
+      "run_id": "20261230T114145381170-1331cb4e",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T021410761411-619780c6",
+      "roi_cycles": 7283266,
+      "instructions": 534711,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts][MemRead][ifetch_bytes] v5c = v5 scan (history as (4 l)x(4 p) register GEMM over n via stT[n,p]) minus the per-block overhead: the 4 intra loops reuse the history accumulators (acc*=eL[l] first: FP live set ~18, no spill) and store straight to out; C row pointers ride the l4 loop. Chunk 0 skips the history loop: the initial state is 0 by contract, so its history term is exactly 0 (perf shape is NC=1). v5 shim 9.72M cyc had ~20 spill+reload per block x 1024. Expect ~8.6M cyc.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T021410761411-619780c6",
+        "cycles_delta": -2724036,
+        "pct_change": -27.22
       },
       "decision_hint": "new_trial_best"
     }
