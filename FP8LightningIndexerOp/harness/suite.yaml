@@ -1,0 +1,50 @@
+schema: 1
+operator: tileops.ops.fp8_lightning_indexer.FP8LightningIndexerOp
+workload: fp8_indexer
+contract: fp8_indexer_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [index_q, index_k, weights, cu_seqlen_ks, cu_seqlen_ke]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [logits], joint: true, atomic_reduction: false}
+  domain:
+    batch: [1, 64]
+    seq_len: [1, 4096]
+    heads: [1, 64]
+    index_dim: [1, 256]
+    seq_len_kv: [1, 4096]
+    kv_group: [1, 16]
+  constraints: "logits[b,q,n,g] = (sum_{h in g} relu(q8[b,q,h,:].k8[b,n,g,:]) * weights[q,h]) * sf[b,n,g]; q8 = e4m3(index_q); sf = clamp(amax_d |index_k[b,n,g,:]|, 1e-4)/448; k8 = e4m3(index_k/sf); heads % kv_group == 0; clean_logits: ks=clamp(cu_ks[q],0,S_kv), ke=clamp(cu_ke[q],ks,S_kv), logits[b,q,:ks,:]=logits[b,q,ke:,:]=-inf; finite FP32 inside the window"
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/fp8_lightning_indexer.py
+  symbol: FP8LightningIndexerOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/attention_indexing.yaml FP8LightningIndexerOp (1,8192,32,64,8192,1,clean_logits) scaled down to the 128 MiB / AKO-Sim budget as (1,16,2,32,16,1); inputs index_q/index_k drawn bfloat16 (bench gen_inputs, torch_quant path with in-kernel per-(b,n,g) scale), weights randn fp32, cu_seqlen windows deterministic non-trivial per-query (generate_random_cu_seqlens idea); ABI f32 floats + int32 cu_seqlen; golden = op quantization path in FP32 on CPU"
+input:
+  adapter: fp8_indexer_v1
+  axes: [batch, seq_len, heads, index_dim, seq_len_kv, kv_group]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: fp8_indexer_oracle_v1
+compare: fp32
+roi: [fp8_indexer]
+base: {batch: 1, seq_len: 16, heads: 2, index_dim: 32, seq_len_kv: 16, kv_group: 1}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: s8d16, seed: 127, batch: 1, seq_len: 8, heads: 2, index_dim: 16, seq_len_kv: 8, kv_group: 1, sha256: 971185db92ef0ece04ed5e1bd7ba60cf2e96bf99df89eddc299952058b8062c9}
+    - {id: g2, seed: 131, batch: 1, seq_len: 8, heads: 4, index_dim: 16, seq_len_kv: 8, kv_group: 2, sha256: d994ea7a1d154d457f033e9f33dae18a28d0b246d506e9c015b9fd01107d42c2}
+  boundary:
+    axis: seq_len
+    values: [8, 16, 24, 32]
+    distributions: [random, zero, constant]
+    priority_order: [8, 16, 24, 32]
+  holdout: {manifest: fp8_indexer_private_v1}
+checks: [oracle, input_unchanged, bounds]

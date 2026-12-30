@@ -1,0 +1,88 @@
+{
+  "operator": "FP8LightningIndexerOp",
+  "workload": "fp8_indexer",
+  "task": "fp8_indexer-v06-20261230-r1",
+  "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
+  "roi": "fp8_indexer",
+  "shapes": [
+    1,
+    16,
+    2,
+    32,
+    16,
+    1
+  ],
+  "params": {
+    "clean_logits": true,
+    "index_k_scale": null
+  },
+  "baseline": {
+    "run_id": "20261230T012324407389-9b263daa",
+    "roi_cycles": 9076793,
+    "instructions": 789269
+  },
+  "best": {
+    "run_id": "20261230T021451959882-6343c5c1",
+    "roi_cycles": 632754,
+    "instructions": 52710
+  },
+  "speedup": 14.344900229789143,
+  "cycle_reduction": 0.9302888145625884,
+  "accepted_independent_holdout": true,
+  "effective_evals": {
+    "effective_evals_used": 2,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  },
+  "runs": [
+    {
+      "run_id": "20261230T012324407389-9b263daa",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": null,
+      "roi_cycles": 9076793,
+      "instructions": 789269,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts][roi_cycles][ifetch_bytes] baseline: direct-transcription scalar e4m3 emulation (absf/divfix applied), shim perf 9076793 cycles\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    },
+    {
+      "run_id": "20261230T021451959882-6343c5c1",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T012324407389-9b263daa",
+      "roi_cycles": 632754,
+      "instructions": 52710,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts][roi_cycles][ifetch_bytes][MemRead] v1: pre-quantize q8/k8 once (16384x2 -> 1536 e4m3 conversions, bit-identical), branch-form e4m3 RNE, -inf written outside [ks,ke) without the dot, dot with sequential single-chain mul+add (golden rounding). Hot path: dot 32 MACs x in-window (q,n,h); expected inst 789K -> 53K, cycles 9.08M -> 0.63M. shim perf 632754 bit-exact\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T012324407389-9b263daa",
+        "cycles_delta": -8444039,
+        "pct_change": -93.03
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T021849569935-5aca9b3b",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T012324407389-9b263daa",
+      "roi_cycles": 632754,
+      "instructions": 52710,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts][ifetch_bytes][roi_cycles] v1: pre-quantize q8/k8 once into alloca buffers (baseline re-ran e4m3 per (q,k) pair, 16K MACs x 2 conv); -inf written directly outside [ks,ke) (skip dot; perf 27/256 in-window); branch e4m3 (pure integer RNE on |x| bits); dot loop with fma. shim perf 632754 cyc / 52710 inst passed bit-exact (baseline 9076793/789269); s8d16 174769, g2 322536 passed\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T012324407389-9b263daa",
+        "cycles_delta": -8444039,
+        "pct_change": -93.03
+      },
+      "decision_hint": "within_noise_floor"
+    }
+  ],
+  "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
+}

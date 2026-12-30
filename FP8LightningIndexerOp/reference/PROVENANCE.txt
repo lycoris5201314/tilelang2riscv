@@ -1,0 +1,4 @@
+TileOPs commit f34b03f4fbf80ec311a65544bc71dd320899d244 (2026-08-09), the snapshot the operator list was built against.
+operator: FP8LightningIndexerOp
+workload: fp8_indexer
+source_ref: {"source": "TileOPs", "path": "TileOPs/tileops/ops/fp8_lightning_indexer.py", "symbol": "FP8LightningIndexerOp", "coverage": "TileOPs f34b03f4 tileops/manifest/attention_indexing.yaml FP8LightningIndexerOp (1,8192,32,64,8192,1,clean_logits) scaled down to the 128 MiB / AKO-Sim budget as (1,16,2,32,16,1); inputs index_q/index_k drawn bfloat16 (bench gen_inputs, torch_quant path with in-kernel per-(b,n,g) scale), weights randn fp32, cu_seqlen windows deterministic non-trivial per-query (generate_random_cu_seqlens idea); ABI f32 floats + int32 cu_seqlen; golden = op quantization path in FP32 on CPU"}
