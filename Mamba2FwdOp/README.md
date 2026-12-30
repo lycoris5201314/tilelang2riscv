@@ -5,7 +5,7 @@ TileOps `Mamba2FwdOp` 在 AME_gem5（Ztt v0.6，AKO-Sim `ame_current` 目标）�
 | 版本 | ROI cycles | 指令数 | 相对基线 |
 |---|---:|---:|---:|
 | baseline（直译） | 38,592,360 | 4,273,485 | 1.000× |
-| best | 31,146,797 | 1,657,768 | **1.239×**（周期减少 19.29%） |
+| best | 10,007,302 | 839,655 | **3.856×**（周期减少 74.07%） |
 
 - 独立留出验收（`--accept-best`，保护构建 + MemoryAccess 追踪）：已通过
 - 评测形状、来源行与缩放说明：[harness/suite.yaml](harness/suite.yaml)、[harness/workload_spec.json](harness/workload_spec.json)

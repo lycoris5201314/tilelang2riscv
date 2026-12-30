@@ -25,15 +25,15 @@
     "instructions": 4273485
   },
   "best": {
-    "run_id": "20261230T020041450215-0896845b",
-    "roi_cycles": 31146797,
-    "instructions": 1657768
+    "run_id": "20261230T021410761411-619780c6",
+    "roi_cycles": 10007302,
+    "instructions": 839655
   },
-  "speedup": 1.2390474693112103,
-  "cycle_reduction": 0.1929284189927747,
+  "speedup": 3.8564200420852695,
+  "cycle_reduction": 0.7406921473576635,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 2,
+    "effective_evals_used": 3,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -66,6 +66,23 @@
         "run_id": "20261230T013518451039-b54b95d9",
         "cycles_delta": -7445563,
         "pct_change": -19.29
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T021410761411-619780c6",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T020041450215-0896845b",
+      "roi_cycles": 10007302,
+      "instructions": 839655,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts][ifetch_bytes][MemRead] T1 register blocking on v2: chunk_state 4x4 blocks, 16 f32 acc as iter_args through the l loop (1 back-edge per l, not per (p,n,l)); x/B/w loaded once per l per block via running pointers. Scan does 4 p per turn sharing C/g loads; CB n-loop unrolled x4. Expect inst 1.66M->0.84M, branches 188K->40K, ifetch 28.9M->8M, cycles 31.1M->10.0M. Shim perf/g2s32/h8 bitwise == baseline.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T020041450215-0896845b",
+        "cycles_delta": -21139495,
+        "pct_change": -67.87
       },
       "decision_hint": "new_trial_best"
     }
