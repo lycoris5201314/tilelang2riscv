@@ -31,15 +31,15 @@
     "instructions": 4307961
   },
   "best": {
-    "run_id": "20261230T013834195965-2f8fef43",
-    "roi_cycles": 4446082,
-    "instructions": 221046
+    "run_id": "20261230T021830500407-4583e475",
+    "roi_cycles": 4130300,
+    "instructions": 202807
   },
-  "speedup": 14.07394195608628,
-  "cycle_reduction": 0.9289467014202407,
+  "speedup": 15.149964893591264,
+  "cycle_reduction": 0.9339932463854739,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 5,
+    "effective_evals_used": 6,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -123,6 +123,23 @@
         "run_id": "20261230T012519248216-b4510d0e",
         "cycles_delta": -280432,
         "pct_change": -5.93
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T021830500407-4583e475",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T013834195965-2f8fef43",
+      "roi_cycles": 4130300,
+      "instructions": 202807,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"v10_ame (sha d62fa8d0c2c284f0): from v6_ame + (a) epilogue fma (fmul+fadd -> llvm.intr.fma, 16 cells) and (b) weight repack inner 4x4 fully unrolled (no loop machinery, constant row/col offsets, running co/k indices); constant block split into groups of 5 (auditor regex). Shim [1,3,4,6,6,16,3,3,3,1,1,1,1]: 4,130,300 (-7.1% vs v6 4,446,082), max_abs 3.00e-5 identical; 12 small/zero/constant/regression screens pass; no mgettyp.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T013834195965-2f8fef43",
+        "cycles_delta": -315782,
+        "pct_change": -7.1
       },
       "decision_hint": "new_trial_best"
     }
