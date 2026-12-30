@@ -1,133 +1,359 @@
-// fp8_indexer candidate: dot=step4 loads=i64 chain=1 quant=loop1
-// Pre-quantized q8/k8 (bit-identical values), branch-form e4m3 RNE, -inf outside [ks,ke),
-// unrolled dot with sequential accumulators (no fma: matches the golden add rounding).
+// fp8_indexer v5: pre-quantized q8/k8 (bit-identical values), integer-mask branch-free e4m3 (bit-exact vs torch),
+// window-restricted k quantization, paired i64/f64 loads+stores, -inf fill outside [ks,ke).
 module {
   func.func @ame_fp8_indexer(%index_q: !llvm.ptr, %index_k: !llvm.ptr, %weights: !llvm.ptr, %cu_seqlen_ks: !llvm.ptr, %cu_seqlen_ke: !llvm.ptr, %out: !llvm.ptr, %batch: i64, %seq: i64, %heads: i64, %dim: i64, %seq_kv: i64, %kv_group: i64) -> i32 {
     %zero = arith.constant 0 : i64
     %one = arith.constant 1 : i64
+    %ok = arith.constant 0 : i32
+    %c4 = arith.constant 4 : i64
+    %c8 = arith.constant 8 : i64
+    %hpg = arith.divsi %heads, %kv_group : i64
     %abs_mask = arith.constant 2147483647 : i32
     %sign_mask = arith.constant -2147483648 : i32
     %norm_thr = arith.constant 1015021568 : i32
     %rbit = arith.constant 524287 : i32
+    %nkg = arith.muli %batch, %seq_kv : i64
     %mmask = arith.constant -1048576 : i32
-    %hpg = arith.divsi %heads, %kv_group : i64
-    %sh20 = arith.constant 20 : i32
-    %one_i = arith.constant 1 : i32
     %nan_bits = arith.constant 2143289344 : i32
-    %max_bits = arith.constant 1138753536 : i32
+    %ninf_bits = arith.constant -8388608 : i32
+    %ninf = arith.bitcast %ninf_bits : i32 to f32
+    %sh20 = arith.constant 20 : i32
+    %qsz0 = arith.muli %batch, %seq : i64
+    %one_i = arith.constant 1 : i32
+    %max_f8 = arith.constant 448.0 : f32
     %rne = arith.constant 12582912.0 : f32
     %pow9 = arith.constant 512.0 : f32
-    %nkg = arith.muli %batch, %seq_kv : i64
-    %pow_neg9 = arith.constant 0.001953125 : f32
-    %ninf_bits = arith.constant -8388608 : i32
-    %clamp_lo = arith.constant 0.0001 : f32
-    %max_f8 = arith.constant 448.0 : f32
-    %zero_f = arith.constant 0.0 : f32
-    %ok = arith.constant 0 : i32
-    %ninf = arith.bitcast %ninf_bits : i32 to f32
-    %nan_v = arith.bitcast %nan_bits : i32 to f32
-    // ---- pass 1: per-(b,n,g) sf = clamp(amax|k|,1e-4)/448 and k8 = e4m3(k/sf) into k8buf ----
-    %nkg2 = arith.muli %nkg, %kv_group : i64
-    %ksz = arith.muli %nkg2, %dim : i64
-    %qsz0 = arith.muli %batch, %seq : i64
     %qsz1 = arith.muli %qsz0, %heads : i64
+    %zero_f = arith.constant 0.0 : f32
+    %pow_neg9 = arith.constant 0.001953125 : f32
+    %clamp_lo = arith.constant 0.0001 : f32
+    %neg1 = arith.constant -1 : i32
+    %nkg2 = arith.muli %nkg, %kv_group : i64
+    %zero_i = arith.constant 0 : i32
+    %ovf_bits = arith.constant 1139277824 : i32
+    %nan_v = arith.bitcast %nan_bits : i32 to f32
+    %ksz = arith.muli %nkg2, %dim : i64
     %qsz = arith.muli %qsz1, %dim : i64
+    %two = arith.constant 2 : i64
+    %drem = arith.remsi %dim, %c4 : i64
+    %al = arith.cmpi eq, %drem, %zero : i64
+    %c32 = arith.constant 32 : i64
+    %is32 = arith.cmpi eq, %dim, %c32 : i64
+    %max_bits = arith.constant 1138753536 : i32
+    // ---- sizes / buffers ----
     %sfbuf = llvm.alloca %nkg2 x f32 : (i64) -> !llvm.ptr
     %k8buf = llvm.alloca %ksz x f32 {alignment = 8 : i64} : (i64) -> !llvm.ptr
     %q8buf = llvm.alloca %qsz x f32 {alignment = 8 : i64} : (i64) -> !llvm.ptr
-    %two = arith.constant 2 : i64
-    %c4 = arith.constant 4 : i64
-    %drem = arith.remsi %dim, %c4 : i64
-    %c32 = arith.constant 32 : i64
-    %al = arith.cmpi eq, %drem, %zero : i64
-    %is32 = arith.cmpi eq, %dim, %c32 : i64
+    // ---- pass 0: n-range [nlo, nhi) touched by any query window ----
+    %nlo0:2 = scf.for %q = %zero to %seq step %one iter_args(%m = %seq_kv, %i = %zero) -> (i64, i64) : i64 {
+      %ksp = llvm.getelementptr %cu_seqlen_ks[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+      %ksv32 = llvm.load %ksp : !llvm.ptr -> i32
+      %ks64 = arith.extsi %ksv32 : i32 to i64
+      %v0 = arith.maxsi %ks64, %zero : i64
+      %v1 = arith.minsi %v0, %seq_kv : i64
+      %m2 = arith.minsi %m, %v1 : i64
+      %i2 = arith.addi %i, %one : i64
+      scf.yield %m2, %i2 : i64, i64
+    }
+    %nhi0:2 = scf.for %q = %zero to %seq step %one iter_args(%m = %zero, %i = %zero) -> (i64, i64) : i64 {
+      %kep = llvm.getelementptr %cu_seqlen_ke[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+      %kev32 = llvm.load %kep : !llvm.ptr -> i32
+      %ke64 = arith.extsi %kev32 : i32 to i64
+      %v0 = arith.maxsi %ke64, %zero : i64
+      %v1 = arith.minsi %v0, %seq_kv : i64
+      %m2 = arith.maxsi %m, %v1 : i64
+      %i2 = arith.addi %i, %one : i64
+      scf.yield %m2, %i2 : i64, i64
+    }
+    %nlo = arith.minsi %nlo0#0, %nhi0#0 : i64
+    // ---- pass 1: per-(b,n,g) sf = clamp(amax|k|,1e-4)/448 and k8 = e4m3(k/sf) into k8buf (n in [nlo,nhi)) ----
     scf.for %b = %zero to %batch step %one : i64 {
       %bn = arith.muli %b, %seq_kv : i64
-      scf.for %n = %zero to %seq_kv step %one : i64 {
+      scf.for %n = %nlo to %nhi0#0 step %one : i64 {
         scf.for %g = %zero to %kv_group step %one : i64 {
           %bng0 = arith.addi %bn, %n : i64
           %bng1 = arith.muli %bng0, %kv_group : i64
           %bng = arith.addi %bng1, %g : i64
           %kbase = arith.muli %bng, %dim : i64
-          %amax = scf.for %dd = %zero to %dim step %one iter_args(%a = %zero_f) -> f32 : i64 {
-            %ki = arith.addi %kbase, %dd : i64
-            %kmp = llvm.getelementptr %index_k[%ki] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-            %km = llvm.load %kmp : !llvm.ptr -> f32
-            %ai = llvm.bitcast %km : f32 to i32
-            %am = arith.andi %ai, %abs_mask : i32
-            %af = llvm.bitcast %am : i32 to f32
-            %na = arith.maxnumf %a, %af : f32
-            scf.yield %na : f32
-          }
-          %cl = arith.maxnumf %amax, %clamp_lo : f32
-          %sf = arith.divf %cl, %max_f8 : f32
-          %sp = llvm.getelementptr %sfbuf[%bng] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-          llvm.store %sf, %sp : f32, !llvm.ptr
-          scf.for %dq = %zero to %dim step %one : i64 {
-            %ki = arith.addi %kbase, %dq : i64
-            %kvp = llvm.getelementptr %index_k[%ki] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-            %kv = llvm.load %kvp : !llvm.ptr -> f32
-            %ks = arith.divf %kv, %sf : f32
-            %c1bi = llvm.bitcast %ks : f32 to i32
-            %c1ab = arith.andi %c1bi, %abs_mask : i32
-            %c1isn = arith.cmpi uge, %c1ab, %norm_thr : i32
-            %c1r = scf.if %c1isn -> (i32) {
-              %c1sh = arith.shrui %c1ab, %sh20 : i32
-              %c1od = arith.andi %c1sh, %one_i : i32
-              %c1rb = arith.addi %c1od, %rbit : i32
-              %c1s = arith.addi %c1ab, %c1rb : i32
-              %c1m = arith.andi %c1s, %mmask : i32
-              %c1ov = arith.cmpi ugt, %c1m, %max_bits : i32
-              %c1res = arith.select %c1ov, %nan_bits, %c1m : i32
-              scf.yield %c1res : i32
-            } else {
-              %c1af = llvm.bitcast %c1ab : i32 to f32
-              %c1y = arith.mulf %c1af, %pow9 : f32
-              %c1y1 = arith.addf %c1y, %rne : f32
-              %c1y2 = arith.subf %c1y1, %rne : f32
-              %c1sv = arith.mulf %c1y2, %pow_neg9 : f32
-              %c1si = llvm.bitcast %c1sv : f32 to i32
-              scf.yield %c1si : i32
+          scf.if %al {
+            %dh = arith.shrui %dim, %one : i64
+            %kb2 = arith.shrui %kbase, %one : i64
+            %amax:2 = scf.for %dd = %zero to %dh step %one iter_args(%a = %zero_f, %kp = %kb2) -> (f32, i64) : i64 {
+              %kmp = llvm.getelementptr %index_k[%kp] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+              %kv2 = llvm.load %kmp <{alignment = 8 : i64}> : !llvm.ptr -> i64
+              %lo = arith.trunci %kv2 : i64 to i32
+              %his = arith.shrui %kv2, %c32 : i64
+              %hi = arith.trunci %his : i64 to i32
+              %aml = arith.andi %lo, %abs_mask : i32
+              %amh = arith.andi %hi, %abs_mask : i32
+              %afl = llvm.bitcast %aml : i32 to f32
+              %afh = llvm.bitcast %amh : i32 to f32
+              %n1 = arith.maxnumf %a, %afl : f32
+              %n2 = arith.maxnumf %n1, %afh : f32
+              %kp2 = arith.addi %kp, %one : i64
+              scf.yield %n2, %kp2 : f32, i64
             }
-            %c1sg = arith.andi %c1bi, %sign_mask : i32
-            %c1r8 = arith.ori %c1sg, %c1r : i32
-            %c1v = llvm.bitcast %c1r8 : i32 to f32
-            %op = llvm.getelementptr %k8buf[%ki] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-            llvm.store %c1v, %op : f32, !llvm.ptr
+            %clp = arith.maxnumf %amax#0, %clamp_lo : f32
+            %sfp = arith.divf %clp, %max_f8 : f32
+            %spp = llvm.getelementptr %sfbuf[%bng] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+            llvm.store %sfp, %spp : f32, !llvm.ptr
+            scf.for %dd = %zero to %dh step %one iter_args(%kp = %kb2) -> (i64) : i64 {
+              %kvp = llvm.getelementptr %index_k[%kp] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+              %kv2 = llvm.load %kvp <{alignment = 8 : i64}> : !llvm.ptr -> i64
+              %lts = arith.trunci %kv2 : i64 to i32
+              %hss = arith.shrui %kv2, %c32 : i64
+              %klo = llvm.bitcast %lts : i32 to f32
+              %kht = arith.trunci %hss : i64 to i32
+              %khi = llvm.bitcast %kht : i32 to f32
+              %ksl = arith.divf %klo, %sfp : f32
+              %ksh = arith.divf %khi, %sfp : f32
+    %pl_bi = llvm.bitcast %ksl : f32 to i32
+    %pl_ab = arith.andi %pl_bi, %abs_mask : i32
+    %pl_l0 = arith.shrui %pl_bi, %sh20 : i32
+    %pl_lsb = arith.andi %pl_l0, %one_i : i32
+    %pl_rb = arith.addi %pl_lsb, %rbit : i32
+    %pl_s0 = arith.addi %pl_bi, %pl_rb : i32
+    %pl_s = arith.andi %pl_s0, %mmask : i32
+    %pl_ov = arith.cmpi ugt, %pl_ab, %ovf_bits : i32
+    %pl_ovi = arith.extui %pl_ov : i1 to i32
+    %pl_mo = arith.subi %zero_i, %pl_ovi : i32
+    %pl_nmo = arith.xori %pl_mo, %neg1 : i32
+    %pl_sn0 = arith.andi %pl_s, %pl_nmo : i32
+    %pl_nanm = arith.andi %nan_bits, %pl_mo : i32
+    %pl_s2 = arith.ori %pl_sn0, %pl_nanm : i32
+    %pl_af = llvm.bitcast %pl_ab : i32 to f32
+    %pl_y = arith.mulf %pl_af, %pow9 : f32
+    %pl_y1 = arith.addf %pl_y, %rne : f32
+    %pl_y2 = arith.subf %pl_y1, %rne : f32
+    %pl_sv = arith.mulf %pl_y2, %pow_neg9 : f32
+    %pl_si = llvm.bitcast %pl_sv : f32 to i32
+    %pl_sg = arith.andi %pl_bi, %sign_mask : i32
+    %pl_sb = arith.ori %pl_si, %pl_sg : i32
+    %pl_sn = arith.cmpi ult, %pl_ab, %norm_thr : i32
+    %pl_sni = arith.extui %pl_sn : i1 to i32
+    %pl_ms = arith.subi %zero_i, %pl_sni : i32
+    %pl_nms = arith.xori %pl_ms, %neg1 : i32
+    %pl_a = arith.andi %pl_s2, %pl_nms : i32
+    %pl_bm = arith.andi %pl_sb, %pl_ms : i32
+    %pl_r8 = arith.ori %pl_a, %pl_bm : i32
+    %pl_v = llvm.bitcast %pl_r8 : i32 to f32
+    %ph_bi = llvm.bitcast %ksh : f32 to i32
+    %ph_ab = arith.andi %ph_bi, %abs_mask : i32
+    %ph_l0 = arith.shrui %ph_bi, %sh20 : i32
+    %ph_lsb = arith.andi %ph_l0, %one_i : i32
+    %ph_rb = arith.addi %ph_lsb, %rbit : i32
+    %ph_s0 = arith.addi %ph_bi, %ph_rb : i32
+    %ph_s = arith.andi %ph_s0, %mmask : i32
+    %ph_ov = arith.cmpi ugt, %ph_ab, %ovf_bits : i32
+    %ph_ovi = arith.extui %ph_ov : i1 to i32
+    %ph_mo = arith.subi %zero_i, %ph_ovi : i32
+    %ph_nmo = arith.xori %ph_mo, %neg1 : i32
+    %ph_sn0 = arith.andi %ph_s, %ph_nmo : i32
+    %ph_nanm = arith.andi %nan_bits, %ph_mo : i32
+    %ph_s2 = arith.ori %ph_sn0, %ph_nanm : i32
+    %ph_af = llvm.bitcast %ph_ab : i32 to f32
+    %ph_y = arith.mulf %ph_af, %pow9 : f32
+    %ph_y1 = arith.addf %ph_y, %rne : f32
+    %ph_y2 = arith.subf %ph_y1, %rne : f32
+    %ph_sv = arith.mulf %ph_y2, %pow_neg9 : f32
+    %ph_si = llvm.bitcast %ph_sv : f32 to i32
+    %ph_sg = arith.andi %ph_bi, %sign_mask : i32
+    %ph_sb = arith.ori %ph_si, %ph_sg : i32
+    %ph_sn = arith.cmpi ult, %ph_ab, %norm_thr : i32
+    %ph_sni = arith.extui %ph_sn : i1 to i32
+    %ph_ms = arith.subi %zero_i, %ph_sni : i32
+    %ph_nms = arith.xori %ph_ms, %neg1 : i32
+    %ph_a = arith.andi %ph_s2, %ph_nms : i32
+    %ph_bm = arith.andi %ph_sb, %ph_ms : i32
+    %ph_r8 = arith.ori %ph_a, %ph_bm : i32
+    %ph_v = llvm.bitcast %ph_r8 : i32 to f32
+            %rl = arith.bitcast %pl_v : f32 to i32
+            %rh = arith.bitcast %ph_v : f32 to i32
+            %rl64 = arith.extui %rl : i32 to i64
+            %rh64 = arith.extui %rh : i32 to i64
+            %rhs = arith.shli %rh64, %c32 : i64
+            %pair = arith.ori %rl64, %rhs : i64
+            %op = llvm.getelementptr %k8buf[%kp] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+            llvm.store %pair, %op <{alignment = 8 : i64}> : i64, !llvm.ptr
+            %kp2 = arith.addi %kp, %one : i64
+            scf.yield %kp2 : i64
+          }
+          } else {
+            %amax = scf.for %dd = %zero to %dim step %one iter_args(%a = %zero_f) -> f32 : i64 {
+              %ki = arith.addi %kbase, %dd : i64
+              %kmp = llvm.getelementptr %index_k[%ki] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+              %km = llvm.load %kmp : !llvm.ptr -> f32
+              %ai = llvm.bitcast %km : f32 to i32
+              %am = arith.andi %ai, %abs_mask : i32
+              %af = llvm.bitcast %am : i32 to f32
+              %na = arith.maxnumf %a, %af : f32
+              scf.yield %na : f32
+            }
+            %cl = arith.maxnumf %amax, %clamp_lo : f32
+            %sf = arith.divf %cl, %max_f8 : f32
+            %sp = llvm.getelementptr %sfbuf[%bng] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+            llvm.store %sf, %sp : f32, !llvm.ptr
+            scf.for %dq = %zero to %dim step %one : i64 {
+              %ki = arith.addi %kbase, %dq : i64
+              %kvp = llvm.getelementptr %index_k[%ki] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+              %kv = llvm.load %kvp : !llvm.ptr -> f32
+              %ks = arith.divf %kv, %sf : f32
+    %ps_bi = llvm.bitcast %ks : f32 to i32
+    %ps_ab = arith.andi %ps_bi, %abs_mask : i32
+    %ps_l0 = arith.shrui %ps_bi, %sh20 : i32
+    %ps_lsb = arith.andi %ps_l0, %one_i : i32
+    %ps_rb = arith.addi %ps_lsb, %rbit : i32
+    %ps_s0 = arith.addi %ps_bi, %ps_rb : i32
+    %ps_s = arith.andi %ps_s0, %mmask : i32
+    %ps_ov = arith.cmpi ugt, %ps_ab, %ovf_bits : i32
+    %ps_ovi = arith.extui %ps_ov : i1 to i32
+    %ps_mo = arith.subi %zero_i, %ps_ovi : i32
+    %ps_nmo = arith.xori %ps_mo, %neg1 : i32
+    %ps_sn0 = arith.andi %ps_s, %ps_nmo : i32
+    %ps_nanm = arith.andi %nan_bits, %ps_mo : i32
+    %ps_s2 = arith.ori %ps_sn0, %ps_nanm : i32
+    %ps_af = llvm.bitcast %ps_ab : i32 to f32
+    %ps_y = arith.mulf %ps_af, %pow9 : f32
+    %ps_y1 = arith.addf %ps_y, %rne : f32
+    %ps_y2 = arith.subf %ps_y1, %rne : f32
+    %ps_sv = arith.mulf %ps_y2, %pow_neg9 : f32
+    %ps_si = llvm.bitcast %ps_sv : f32 to i32
+    %ps_sg = arith.andi %ps_bi, %sign_mask : i32
+    %ps_sb = arith.ori %ps_si, %ps_sg : i32
+    %ps_sn = arith.cmpi ult, %ps_ab, %norm_thr : i32
+    %ps_sni = arith.extui %ps_sn : i1 to i32
+    %ps_ms = arith.subi %zero_i, %ps_sni : i32
+    %ps_nms = arith.xori %ps_ms, %neg1 : i32
+    %ps_a = arith.andi %ps_s2, %ps_nms : i32
+    %ps_bm = arith.andi %ps_sb, %ps_ms : i32
+    %ps_r8 = arith.ori %ps_a, %ps_bm : i32
+    %ps_v = llvm.bitcast %ps_r8 : i32 to f32
+              %op = llvm.getelementptr %k8buf[%ki] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+              llvm.store %ps_v, %op : f32, !llvm.ptr
+            }
           }
         }
       }
     }
     // ---- pass 1b: q8 = e4m3(index_q) into q8buf ----
+    scf.if %al {
+      %qh = arith.shrui %qsz, %one : i64
+      scf.for %i2 = %zero to %qh step %one iter_args(%i = %zero) -> (i64) : i64 {
+        %qvp = llvm.getelementptr %index_q[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+        %qv2 = llvm.load %qvp <{alignment = 8 : i64}> : !llvm.ptr -> i64
+        %qls = arith.trunci %qv2 : i64 to i32
+        %qhs = arith.shrui %qv2, %c32 : i64
+        %qlo = llvm.bitcast %qls : i32 to f32
+        %qht = arith.trunci %qhs : i64 to i32
+        %qhi = llvm.bitcast %qht : i32 to f32
+    %pql_bi = llvm.bitcast %qlo : f32 to i32
+    %pql_ab = arith.andi %pql_bi, %abs_mask : i32
+    %pql_l0 = arith.shrui %pql_bi, %sh20 : i32
+    %pql_lsb = arith.andi %pql_l0, %one_i : i32
+    %pql_rb = arith.addi %pql_lsb, %rbit : i32
+    %pql_s0 = arith.addi %pql_bi, %pql_rb : i32
+    %pql_s = arith.andi %pql_s0, %mmask : i32
+    %pql_ov = arith.cmpi ugt, %pql_ab, %ovf_bits : i32
+    %pql_ovi = arith.extui %pql_ov : i1 to i32
+    %pql_mo = arith.subi %zero_i, %pql_ovi : i32
+    %pql_nmo = arith.xori %pql_mo, %neg1 : i32
+    %pql_sn0 = arith.andi %pql_s, %pql_nmo : i32
+    %pql_nanm = arith.andi %nan_bits, %pql_mo : i32
+    %pql_s2 = arith.ori %pql_sn0, %pql_nanm : i32
+    %pql_af = llvm.bitcast %pql_ab : i32 to f32
+    %pql_y = arith.mulf %pql_af, %pow9 : f32
+    %pql_y1 = arith.addf %pql_y, %rne : f32
+    %pql_y2 = arith.subf %pql_y1, %rne : f32
+    %pql_sv = arith.mulf %pql_y2, %pow_neg9 : f32
+    %pql_si = llvm.bitcast %pql_sv : f32 to i32
+    %pql_sg = arith.andi %pql_bi, %sign_mask : i32
+    %pql_sb = arith.ori %pql_si, %pql_sg : i32
+    %pql_sn = arith.cmpi ult, %pql_ab, %norm_thr : i32
+    %pql_sni = arith.extui %pql_sn : i1 to i32
+    %pql_ms = arith.subi %zero_i, %pql_sni : i32
+    %pql_nms = arith.xori %pql_ms, %neg1 : i32
+    %pql_a = arith.andi %pql_s2, %pql_nms : i32
+    %pql_bm = arith.andi %pql_sb, %pql_ms : i32
+    %pql_r8 = arith.ori %pql_a, %pql_bm : i32
+    %pql_v = llvm.bitcast %pql_r8 : i32 to f32
+    %pqh_bi = llvm.bitcast %qhi : f32 to i32
+    %pqh_ab = arith.andi %pqh_bi, %abs_mask : i32
+    %pqh_l0 = arith.shrui %pqh_bi, %sh20 : i32
+    %pqh_lsb = arith.andi %pqh_l0, %one_i : i32
+    %pqh_rb = arith.addi %pqh_lsb, %rbit : i32
+    %pqh_s0 = arith.addi %pqh_bi, %pqh_rb : i32
+    %pqh_s = arith.andi %pqh_s0, %mmask : i32
+    %pqh_ov = arith.cmpi ugt, %pqh_ab, %ovf_bits : i32
+    %pqh_ovi = arith.extui %pqh_ov : i1 to i32
+    %pqh_mo = arith.subi %zero_i, %pqh_ovi : i32
+    %pqh_nmo = arith.xori %pqh_mo, %neg1 : i32
+    %pqh_sn0 = arith.andi %pqh_s, %pqh_nmo : i32
+    %pqh_nanm = arith.andi %nan_bits, %pqh_mo : i32
+    %pqh_s2 = arith.ori %pqh_sn0, %pqh_nanm : i32
+    %pqh_af = llvm.bitcast %pqh_ab : i32 to f32
+    %pqh_y = arith.mulf %pqh_af, %pow9 : f32
+    %pqh_y1 = arith.addf %pqh_y, %rne : f32
+    %pqh_y2 = arith.subf %pqh_y1, %rne : f32
+    %pqh_sv = arith.mulf %pqh_y2, %pow_neg9 : f32
+    %pqh_si = llvm.bitcast %pqh_sv : f32 to i32
+    %pqh_sg = arith.andi %pqh_bi, %sign_mask : i32
+    %pqh_sb = arith.ori %pqh_si, %pqh_sg : i32
+    %pqh_sn = arith.cmpi ult, %pqh_ab, %norm_thr : i32
+    %pqh_sni = arith.extui %pqh_sn : i1 to i32
+    %pqh_ms = arith.subi %zero_i, %pqh_sni : i32
+    %pqh_nms = arith.xori %pqh_ms, %neg1 : i32
+    %pqh_a = arith.andi %pqh_s2, %pqh_nms : i32
+    %pqh_bm = arith.andi %pqh_sb, %pqh_ms : i32
+    %pqh_r8 = arith.ori %pqh_a, %pqh_bm : i32
+    %pqh_v = llvm.bitcast %pqh_r8 : i32 to f32
+        %pql_vb = llvm.bitcast %pql_v : f32 to i32
+        %pqh_vb = llvm.bitcast %pqh_v : f32 to i32
+        %pql_v64 = arith.extui %pql_vb : i32 to i64
+        %pqh_v64 = arith.extui %pqh_vb : i32 to i64
+        %pqh_vs = arith.shli %pqh_v64, %c32 : i64
+        %qpair = arith.ori %pql_v64, %pqh_vs : i64
+        %qo = llvm.getelementptr %q8buf[%i] : (!llvm.ptr, i64) -> !llvm.ptr, i64
+        llvm.store %qpair, %qo <{alignment = 8 : i64}> : i64, !llvm.ptr
+        %i3 = arith.addi %i, %one : i64
+        scf.yield %i3 : i64
+      }
+    } else {
     scf.for %i = %zero to %qsz step %one : i64 {
       %qvp = llvm.getelementptr %index_q[%i] : (!llvm.ptr, i64) -> !llvm.ptr, f32
       %qv = llvm.load %qvp : !llvm.ptr -> f32
-      %c2bi = llvm.bitcast %qv : f32 to i32
-      %c2ab = arith.andi %c2bi, %abs_mask : i32
-      %c2isn = arith.cmpi uge, %c2ab, %norm_thr : i32
-      %c2r = scf.if %c2isn -> (i32) {
-        %c2sh = arith.shrui %c2ab, %sh20 : i32
-        %c2od = arith.andi %c2sh, %one_i : i32
-        %c2rb = arith.addi %c2od, %rbit : i32
-        %c2s = arith.addi %c2ab, %c2rb : i32
-        %c2m = arith.andi %c2s, %mmask : i32
-        %c2ov = arith.cmpi ugt, %c2m, %max_bits : i32
-        %c2res = arith.select %c2ov, %nan_bits, %c2m : i32
-        scf.yield %c2res : i32
-      } else {
-        %c2af = llvm.bitcast %c2ab : i32 to f32
-        %c2y = arith.mulf %c2af, %pow9 : f32
-        %c2y1 = arith.addf %c2y, %rne : f32
-        %c2y2 = arith.subf %c2y1, %rne : f32
-        %c2sv = arith.mulf %c2y2, %pow_neg9 : f32
-        %c2si = llvm.bitcast %c2sv : f32 to i32
-        scf.yield %c2si : i32
-      }
-      %c2sg = arith.andi %c2bi, %sign_mask : i32
-      %c2r8 = arith.ori %c2sg, %c2r : i32
-      %c2v = llvm.bitcast %c2r8 : i32 to f32
+    %c2_bi = llvm.bitcast %qv : f32 to i32
+    %c2_ab = arith.andi %c2_bi, %abs_mask : i32
+    %c2_l0 = arith.shrui %c2_bi, %sh20 : i32
+    %c2_lsb = arith.andi %c2_l0, %one_i : i32
+    %c2_rb = arith.addi %c2_lsb, %rbit : i32
+    %c2_s0 = arith.addi %c2_bi, %c2_rb : i32
+    %c2_s = arith.andi %c2_s0, %mmask : i32
+    %c2_ov = arith.cmpi ugt, %c2_ab, %ovf_bits : i32
+    %c2_ovi = arith.extui %c2_ov : i1 to i32
+    %c2_mo = arith.subi %zero_i, %c2_ovi : i32
+    %c2_nmo = arith.xori %c2_mo, %neg1 : i32
+    %c2_sn0 = arith.andi %c2_s, %c2_nmo : i32
+    %c2_nanm = arith.andi %nan_bits, %c2_mo : i32
+    %c2_s2 = arith.ori %c2_sn0, %c2_nanm : i32
+    %c2_af = llvm.bitcast %c2_ab : i32 to f32
+    %c2_y = arith.mulf %c2_af, %pow9 : f32
+    %c2_y1 = arith.addf %c2_y, %rne : f32
+    %c2_y2 = arith.subf %c2_y1, %rne : f32
+    %c2_sv = arith.mulf %c2_y2, %pow_neg9 : f32
+    %c2_si = llvm.bitcast %c2_sv : f32 to i32
+    %c2_sg = arith.andi %c2_bi, %sign_mask : i32
+    %c2_sb = arith.ori %c2_si, %c2_sg : i32
+    %c2_sn = arith.cmpi ult, %c2_ab, %norm_thr : i32
+    %c2_sni = arith.extui %c2_sn : i1 to i32
+    %c2_ms = arith.subi %zero_i, %c2_sni : i32
+    %c2_nms = arith.xori %c2_ms, %neg1 : i32
+    %c2_a = arith.andi %c2_s2, %c2_nms : i32
+    %c2_bm = arith.andi %c2_sb, %c2_ms : i32
+    %c2_r8 = arith.ori %c2_a, %c2_bm : i32
+    %c2_v = llvm.bitcast %c2_r8 : i32 to f32
       %qo = llvm.getelementptr %q8buf[%i] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-      llvm.store %c2v, %qo : f32, !llvm.ptr
+      llvm.store %c2_v, %qo : f32, !llvm.ptr
+    }
     }
     // ---- pass 2: logits. The n-loop is split at the window [ks,ke): -inf fill outside, dot inside ----
     scf.for %b = %zero to %batch step %one : i64 {

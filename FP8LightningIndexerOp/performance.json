@@ -22,15 +22,15 @@
     "instructions": 789269
   },
   "best": {
-    "run_id": "20261230T082254814747-2a8d0728",
-    "roi_cycles": 543792,
-    "instructions": 46788
+    "run_id": "20261230T175916348839-b49aee5e",
+    "roi_cycles": 437947,
+    "instructions": 61825
   },
-  "speedup": 16.691663356577514,
-  "cycle_reduction": 0.940089853321542,
+  "speedup": 20.725779603468,
+  "cycle_reduction": 0.9517509102609258,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 4,
+    "effective_evals_used": 5,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -97,6 +97,23 @@
         "run_id": "20261230T021451959882-6343c5c1",
         "cycles_delta": -88962,
         "pct_change": -14.06
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T175916348839-b49aee5e",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T082254814747-2a8d0728",
+      "roi_cycles": 437947,
+      "instructions": 61825,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] v5b on v2a_d: e4m3 integer-mask branch-free (bit-exact vs torch 1.35M vals; pass1/1b lose 2 br/elt); pass0 = union of query windows [nlo,nhi), pass1 quantizes k only there (perf 9/16 n); pass1b+pass1 paired i64 ld + fsd store (D%4==0, scalar else). Shim perf 437,947 (-19.5%), ifetch 17,702->14,332, writeReqs 2,162->1,380. Side-by-side 24 runs (g2,s8d16,L7,L15,L1,D16,D6,D4,zero,const,h4,b2) all max_abs 0.0.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T082254814747-2a8d0728",
+        "cycles_delta": -105845,
+        "pct_change": -19.46
       },
       "decision_hint": "new_trial_best"
     }

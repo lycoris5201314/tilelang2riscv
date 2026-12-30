@@ -5,7 +5,7 @@ TileOps `FP8LightningIndexerOp` 在 AME_gem5（Ztt v0.6，AKO-Sim `ame_current` 
 | 版本 | ROI cycles | 指令数 | 相对基线 |
 |---|---:|---:|---:|
 | baseline（直译） | 9,076,793 | 789,269 | 1.000× |
-| best | 543,792 | 46,788 | **16.692×**（周期减少 94.01%） |
+| best | 437,947 | 61,825 | **20.726×**（周期减少 95.18%） |
 
 - 独立留出验收（`--accept-best`，保护构建 + MemoryAccess 追踪）：已通过
 - 评测形状、来源行与缩放说明：[harness/suite.yaml](harness/suite.yaml)、[harness/workload_spec.json](harness/workload_spec.json)
