@@ -30,15 +30,15 @@
     "instructions": 4324173
   },
   "best": {
-    "run_id": "20261229T194032075390-271116cd",
-    "roi_cycles": 8031291,
-    "instructions": 343812
+    "run_id": "20261230T011945154997-484baad3",
+    "roi_cycles": 6740717,
+    "instructions": 331332
   },
-  "speedup": 7.90137339065413,
-  "cycle_reduction": 0.8734397236330059,
+  "speedup": 9.414166030112227,
+  "cycle_reduction": 0.8937771017845455,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -88,6 +88,23 @@
         "run_id": "20261229T193843901791-5aca7108",
         "cycles_delta": -335325,
         "pct_change": -4.01
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T011945154997-484baad3",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T194032075390-271116cd",
+      "roi_cycles": 6740717,
+      "instructions": 331332,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v5_ame = v4 + typed !m carried as scf.for iter_args (zero msettyp in the K loop), step b reuses step a's !m as mls.rm destinations, epilogue mmov.m.a reads the carried-out !m, four dead per-tile msettyp dropped (LLVM does not DCE AME). Per pair 69 -> 6 msettyp (768 pairs). shim perf passed: 6,740,717 cyc / 331,332 insts. Expect roi_cycles 8.03M -> ~6.7M (-16%).\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T194032075390-271116cd",
+        "cycles_delta": -1290574,
+        "pct_change": -16.07
       },
       "decision_hint": "new_trial_best"
     }
