@@ -21,15 +21,15 @@
     "instructions": 1161866
   },
   "best": {
-    "run_id": "20261230T085810467047-9ae60b64",
-    "roi_cycles": 4190901,
-    "instructions": 265635
+    "run_id": "20261230T172158772426-c17358ec",
+    "roi_cycles": 2578511,
+    "instructions": 172235
   },
-  "speedup": 3.6431151678362244,
-  "cycle_reduction": 0.725509638336815,
+  "speedup": 5.921221588738617,
+  "cycle_reduction": 0.8311159302158413,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -79,6 +79,23 @@
         "run_id": "20261230T083350052441-e2f0bb1c",
         "cycles_delta": -706925,
         "pct_change": -14.43
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T172158772426-c17358ec",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T085810467047-9ae60b64",
+      "roi_cycles": 2578511,
+      "instructions": 172235,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] T4 on T2: forward substitution replaces the 3-round Neumann doubling (straight-line, 56 fma); T3 triangular bounds kept; DRAM-op fusions (row scales into GEMM A loads, epilogues into stores, producers write saved/consumer layout, inputs read in place); dbeta tail = diag(A^T D'), dgc gate term = sum q*dq (o_part GEMM removed). Shim perf 2578511 cyc/172235 inst; interp vs f64 oracle rel 2e-7, NaN-fill clean\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T085810467047-9ae60b64",
+        "cycles_delta": -1612390,
+        "pct_change": -38.47
       },
       "decision_hint": "new_trial_best"
     }
