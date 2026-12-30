@@ -9,6 +9,7 @@
 //      the carried-out !m are reused as the 2 mmov.m.a destinations of the epilogue. Includes the v9b NC>1 cb/C offset fix.
 // v11: K loop unrolled x2 (two k-tiles per turn): step-b mls reuse step-a !m, results carried to the next turn.
 // v12(c): fix G>1 (C is [B,S,G,N]: row stride G*N, v8..v11 used N in the AME path); G==1 bit-identical.
+// v15: guard sum|C[l,:]| fused into the A-pack C part (arow loop removed; C loaded once).
 !m = !llvm.target<"riscv.ztt.matrix", i32, 4, 4>
 !acc = !llvm.target<"riscv.ztt.acc", i32, 4, 4>
 module {
@@ -653,26 +654,9 @@ module {
               %bw0 = arith.constant 0.0 : f32
               %ba0 = arith.constant 0.0 : f32
               %cbp0 = llvm.getelementptr %cb[%cbb] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-              %rows:6 = scf.for %l = %i_zero to %q step %i_one iter_args(%bw = %bw0, %ba = %ba0, %dai = %dab, %cp = %cbn, %ab = %i_zero, %cbp = %cbp0) -> (f32, f32, i64, i64, i64, !llvm.ptr) : i64 {
+              %rows:3 = scf.for %l = %i_zero to %q step %i_one iter_args(%bw = %bw0, %dai = %dab, %cbp = %cbp0) -> (f32, i64, !llvm.ptr) : i64 {
                 %t_g_496 = llvm.getelementptr %EP[%l] : (!llvm.ptr, i64) -> !llvm.ptr, f32
                 %exl = llvm.load %t_g_496 : !llvm.ptr -> f32
-                %t_ab498 = arith.bitcast %exl : f32 to i32
-                %t_ab499 = arith.andi %t_ab498, %c_absmask : i32
-                %exa = arith.bitcast %t_ab499 : i32 to f32
-                %arow:3 = scf.for %ni = %i_zero to %n step %i_one iter_args(%ras = %f_zero, %cp2 = %cp, %abi = %ab) -> (f32, i64, i64) : i64 {
-                  %t_g_501 = llvm.getelementptr %c[%cp2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                  %cv = llvm.load %t_g_501 : !llvm.ptr -> f32
-                  %t_ab503 = arith.bitcast %cv : f32 to i32
-                  %t_ab504 = arith.andi %t_ab503, %c_absmask : i32
-                  %ca = arith.bitcast %t_ab504 : i32 to f32
-                  %ras2 = arith.addf %ras, %ca : f32
-                  %cp3 = arith.addi %cp2, %i_one : i64
-                  %abi2 = arith.addi %abi, %i_one : i64
-                  scf.yield %ras2, %cp3, %abi2 : f32, i64, i64
-                }
-                %bo0 = arith.mulf %exa, %arow#0 : f32
-                %bo = arith.mulf %bo0, %ktpr#0 : f32
-                %ba1 = arith.maxnumf %ba, %bo : f32
                 %lq = arith.muli %l, %q : i64
                 %l1 = arith.addi %l, %i_one : i64
                 %wrow:4 = scf.for %si2 = %i_zero to %l1 step %i_one iter_args(%rws = %f_zero, %dspi = %dab, %cbq = %cbp, %wbi = %lq) -> (f32, i64, !llvm.ptr, i64) : i64 {
@@ -700,89 +684,366 @@ module {
                 %bw1 = arith.maxnumf %bw, %bd : f32
                 %dai2 = arith.addi %dai, %i_one : i64
                 %cbp2 = llvm.getelementptr %cbp[%q] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                %cpn = arith.addi %arow#1, %gnm : i64
-                scf.yield %bw1, %ba1, %dai2, %cpn, %arow#2, %cbp2 : f32, f32, i64, i64, i64, !llvm.ptr
+                scf.yield %bw1, %dai2, %cbp2 : f32, i64, !llvm.ptr
               }
-              %bmax = arith.maxnumf %rows#0, %rows#1 : f32
+              %astrA = arith.muli %ltN, %i_sixteen : i64
+              %baL = scf.for %lt = %i_zero to %ltN step %i_one iter_args(%ba = %ba0) -> f32 : i64 {
+                %ltN16 = arith.muli %lt, %i_sixteen : i64
+                %lt4 = arith.muli %lt, %i_four : i64
+                %lg1_0 = arith.addi %lt4, %i_zero : i64
+                %t_ep_0 = llvm.getelementptr %EP[%lg1_0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                %exlC_0 = llvm.load %t_ep_0 : !llvm.ptr -> f32
+                %cbL_0 = arith.muli %lg1_0, %gn : i64
+                %cbL1_0 = arith.addi %cbL_0, %cbn : i64
+                %lg1_1 = arith.addi %lt4, %i_bo1 : i64
+                %t_ep_1 = llvm.getelementptr %EP[%lg1_1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                %exlC_1 = llvm.load %t_ep_1 : !llvm.ptr -> f32
+                %cbL_1 = arith.muli %lg1_1, %gn : i64
+                %cbL1_1 = arith.addi %cbL_1, %cbn : i64
+                %lg1_2 = arith.addi %lt4, %i_bo2 : i64
+                %t_ep_2 = llvm.getelementptr %EP[%lg1_2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                %exlC_2 = llvm.load %t_ep_2 : !llvm.ptr -> f32
+                %cbL_2 = arith.muli %lg1_2, %gn : i64
+                %cbL1_2 = arith.addi %cbL_2, %cbn : i64
+                %lg1_3 = arith.addi %lt4, %i_bo3 : i64
+                %t_ep_3 = llvm.getelementptr %EP[%lg1_3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                %exlC_3 = llvm.load %t_ep_3 : !llvm.ptr -> f32
+                %cbL_3 = arith.muli %lg1_3, %gn : i64
+                %cbL1_3 = arith.addi %cbL_3, %cbn : i64
+                %ktc:4 = scf.for %kt = %i_zero to %n4 step %i_one iter_args(%r0 = %f_zero, %r1 = %f_zero, %r2 = %f_zero, %r3 = %f_zero) -> (f32, f32, f32, f32) : i64 {
+                  %k0 = arith.muli %kt, %i_four : i64
+                  %tb = arith.muli %kt, %astrA : i64
+                  %tb3 = arith.addi %tb, %ltN16 : i64
+                  %ap0_0 = llvm.getelementptr %c[%cbL1_0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %apk_0 = llvm.getelementptr %ap0_0[%k0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %li4_0 = arith.muli %i_zero, %i_four : i64
+                  %r0_0 = arith.addi %tb3, %li4_0 : i64
+                  %apP_0 = llvm.getelementptr %AP[%r0_0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                  %asP_0 = llvm.getelementptr %AS[%r0_0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_src00 = llvm.getelementptr %apk_0[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_00 = llvm.load %t_src00 : !llvm.ptr -> f32
+                    %t_aC00 = arith.mulf %t_ld_00, %exlC_0 : f32
+                    %t_b1600 = arith.mulf %t_aC00, %f_k16 : f32
+                    %t_br00 = arith.addf %t_b1600, %f_magic : f32
+                    %t_brr00 = arith.subf %t_br00, %f_magic : f32
+                    %t_ai00 = arith.fptosi %t_brr00 : f32 to i32
+                    %t_ast00 = arith.addi %t_ai00, %c_128 : i32
+                    %t_asv00 = arith.shrsi %t_ast00, %c_sh8 : i32
+                    %t_dstP00 = llvm.getelementptr %apP_0[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS00 = llvm.getelementptr %asP_0[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai00, %t_dstP00 : i32, !llvm.ptr
+                    llvm.store %t_asv00, %t_dstS00 : i32, !llvm.ptr
+                    %t_ab_00 = arith.bitcast %t_ld_00 : f32 to i32
+                    %t_abm_00 = arith.andi %t_ab_00, %c_absmask : i32
+                    %t_ca00 = arith.bitcast %t_abm_00 : i32 to f32
+                    %r0n_0 = arith.addf %r0, %t_ca00 : f32
+                    %t_src01 = llvm.getelementptr %apk_0[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_01 = llvm.load %t_src01 : !llvm.ptr -> f32
+                    %t_aC01 = arith.mulf %t_ld_01, %exlC_0 : f32
+                    %t_b1601 = arith.mulf %t_aC01, %f_k16 : f32
+                    %t_br01 = arith.addf %t_b1601, %f_magic : f32
+                    %t_brr01 = arith.subf %t_br01, %f_magic : f32
+                    %t_ai01 = arith.fptosi %t_brr01 : f32 to i32
+                    %t_ast01 = arith.addi %t_ai01, %c_128 : i32
+                    %t_asv01 = arith.shrsi %t_ast01, %c_sh8 : i32
+                    %t_dstP01 = llvm.getelementptr %apP_0[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS01 = llvm.getelementptr %asP_0[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai01, %t_dstP01 : i32, !llvm.ptr
+                    llvm.store %t_asv01, %t_dstS01 : i32, !llvm.ptr
+                    %t_ab_01 = arith.bitcast %t_ld_01 : f32 to i32
+                    %t_abm_01 = arith.andi %t_ab_01, %c_absmask : i32
+                    %t_ca01 = arith.bitcast %t_abm_01 : i32 to f32
+                    %r1n_0 = arith.addf %r0n_0, %t_ca01 : f32
+                    %t_src02 = llvm.getelementptr %apk_0[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_02 = llvm.load %t_src02 : !llvm.ptr -> f32
+                    %t_aC02 = arith.mulf %t_ld_02, %exlC_0 : f32
+                    %t_b1602 = arith.mulf %t_aC02, %f_k16 : f32
+                    %t_br02 = arith.addf %t_b1602, %f_magic : f32
+                    %t_brr02 = arith.subf %t_br02, %f_magic : f32
+                    %t_ai02 = arith.fptosi %t_brr02 : f32 to i32
+                    %t_ast02 = arith.addi %t_ai02, %c_128 : i32
+                    %t_asv02 = arith.shrsi %t_ast02, %c_sh8 : i32
+                    %t_dstP02 = llvm.getelementptr %apP_0[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS02 = llvm.getelementptr %asP_0[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai02, %t_dstP02 : i32, !llvm.ptr
+                    llvm.store %t_asv02, %t_dstS02 : i32, !llvm.ptr
+                    %t_ab_02 = arith.bitcast %t_ld_02 : f32 to i32
+                    %t_abm_02 = arith.andi %t_ab_02, %c_absmask : i32
+                    %t_ca02 = arith.bitcast %t_abm_02 : i32 to f32
+                    %r2n_0 = arith.addf %r1n_0, %t_ca02 : f32
+                    %t_src03 = llvm.getelementptr %apk_0[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_03 = llvm.load %t_src03 : !llvm.ptr -> f32
+                    %t_aC03 = arith.mulf %t_ld_03, %exlC_0 : f32
+                    %t_b1603 = arith.mulf %t_aC03, %f_k16 : f32
+                    %t_br03 = arith.addf %t_b1603, %f_magic : f32
+                    %t_brr03 = arith.subf %t_br03, %f_magic : f32
+                    %t_ai03 = arith.fptosi %t_brr03 : f32 to i32
+                    %t_ast03 = arith.addi %t_ai03, %c_128 : i32
+                    %t_asv03 = arith.shrsi %t_ast03, %c_sh8 : i32
+                    %t_dstP03 = llvm.getelementptr %apP_0[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS03 = llvm.getelementptr %asP_0[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai03, %t_dstP03 : i32, !llvm.ptr
+                    llvm.store %t_asv03, %t_dstS03 : i32, !llvm.ptr
+                    %t_ab_03 = arith.bitcast %t_ld_03 : f32 to i32
+                    %t_abm_03 = arith.andi %t_ab_03, %c_absmask : i32
+                    %t_ca03 = arith.bitcast %t_abm_03 : i32 to f32
+                    %r3n_0 = arith.addf %r2n_0, %t_ca03 : f32
+                  %ap0_1 = llvm.getelementptr %c[%cbL1_1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %apk_1 = llvm.getelementptr %ap0_1[%k0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %li4_1 = arith.muli %i_bo1, %i_four : i64
+                  %r0_1 = arith.addi %tb3, %li4_1 : i64
+                  %apP_1 = llvm.getelementptr %AP[%r0_1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                  %asP_1 = llvm.getelementptr %AS[%r0_1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_src10 = llvm.getelementptr %apk_1[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_10 = llvm.load %t_src10 : !llvm.ptr -> f32
+                    %t_aC10 = arith.mulf %t_ld_10, %exlC_1 : f32
+                    %t_b1610 = arith.mulf %t_aC10, %f_k16 : f32
+                    %t_br10 = arith.addf %t_b1610, %f_magic : f32
+                    %t_brr10 = arith.subf %t_br10, %f_magic : f32
+                    %t_ai10 = arith.fptosi %t_brr10 : f32 to i32
+                    %t_ast10 = arith.addi %t_ai10, %c_128 : i32
+                    %t_asv10 = arith.shrsi %t_ast10, %c_sh8 : i32
+                    %t_dstP10 = llvm.getelementptr %apP_1[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS10 = llvm.getelementptr %asP_1[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai10, %t_dstP10 : i32, !llvm.ptr
+                    llvm.store %t_asv10, %t_dstS10 : i32, !llvm.ptr
+                    %t_ab_10 = arith.bitcast %t_ld_10 : f32 to i32
+                    %t_abm_10 = arith.andi %t_ab_10, %c_absmask : i32
+                    %t_ca10 = arith.bitcast %t_abm_10 : i32 to f32
+                    %r0n_1 = arith.addf %r1, %t_ca10 : f32
+                    %t_src11 = llvm.getelementptr %apk_1[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_11 = llvm.load %t_src11 : !llvm.ptr -> f32
+                    %t_aC11 = arith.mulf %t_ld_11, %exlC_1 : f32
+                    %t_b1611 = arith.mulf %t_aC11, %f_k16 : f32
+                    %t_br11 = arith.addf %t_b1611, %f_magic : f32
+                    %t_brr11 = arith.subf %t_br11, %f_magic : f32
+                    %t_ai11 = arith.fptosi %t_brr11 : f32 to i32
+                    %t_ast11 = arith.addi %t_ai11, %c_128 : i32
+                    %t_asv11 = arith.shrsi %t_ast11, %c_sh8 : i32
+                    %t_dstP11 = llvm.getelementptr %apP_1[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS11 = llvm.getelementptr %asP_1[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai11, %t_dstP11 : i32, !llvm.ptr
+                    llvm.store %t_asv11, %t_dstS11 : i32, !llvm.ptr
+                    %t_ab_11 = arith.bitcast %t_ld_11 : f32 to i32
+                    %t_abm_11 = arith.andi %t_ab_11, %c_absmask : i32
+                    %t_ca11 = arith.bitcast %t_abm_11 : i32 to f32
+                    %r1n_1 = arith.addf %r0n_1, %t_ca11 : f32
+                    %t_src12 = llvm.getelementptr %apk_1[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_12 = llvm.load %t_src12 : !llvm.ptr -> f32
+                    %t_aC12 = arith.mulf %t_ld_12, %exlC_1 : f32
+                    %t_b1612 = arith.mulf %t_aC12, %f_k16 : f32
+                    %t_br12 = arith.addf %t_b1612, %f_magic : f32
+                    %t_brr12 = arith.subf %t_br12, %f_magic : f32
+                    %t_ai12 = arith.fptosi %t_brr12 : f32 to i32
+                    %t_ast12 = arith.addi %t_ai12, %c_128 : i32
+                    %t_asv12 = arith.shrsi %t_ast12, %c_sh8 : i32
+                    %t_dstP12 = llvm.getelementptr %apP_1[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS12 = llvm.getelementptr %asP_1[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai12, %t_dstP12 : i32, !llvm.ptr
+                    llvm.store %t_asv12, %t_dstS12 : i32, !llvm.ptr
+                    %t_ab_12 = arith.bitcast %t_ld_12 : f32 to i32
+                    %t_abm_12 = arith.andi %t_ab_12, %c_absmask : i32
+                    %t_ca12 = arith.bitcast %t_abm_12 : i32 to f32
+                    %r2n_1 = arith.addf %r1n_1, %t_ca12 : f32
+                    %t_src13 = llvm.getelementptr %apk_1[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_13 = llvm.load %t_src13 : !llvm.ptr -> f32
+                    %t_aC13 = arith.mulf %t_ld_13, %exlC_1 : f32
+                    %t_b1613 = arith.mulf %t_aC13, %f_k16 : f32
+                    %t_br13 = arith.addf %t_b1613, %f_magic : f32
+                    %t_brr13 = arith.subf %t_br13, %f_magic : f32
+                    %t_ai13 = arith.fptosi %t_brr13 : f32 to i32
+                    %t_ast13 = arith.addi %t_ai13, %c_128 : i32
+                    %t_asv13 = arith.shrsi %t_ast13, %c_sh8 : i32
+                    %t_dstP13 = llvm.getelementptr %apP_1[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS13 = llvm.getelementptr %asP_1[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai13, %t_dstP13 : i32, !llvm.ptr
+                    llvm.store %t_asv13, %t_dstS13 : i32, !llvm.ptr
+                    %t_ab_13 = arith.bitcast %t_ld_13 : f32 to i32
+                    %t_abm_13 = arith.andi %t_ab_13, %c_absmask : i32
+                    %t_ca13 = arith.bitcast %t_abm_13 : i32 to f32
+                    %r3n_1 = arith.addf %r2n_1, %t_ca13 : f32
+                  %ap0_2 = llvm.getelementptr %c[%cbL1_2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %apk_2 = llvm.getelementptr %ap0_2[%k0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %li4_2 = arith.muli %i_bo2, %i_four : i64
+                  %r0_2 = arith.addi %tb3, %li4_2 : i64
+                  %apP_2 = llvm.getelementptr %AP[%r0_2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                  %asP_2 = llvm.getelementptr %AS[%r0_2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_src20 = llvm.getelementptr %apk_2[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_20 = llvm.load %t_src20 : !llvm.ptr -> f32
+                    %t_aC20 = arith.mulf %t_ld_20, %exlC_2 : f32
+                    %t_b1620 = arith.mulf %t_aC20, %f_k16 : f32
+                    %t_br20 = arith.addf %t_b1620, %f_magic : f32
+                    %t_brr20 = arith.subf %t_br20, %f_magic : f32
+                    %t_ai20 = arith.fptosi %t_brr20 : f32 to i32
+                    %t_ast20 = arith.addi %t_ai20, %c_128 : i32
+                    %t_asv20 = arith.shrsi %t_ast20, %c_sh8 : i32
+                    %t_dstP20 = llvm.getelementptr %apP_2[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS20 = llvm.getelementptr %asP_2[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai20, %t_dstP20 : i32, !llvm.ptr
+                    llvm.store %t_asv20, %t_dstS20 : i32, !llvm.ptr
+                    %t_ab_20 = arith.bitcast %t_ld_20 : f32 to i32
+                    %t_abm_20 = arith.andi %t_ab_20, %c_absmask : i32
+                    %t_ca20 = arith.bitcast %t_abm_20 : i32 to f32
+                    %r0n_2 = arith.addf %r2, %t_ca20 : f32
+                    %t_src21 = llvm.getelementptr %apk_2[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_21 = llvm.load %t_src21 : !llvm.ptr -> f32
+                    %t_aC21 = arith.mulf %t_ld_21, %exlC_2 : f32
+                    %t_b1621 = arith.mulf %t_aC21, %f_k16 : f32
+                    %t_br21 = arith.addf %t_b1621, %f_magic : f32
+                    %t_brr21 = arith.subf %t_br21, %f_magic : f32
+                    %t_ai21 = arith.fptosi %t_brr21 : f32 to i32
+                    %t_ast21 = arith.addi %t_ai21, %c_128 : i32
+                    %t_asv21 = arith.shrsi %t_ast21, %c_sh8 : i32
+                    %t_dstP21 = llvm.getelementptr %apP_2[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS21 = llvm.getelementptr %asP_2[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai21, %t_dstP21 : i32, !llvm.ptr
+                    llvm.store %t_asv21, %t_dstS21 : i32, !llvm.ptr
+                    %t_ab_21 = arith.bitcast %t_ld_21 : f32 to i32
+                    %t_abm_21 = arith.andi %t_ab_21, %c_absmask : i32
+                    %t_ca21 = arith.bitcast %t_abm_21 : i32 to f32
+                    %r1n_2 = arith.addf %r0n_2, %t_ca21 : f32
+                    %t_src22 = llvm.getelementptr %apk_2[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_22 = llvm.load %t_src22 : !llvm.ptr -> f32
+                    %t_aC22 = arith.mulf %t_ld_22, %exlC_2 : f32
+                    %t_b1622 = arith.mulf %t_aC22, %f_k16 : f32
+                    %t_br22 = arith.addf %t_b1622, %f_magic : f32
+                    %t_brr22 = arith.subf %t_br22, %f_magic : f32
+                    %t_ai22 = arith.fptosi %t_brr22 : f32 to i32
+                    %t_ast22 = arith.addi %t_ai22, %c_128 : i32
+                    %t_asv22 = arith.shrsi %t_ast22, %c_sh8 : i32
+                    %t_dstP22 = llvm.getelementptr %apP_2[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS22 = llvm.getelementptr %asP_2[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai22, %t_dstP22 : i32, !llvm.ptr
+                    llvm.store %t_asv22, %t_dstS22 : i32, !llvm.ptr
+                    %t_ab_22 = arith.bitcast %t_ld_22 : f32 to i32
+                    %t_abm_22 = arith.andi %t_ab_22, %c_absmask : i32
+                    %t_ca22 = arith.bitcast %t_abm_22 : i32 to f32
+                    %r2n_2 = arith.addf %r1n_2, %t_ca22 : f32
+                    %t_src23 = llvm.getelementptr %apk_2[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_23 = llvm.load %t_src23 : !llvm.ptr -> f32
+                    %t_aC23 = arith.mulf %t_ld_23, %exlC_2 : f32
+                    %t_b1623 = arith.mulf %t_aC23, %f_k16 : f32
+                    %t_br23 = arith.addf %t_b1623, %f_magic : f32
+                    %t_brr23 = arith.subf %t_br23, %f_magic : f32
+                    %t_ai23 = arith.fptosi %t_brr23 : f32 to i32
+                    %t_ast23 = arith.addi %t_ai23, %c_128 : i32
+                    %t_asv23 = arith.shrsi %t_ast23, %c_sh8 : i32
+                    %t_dstP23 = llvm.getelementptr %apP_2[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS23 = llvm.getelementptr %asP_2[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai23, %t_dstP23 : i32, !llvm.ptr
+                    llvm.store %t_asv23, %t_dstS23 : i32, !llvm.ptr
+                    %t_ab_23 = arith.bitcast %t_ld_23 : f32 to i32
+                    %t_abm_23 = arith.andi %t_ab_23, %c_absmask : i32
+                    %t_ca23 = arith.bitcast %t_abm_23 : i32 to f32
+                    %r3n_2 = arith.addf %r2n_2, %t_ca23 : f32
+                  %ap0_3 = llvm.getelementptr %c[%cbL1_3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %apk_3 = llvm.getelementptr %ap0_3[%k0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                  %li4_3 = arith.muli %i_bo3, %i_four : i64
+                  %r0_3 = arith.addi %tb3, %li4_3 : i64
+                  %apP_3 = llvm.getelementptr %AP[%r0_3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                  %asP_3 = llvm.getelementptr %AS[%r0_3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_src30 = llvm.getelementptr %apk_3[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_30 = llvm.load %t_src30 : !llvm.ptr -> f32
+                    %t_aC30 = arith.mulf %t_ld_30, %exlC_3 : f32
+                    %t_b1630 = arith.mulf %t_aC30, %f_k16 : f32
+                    %t_br30 = arith.addf %t_b1630, %f_magic : f32
+                    %t_brr30 = arith.subf %t_br30, %f_magic : f32
+                    %t_ai30 = arith.fptosi %t_brr30 : f32 to i32
+                    %t_ast30 = arith.addi %t_ai30, %c_128 : i32
+                    %t_asv30 = arith.shrsi %t_ast30, %c_sh8 : i32
+                    %t_dstP30 = llvm.getelementptr %apP_3[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS30 = llvm.getelementptr %asP_3[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai30, %t_dstP30 : i32, !llvm.ptr
+                    llvm.store %t_asv30, %t_dstS30 : i32, !llvm.ptr
+                    %t_ab_30 = arith.bitcast %t_ld_30 : f32 to i32
+                    %t_abm_30 = arith.andi %t_ab_30, %c_absmask : i32
+                    %t_ca30 = arith.bitcast %t_abm_30 : i32 to f32
+                    %r0n_3 = arith.addf %r3, %t_ca30 : f32
+                    %t_src31 = llvm.getelementptr %apk_3[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_31 = llvm.load %t_src31 : !llvm.ptr -> f32
+                    %t_aC31 = arith.mulf %t_ld_31, %exlC_3 : f32
+                    %t_b1631 = arith.mulf %t_aC31, %f_k16 : f32
+                    %t_br31 = arith.addf %t_b1631, %f_magic : f32
+                    %t_brr31 = arith.subf %t_br31, %f_magic : f32
+                    %t_ai31 = arith.fptosi %t_brr31 : f32 to i32
+                    %t_ast31 = arith.addi %t_ai31, %c_128 : i32
+                    %t_asv31 = arith.shrsi %t_ast31, %c_sh8 : i32
+                    %t_dstP31 = llvm.getelementptr %apP_3[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS31 = llvm.getelementptr %asP_3[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai31, %t_dstP31 : i32, !llvm.ptr
+                    llvm.store %t_asv31, %t_dstS31 : i32, !llvm.ptr
+                    %t_ab_31 = arith.bitcast %t_ld_31 : f32 to i32
+                    %t_abm_31 = arith.andi %t_ab_31, %c_absmask : i32
+                    %t_ca31 = arith.bitcast %t_abm_31 : i32 to f32
+                    %r1n_3 = arith.addf %r0n_3, %t_ca31 : f32
+                    %t_src32 = llvm.getelementptr %apk_3[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_32 = llvm.load %t_src32 : !llvm.ptr -> f32
+                    %t_aC32 = arith.mulf %t_ld_32, %exlC_3 : f32
+                    %t_b1632 = arith.mulf %t_aC32, %f_k16 : f32
+                    %t_br32 = arith.addf %t_b1632, %f_magic : f32
+                    %t_brr32 = arith.subf %t_br32, %f_magic : f32
+                    %t_ai32 = arith.fptosi %t_brr32 : f32 to i32
+                    %t_ast32 = arith.addi %t_ai32, %c_128 : i32
+                    %t_asv32 = arith.shrsi %t_ast32, %c_sh8 : i32
+                    %t_dstP32 = llvm.getelementptr %apP_3[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS32 = llvm.getelementptr %asP_3[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai32, %t_dstP32 : i32, !llvm.ptr
+                    llvm.store %t_asv32, %t_dstS32 : i32, !llvm.ptr
+                    %t_ab_32 = arith.bitcast %t_ld_32 : f32 to i32
+                    %t_abm_32 = arith.andi %t_ab_32, %c_absmask : i32
+                    %t_ca32 = arith.bitcast %t_abm_32 : i32 to f32
+                    %r2n_3 = arith.addf %r1n_3, %t_ca32 : f32
+                    %t_src33 = llvm.getelementptr %apk_3[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+                    %t_ld_33 = llvm.load %t_src33 : !llvm.ptr -> f32
+                    %t_aC33 = arith.mulf %t_ld_33, %exlC_3 : f32
+                    %t_b1633 = arith.mulf %t_aC33, %f_k16 : f32
+                    %t_br33 = arith.addf %t_b1633, %f_magic : f32
+                    %t_brr33 = arith.subf %t_br33, %f_magic : f32
+                    %t_ai33 = arith.fptosi %t_brr33 : f32 to i32
+                    %t_ast33 = arith.addi %t_ai33, %c_128 : i32
+                    %t_asv33 = arith.shrsi %t_ast33, %c_sh8 : i32
+                    %t_dstP33 = llvm.getelementptr %apP_3[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    %t_dstS33 = llvm.getelementptr %asP_3[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                    llvm.store %t_ai33, %t_dstP33 : i32, !llvm.ptr
+                    llvm.store %t_asv33, %t_dstS33 : i32, !llvm.ptr
+                    %t_ab_33 = arith.bitcast %t_ld_33 : f32 to i32
+                    %t_abm_33 = arith.andi %t_ab_33, %c_absmask : i32
+                    %t_ca33 = arith.bitcast %t_abm_33 : i32 to f32
+                    %r3n_3 = arith.addf %r2n_3, %t_ca33 : f32
+                  scf.yield %r3n_0, %r3n_1, %r3n_2, %r3n_3 : f32, f32, f32, f32
+                }
+                %t_eab_0 = arith.bitcast %exlC_0 : f32 to i32
+                %t_eam_0 = arith.andi %t_eab_0, %c_absmask : i32
+                %t_ea_0 = arith.bitcast %t_eam_0 : i32 to f32
+                %t_bo0_0 = arith.mulf %t_ea_0, %ktc#0 : f32
+                %t_bo_0 = arith.mulf %t_bo0_0, %ktpr#0 : f32
+                %ba1_0 = arith.maxnumf %ba, %t_bo_0 : f32
+                %t_eab_1 = arith.bitcast %exlC_1 : f32 to i32
+                %t_eam_1 = arith.andi %t_eab_1, %c_absmask : i32
+                %t_ea_1 = arith.bitcast %t_eam_1 : i32 to f32
+                %t_bo0_1 = arith.mulf %t_ea_1, %ktc#1 : f32
+                %t_bo_1 = arith.mulf %t_bo0_1, %ktpr#0 : f32
+                %ba1_1 = arith.maxnumf %ba1_0, %t_bo_1 : f32
+                %t_eab_2 = arith.bitcast %exlC_2 : f32 to i32
+                %t_eam_2 = arith.andi %t_eab_2, %c_absmask : i32
+                %t_ea_2 = arith.bitcast %t_eam_2 : i32 to f32
+                %t_bo0_2 = arith.mulf %t_ea_2, %ktc#2 : f32
+                %t_bo_2 = arith.mulf %t_bo0_2, %ktpr#0 : f32
+                %ba1_2 = arith.maxnumf %ba1_1, %t_bo_2 : f32
+                %t_eab_3 = arith.bitcast %exlC_3 : f32 to i32
+                %t_eam_3 = arith.andi %t_eab_3, %c_absmask : i32
+                %t_ea_3 = arith.bitcast %t_eam_3 : i32 to f32
+                %t_bo0_3 = arith.mulf %t_ea_3, %ktc#3 : f32
+                %t_bo_3 = arith.mulf %t_bo0_3, %ktpr#0 : f32
+                %ba1_3 = arith.maxnumf %ba1_2, %t_bo_3 : f32
+                scf.yield %ba1_3 : f32
+              }
+              %bmax = arith.maxnumf %rows#0, %baL : f32
               %use_ame = arith.cmpf olt, %bmax, %f_thresh : f32
               %rc3 = scf.if %use_ame -> (i32) {
-                    // ==== v8: pack A split into C part (k < N: A = abuf[l*N+k], no select/mask) and W part (k >= N: A = wbuf[l*Q+s]
-                    //          masked by s <= l). N % 4 == 0 => no k-tile straddles N. In the W part only the diagonal tile
-                    //          (kt - N/4 == lt) needs the per-element mask; off-diagonal tiles are fully below the diagonal.
-                    %astrA = arith.muli %ltN, %i_sixteen : i64
-                    scf.for %kt = %i_zero to %n4 step %i_one : i64 {
-                      %k0 = arith.muli %kt, %i_four : i64
-                      %tb = arith.muli %kt, %astrA : i64
-                      scf.for %lt = %i_zero to %ltN step %i_one : i64 {
-                        %ltN16 = arith.muli %lt, %i_sixteen : i64
-                        %tb3 = arith.addi %tb, %ltN16 : i64
-                        scf.for %li = %i_zero to %i_four step %i_one : i64 {
-                          %lg = arith.muli %lt, %i_four : i64
-                          %lg1 = arith.addi %lg, %li : i64
-                          %lN = arith.muli %lg1, %gn : i64
-                          %lNk0 = arith.addi %lN, %k0 : i64
-                          %lNk = arith.addi %lNk0, %cbn : i64
-                          %li4 = arith.muli %li, %i_four : i64
-                          %r0 = arith.addi %tb3, %li4 : i64
-                      %t_g_517 = llvm.getelementptr %EP[%lg1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %exlC = llvm.load %t_g_517 : !llvm.ptr -> f32
-                      %ap0 = llvm.getelementptr %c[%lNk] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %apP = llvm.getelementptr %AP[%r0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                      %asP = llvm.getelementptr %AS[%r0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                      %t_src522 = llvm.getelementptr %ap0[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %t_ld_524 = llvm.load %t_src522 : !llvm.ptr -> f32
-                      %t_aC525 = arith.mulf %t_ld_524, %exlC : f32
-                      %t_b16526 = arith.mulf %t_aC525, %f_k16 : f32
-                      %t_br527 = arith.addf %t_b16526, %f_magic : f32
-                      %t_brr528 = arith.subf %t_br527, %f_magic : f32
-                      %t_ai529 = arith.fptosi %t_brr528 : f32 to i32
-                      %t_ast530 = arith.addi %t_ai529, %c_128 : i32
-                      %t_asv531 = arith.shrsi %t_ast530, %c_sh8 : i32
-                      llvm.store %t_ai529, %apP : i32, !llvm.ptr
-                      llvm.store %t_asv531, %asP : i32, !llvm.ptr
-                      %t_src532 = llvm.getelementptr %ap0[%i_one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %t_ld_534 = llvm.load %t_src532 : !llvm.ptr -> f32
-                      %t_aC535 = arith.mulf %t_ld_534, %exlC : f32
-                      %t_b16536 = arith.mulf %t_aC535, %f_k16 : f32
-                      %t_br537 = arith.addf %t_b16536, %f_magic : f32
-                      %t_brr538 = arith.subf %t_br537, %f_magic : f32
-                      %t_ai539 = arith.fptosi %t_brr538 : f32 to i32
-                      %t_ast540 = arith.addi %t_ai539, %c_128 : i32
-                      %t_asv541 = arith.shrsi %t_ast540, %c_sh8 : i32
-                      %t_dstP542 = llvm.getelementptr %apP[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %t_dstS544 = llvm.getelementptr %asP[%i_bo1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      llvm.store %t_ai539, %t_dstP542 : i32, !llvm.ptr
-                      llvm.store %t_asv541, %t_dstS544 : i32, !llvm.ptr
-                      %t_src546 = llvm.getelementptr %ap0[%i_two] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %t_ld_548 = llvm.load %t_src546 : !llvm.ptr -> f32
-                      %t_aC549 = arith.mulf %t_ld_548, %exlC : f32
-                      %t_b16550 = arith.mulf %t_aC549, %f_k16 : f32
-                      %t_br551 = arith.addf %t_b16550, %f_magic : f32
-                      %t_brr552 = arith.subf %t_br551, %f_magic : f32
-                      %t_ai553 = arith.fptosi %t_brr552 : f32 to i32
-                      %t_ast554 = arith.addi %t_ai553, %c_128 : i32
-                      %t_asv555 = arith.shrsi %t_ast554, %c_sh8 : i32
-                      %t_dstP556 = llvm.getelementptr %apP[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %t_dstS558 = llvm.getelementptr %asP[%i_bo2] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      llvm.store %t_ai553, %t_dstP556 : i32, !llvm.ptr
-                      llvm.store %t_asv555, %t_dstS558 : i32, !llvm.ptr
-                      %t_src560 = llvm.getelementptr %ap0[%i_three] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %t_ld_562 = llvm.load %t_src560 : !llvm.ptr -> f32
-                      %t_aC563 = arith.mulf %t_ld_562, %exlC : f32
-                      %t_b16564 = arith.mulf %t_aC563, %f_k16 : f32
-                      %t_br565 = arith.addf %t_b16564, %f_magic : f32
-                      %t_brr566 = arith.subf %t_br565, %f_magic : f32
-                      %t_ai567 = arith.fptosi %t_brr566 : f32 to i32
-                      %t_ast568 = arith.addi %t_ai567, %c_128 : i32
-                      %t_asv569 = arith.shrsi %t_ast568, %c_sh8 : i32
-                      %t_dstP570 = llvm.getelementptr %apP[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      %t_dstS572 = llvm.getelementptr %asP[%i_bo3] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                      llvm.store %t_ai567, %t_dstP570 : i32, !llvm.ptr
-                      llvm.store %t_asv569, %t_dstS572 : i32, !llvm.ptr
-                    }
-                  }
-                }
-                    scf.for %lt = %i_zero to %ltN step %i_one : i64 {
+                    // ==== v8: pack A split into C part (k < N) and W part (k >= N, masked by s <= l). v15: the C part moved
+                    //          before the guard (it now also produces the C-row abs sums); only the W part remains here.
+                scf.for %lt = %i_zero to %ltN step %i_one : i64 {
                       %ltN16 = arith.muli %lt, %i_sixteen : i64
                       %lt1w = arith.addi %lt, %i_one : i64
                       %kte = arith.addi %n4, %lt1w : i64
