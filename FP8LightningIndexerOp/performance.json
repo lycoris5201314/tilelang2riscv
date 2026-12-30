@@ -22,15 +22,15 @@
     "instructions": 789269
   },
   "best": {
-    "run_id": "20261230T021451959882-6343c5c1",
-    "roi_cycles": 632754,
-    "instructions": 52710
+    "run_id": "20261230T082254814747-2a8d0728",
+    "roi_cycles": 543792,
+    "instructions": 46788
   },
-  "speedup": 14.344900229789143,
-  "cycle_reduction": 0.9302888145625884,
+  "speedup": 16.691663356577514,
+  "cycle_reduction": 0.940089853321542,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 2,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -82,6 +82,23 @@
         "pct_change": -93.03
       },
       "decision_hint": "within_noise_floor"
+    },
+    {
+      "run_id": "20261230T082254814747-2a8d0728",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T021451959882-6343c5c1",
+      "roi_cycles": 543792,
+      "instructions": 46788,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] v2a_d: i64-paired loads in the D/4 dot (4 fma/iter), -inf fill x4 for kv_group==1 / per-n otherwise, pointer iter_args. Shim perf 543,792 (-14.1% vs v1 632,754), 46,788 inst; expect icache/dcache requests down ~14%.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T021451959882-6343c5c1",
+        "cycles_delta": -88962,
+        "pct_change": -14.06
+      },
+      "decision_hint": "new_trial_best"
     }
   ],
   "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
