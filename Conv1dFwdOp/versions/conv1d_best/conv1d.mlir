@@ -324,14 +324,10 @@ module {
               } else {
                 scf.yield %rp#0, %rp#1, %rp#2, %rp#3, %rp#4, %rp#5, %rp#6, %rp#7, %rp#8, %rp#9, %rp#10, %rp#11 : !acc, !acc, !acc, !acc, i64, i64, i64, !m, !m, !m, !m, !m
               }
-              %mm1 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-              %mm2 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-              %mm3 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-              %mm4 = ame.msettyp %seed, %dtype : (!m, i64) -> !m
-              %t1 = ame.mmov.m.a %mm1, %rp2#0 : (!m, !acc) -> !m
-              %t2 = ame.mmov.m.a %mm2, %rp2#1 : (!m, !acc) -> !m
-              %t3 = ame.mmov.m.a %mm3, %rp2#2 : (!m, !acc) -> !m
-              %t4 = ame.mmov.m.a %mm4, %rp2#3 : (!m, !acc) -> !m
+              %t1 = ame.mmov.m.a %rp2#7, %rp2#0 : (!m, !acc) -> !m
+              %t2 = ame.mmov.m.a %rp2#8, %rp2#1 : (!m, !acc) -> !m
+              %t3 = ame.mmov.m.a %rp2#9, %rp2#2 : (!m, !acc) -> !m
+              %t4 = ame.mmov.m.a %rp2#10, %rp2#3 : (!m, !acc) -> !m
               ame.mss.rm %t1, %S1 : (!m, !llvm.ptr) -> ()
               ame.mss.rm %t2, %S2 : (!m, !llvm.ptr) -> ()
               ame.mss.rm %t3, %S3 : (!m, !llvm.ptr) -> ()

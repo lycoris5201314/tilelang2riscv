@@ -23,15 +23,15 @@
     "instructions": 5522151
   },
   "best": {
-    "run_id": "20261229T235225819640-07d58dd5",
-    "roi_cycles": 6918329,
-    "instructions": 339352
+    "run_id": "20261230T004032909374-d3407aed",
+    "roi_cycles": 6728957,
+    "instructions": 337432
   },
-  "speedup": 8.897775026310544,
-  "cycle_reduction": 0.8876123528586619,
+  "speedup": 9.148183737836339,
+  "cycle_reduction": 0.8906886843708594,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -81,6 +81,23 @@
         "run_id": "20261229T235201428347-2d7d42ef",
         "cycles_delta": -1403009,
         "pct_change": -16.86
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T004032909374-d3407aed",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T235225819640-07d58dd5",
+      "roi_cycles": 6728957,
+      "instructions": 337432,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] ame_v17 (sha 48b15fd6) = v16 + the four epilogue mmov.m.a reuse the typed !m values the K loop carried out (%rp2#7-#10) instead of 4 fresh msettyp per tile pair (4 x 125 cyc x 512 = 256K). Shim perf 6,728,957 / 337,432 (-2.7% vs v16 6,918,329), identical outputs. Expect roi_cycles 6.92M -> 6.73M, msettyp 29 -> 25\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T235225819640-07d58dd5",
+        "cycles_delta": -189372,
+        "pct_change": -2.74
       },
       "decision_hint": "new_trial_best"
     }
