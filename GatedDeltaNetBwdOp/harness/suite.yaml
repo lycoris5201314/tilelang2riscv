@@ -1,0 +1,50 @@
+schema: 1
+operator: tileops.ops.gated_deltanet.GatedDeltaNetBwdOp
+workload: gated_deltanet_bwd
+contract: gated_deltanet_bwd_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [do, q, k, v, g, beta, s_states]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [dq, dk, dv, dg, dbeta], joint: true, atomic_reduction: false}
+  domain:
+    b: [1, 64]
+    h: [1, 64]
+    s: [1, 4096]
+    dk: [1, 1024]
+    dv: [1, 1024]
+    c: [1, 64]
+  constraints: "BHSD layout; S % C == 0; per (b,h) and chunk c (gc = chunk-local cumsum(g), g_last = gc[-1], h = S[c]): Gram = k_c k_c^T; Gamma = exp(gc_i - gc_j); M = diag(beta_c) Gamma Gram; A = I + tril(M,-1); Ainv = A^-1 (Neumann doubling); w = Ainv (beta_c k_c); u = Ainv (beta_c v_c); v_new = u - (w exp(gc+g_last)) h; o = (q_c h) exp(gc) + ((q_c k_c^T) Gamma tril) v_new; h' = h exp(g_last) + (k_c exp(g_last-gc))^T v_new; backward from the last chunk with dh_next = dL/dh' carried in reverse, dg = chunk-local reverse cumsum of d/dgc; outputs dq,dk,dv,dg,dbeta in FP32"
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/gated_deltanet.py
+  symbol: GatedDeltaNetBwdOp
+  coverage: "TileOPs f34b03f4 tileops/ops/gated_deltanet.py:419 GatedDeltaNetBwdOp (manifest linear_attention.yaml workloads: [], spec-only); shape scaled from the bench tuple (B,S,H,DK,DV,C)=(2,4096,4,64,64,32) fp16 to the 128 MiB / 120 s AKO-Sim budget; inputs drawn float16 (q,k,v,do=randn*0.1, g=-rand, beta=rand*0.5), S from the FP32 differentiable forward, ABI f32; golden = autograd on benchmarks/ops/bench_gated_deltanet.py::_differentiable_fwd (per-chunk with given states S)"
+input:
+  adapter: gated_deltanet_bwd_v1
+  axes: [b, h, s, dk, dv, c]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: gated_deltanet_bwd_oracle_v1
+compare: fp32
+roi: [gated_deltanet_bwd]
+base: {b: 1, h: 1, s: 16, dk: 16, dv: 16, c: 8}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: s8c8, seed: 53, b: 1, h: 2, s: 8, dk: 16, dv: 16, c: 8, sha256: 048d4026ac505e2e99f1855be7eda5a33ad1560bdef945da127526f87bc463ab}
+    - {id: s24c8, seed: 59, b: 1, h: 1, s: 24, dk: 8, dv: 8, c: 8, sha256: 6af13d189566109780ed6750317c8c2077f4c0ddb253cc609796885f1d52bbf8}
+  boundary:
+    axis: s
+    values: [8, 16, 24, 32, 40]
+    distributions: [random, zero, constant]
+    priority_order: [8, 16, 24, 32, 40]
+  holdout: {manifest: gated_deltanet_bwd_private_v1}
+checks: [oracle, input_unchanged, bounds]

@@ -1,0 +1,53 @@
+{
+  "operator": "GatedDeltaNetBwdOp",
+  "workload": "gated_deltanet_bwd",
+  "task": "gated_deltanet_bwd-v06-20261230-r1",
+  "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
+  "roi": "gated_deltanet_bwd",
+  "shapes": [
+    1,
+    1,
+    16,
+    16,
+    16,
+    8
+  ],
+  "params": {
+    "chunk_size": 8
+  },
+  "baseline": {
+    "run_id": "20261230T020939834424-c45303ec",
+    "roi_cycles": 12486216,
+    "instructions": 812971
+  },
+  "best": {
+    "run_id": "20261230T020939834424-c45303ec",
+    "roi_cycles": 12486216,
+    "instructions": 812971
+  },
+  "speedup": 1.0,
+  "cycle_reduction": 0.0,
+  "accepted_independent_holdout": true,
+  "effective_evals": {
+    "effective_evals_used": 1,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  },
+  "runs": [
+    {
+      "run_id": "20261230T020939834424-c45303ec",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": null,
+      "roi_cycles": 12486216,
+      "instructions": 812971,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"baseline: direct-translation scalar closed-form chunkwise backward (gen_gdn.py v0, after 4 kernel bug fixes: per-(b,h) dh reset, chunk-index vs token-offset, 2nd A^-T in dA, dh+=dh_prev*E)\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    }
+  ],
+  "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
+}

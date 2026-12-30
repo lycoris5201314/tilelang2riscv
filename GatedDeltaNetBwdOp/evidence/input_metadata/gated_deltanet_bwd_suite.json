@@ -1,0 +1,181 @@
+{
+  "fingerprint": "b3c8dcdb3e9dc717a3cfcdcba53e60552a70b34ee9fe39090d79d1d4756dbfc1",
+  "source_ref": {
+    "source": "TileOPs",
+    "path": "TileOPs/tileops/ops/gated_deltanet.py",
+    "symbol": "GatedDeltaNetBwdOp",
+    "coverage": "TileOPs f34b03f4 tileops/ops/gated_deltanet.py:419 GatedDeltaNetBwdOp (manifest linear_attention.yaml workloads: [], spec-only); shape scaled from the bench tuple (B,S,H,DK,DV,C)=(2,4096,4,64,64,32) fp16 to the 128 MiB / 120 s AKO-Sim budget; inputs drawn float16 (q,k,v,do=randn*0.1, g=-rand, beta=rand*0.5), S from the FP32 differentiable forward, ABI f32; golden = autograd on benchmarks/ops/bench_gated_deltanet.py::_differentiable_fwd (per-chunk with given states S)"
+  },
+  "input": {
+    "adapter": "gated_deltanet_bwd_v1",
+    "axes": [
+      "b",
+      "h",
+      "s",
+      "dk",
+      "dv",
+      "c"
+    ],
+    "origin": "synthetic",
+    "slice_policy": null,
+    "version": 1,
+    "conversion_version": 1
+  },
+  "excluded": [],
+  "cases": [
+    {
+      "id": "fast_0",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "72e8956d021558bbefb5016e894cadf3a12c5ced16c7f46608105216f3d0fb6d"
+    },
+    {
+      "id": "fast_1",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 73,
+      "input_sha256": "4a7e8e8ffffd69fdcb286469792c96948278453eb38e4af2ffefe301321d6fbe"
+    },
+    {
+      "id": "perf_0",
+      "group": "perf",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "72e8956d021558bbefb5016e894cadf3a12c5ced16c7f46608105216f3d0fb6d"
+    },
+    {
+      "id": "s8c8",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 53,
+      "input_sha256": "048d4026ac505e2e99f1855be7eda5a33ad1560bdef945da127526f87bc463ab"
+    },
+    {
+      "id": "s24c8",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 59,
+      "input_sha256": "6af13d189566109780ed6750317c8c2077f4c0ddb253cc609796885f1d52bbf8"
+    },
+    {
+      "id": "s_8_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "d1853fd2d63b66b7e170ef952508ff0de11c2a579e70c7336dc9ede8789a73ae"
+    },
+    {
+      "id": "s_8_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "c19e493d6117a2d33aea372fefc90e0ad070b704ee1f402d1bdf39f2abb27bd7"
+    },
+    {
+      "id": "s_8_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "06bce36dd8cf1cebd420d92c348084f8090e7011fbdfaa864bf183768b4b0de2"
+    },
+    {
+      "id": "s_16_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "4b97944c03706cff581d9768cc7f07397eeccb52241eca14655681668563c4db"
+    },
+    {
+      "id": "s_16_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "2c4711ba77f1185a1cfabbc1af25e3100d1162a641fd4d045f2897aa22286ddb"
+    },
+    {
+      "id": "s_16_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "ca5d4ca8f2da6d6fb60c0001f55f7b6c99ce0e4ecd4a3448810382a8c27377ba"
+    },
+    {
+      "id": "s_24_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "8ed6b59980d43f6c810d9c924dc617bdb9e797cc90ca6fd49f553c9bbff141b6"
+    },
+    {
+      "id": "s_24_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "b15b2da32d5dbba1ad83b4cfba89ba2d53ff02254eb47d9bd5da0ec284a179bc"
+    },
+    {
+      "id": "s_24_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "21bf4f09705a2e250708bee0efdc1eb4a29368ea8d1a2b9a33f8f42e6f3e3246"
+    },
+    {
+      "id": "s_32_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "ede8296583d99cef38de48c38e3e380c5ee85d132761c19da567871e6a1d7409"
+    },
+    {
+      "id": "s_32_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "50c8d241659713326cfd017d83320ee21ac5088e2f9f40eea2338acb4a967e27"
+    },
+    {
+      "id": "s_32_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "0409d7a63ad4ab740628de72581ea9dcb08c15edeb37f0e3b1ea27520bffbd10"
+    },
+    {
+      "id": "s_40_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "929710049edaad5488b27bc5ca5372b2dba60225a148fdd04f923e3eef09ebc2"
+    },
+    {
+      "id": "s_40_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "d9ac2a48f029bb9fc1d73e5b2bb19cb285e80a706d048d7ebf2064541428d14e"
+    },
+    {
+      "id": "s_40_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "92e5a20e6b7508c9e28b332d94808de508245bb0a3dea873ee1afcf9f0e32c68"
+    },
+    {
+      "id": "holdout",
+      "group": "holdout",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "57a083b81af52ccfdbe7824115dddc8cc78810a8fcb20c1393a40ea9c3b1bc78"
+    },
+    {
+      "id": "release",
+      "group": "release",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "d8bd65e4979644101d2d148b8b8cd6005c54cc4809f1eac41a518ab5f83d4d41"
+    }
+  ]
+}
