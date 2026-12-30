@@ -1,0 +1,68 @@
+{
+  "operator": "DeltaNetOp",
+  "workload": "deltanet",
+  "task": "deltanet-v06-20261230-r1",
+  "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
+  "roi": "deltanet",
+  "shapes": [
+    1,
+    1,
+    16,
+    16,
+    16,
+    8
+  ],
+  "params": {},
+  "baseline": {
+    "run_id": "20261230T015426293408-0aaf6572",
+    "roi_cycles": 11995239,
+    "instructions": 842611
+  },
+  "best": {
+    "run_id": "20261230T022934058286-8ba27e8a",
+    "roi_cycles": 4724184,
+    "instructions": 346611
+  },
+  "speedup": 2.5391134214924738,
+  "cycle_reduction": 0.6061617446721987,
+  "accepted_independent_holdout": true,
+  "effective_evals": {
+    "effective_evals_used": 2,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  },
+  "runs": [
+    {
+      "run_id": "20261230T015426293408-0aaf6572",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": null,
+      "roi_cycles": 11995239,
+      "instructions": 842611,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"baseline: direct scalar FP32 translation of DeltaNetOp (fwd Neumann-doubling inverse + explicit chunkwise reverse-scan backward); zero-padded C-row chunk buffers, no AME state; shim perf shape 11.99M cycles / 0.84M inst; expect ~12M cycles on perf\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    },
+    {
+      "run_id": "20261230T022934058286-8ba27e8a",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T015426293408-0aaf6572",
+      "roi_cycles": 4724184,
+      "instructions": 346611,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] baseline 842,611 inst (IntAlu 463k, ifetch 14.09 MB = 94.6% of DRAM traffic) is pure instruction-count bound. T1 runtime specialisation (c==8&&dk==16&&dv==16): every GEMM gets compile-time M/N/K, M unrolled, A row in SSA registers (K loads once per output row instead of per MAC), B via K running pointers (iter_args) -> no per-MAC address arithmetic. Expect ~347k inst (-59%), ifetch ~5.8 MB, roi_cycles 11.99M -> ~4.7M (2.5x). Slow path = generic baseline for other shapes.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T015426293408-0aaf6572",
+        "cycles_delta": -7271055,
+        "pct_change": -60.62
+      },
+      "decision_hint": "new_trial_best"
+    }
+  ],
+  "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
+}
