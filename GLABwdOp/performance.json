@@ -1,0 +1,71 @@
+{
+  "operator": "GLABwdOp",
+  "workload": "gla_bwd",
+  "task": "gla_bwd-v06-20261230-r2",
+  "backend": "gem5 MinorCPU 1GHz no-cache 128MiB, Ztt-v0.6 xame-gem5 (AKO-Sim ame_current)",
+  "roi": "gla_bwd",
+  "shapes": [
+    1,
+    16,
+    1,
+    32,
+    32,
+    16
+  ],
+  "params": {
+    "chunk_size": 16,
+    "scale": -1.0
+  },
+  "baseline": {
+    "run_id": "20261230T080931127520-6117baee",
+    "roi_cycles": 22372842,
+    "instructions": 2571882
+  },
+  "best": {
+    "run_id": "20261230T081204136093-32ed8d25",
+    "roi_cycles": 16970566,
+    "instructions": 1511172
+  },
+  "speedup": 1.3183321051283734,
+  "cycle_reduction": 0.24146579142694524,
+  "accepted_independent_holdout": true,
+  "effective_evals": {
+    "effective_evals_used": 2,
+    "effective_evals_limit": 8,
+    "syntax_retries_used": 0,
+    "consecutive_syntax_failures": 0
+  },
+  "runs": [
+    {
+      "run_id": "20261230T080931127520-6117baee",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": null,
+      "roi_cycles": 22372842,
+      "instructions": 2571882,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"framework redo, identical source to run eb9c1add = 22372842 cycles (direct scalar FP32 two-pass translation of the TileOps GLABwdOp); r1 task unsalvageable after the 15:21 cleanup deleted build/*.o (guard relink failed, failed receipt sealed)\"",
+      "vs_direct_parent": null,
+      "decision_hint": null
+    },
+    {
+      "run_id": "20261230T081204136093-32ed8d25",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T080931127520-6117baee",
+      "roi_cycles": 16970566,
+      "instructions": 1511172,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"framework redo, identical source to run ada1ccfa = 16970566 cycles (v1_t1: per-row exp() hoisted once per chunk, every intra/inter term a plain GEMM + elementwise scale; 1.318x vs baseline); r1 task unsalvageable after the 15:21 cleanup deleted build/*.o\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T080931127520-6117baee",
+        "cycles_delta": -5402276,
+        "pct_change": -24.15
+      },
+      "decision_hint": "new_trial_best"
+    }
+  ],
+  "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
+}

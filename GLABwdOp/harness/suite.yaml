@@ -1,0 +1,50 @@
+schema: 1
+operator: tileops.ops.gla.GLABwdOp
+workload: gla_bwd
+contract: gla_bwd_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [q, k, v, g, h, do, dht]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [dq, dk, dv, dg], joint: true, atomic_reduction: false}
+  domain:
+    b: [1, 64]
+    t: [1, 4096]
+    h: [1, 64]
+    k: [1, 1024]
+    v: [1, 1024]
+    c: [1, 64]
+  constraints: "BTHD layout; T % C == 0; has_initial_state=False (h has NC+1 = T/C+1 chunk states, h[:, ci] = state entering chunk ci, from the FP32 forward with scale=K^-0.5); g_cum = chunk-local cumsum(g); pass 1 reverse dh scan: dh = dht; dh += (q*scale*exp(g_cum))^T . do_c; dh_c = dh; dh *= exp(g_last)[k]; pass 2 per chunk: A = tril((q*scale*exp(g_cum)) . (k*exp(-g_cum))^T); dv = A^T . do + (k*exp(g_last-g_cum))^T . dh_c; dA = scale*tril(do . v^T); dq = scale*(dA . (k_j*exp(g_cum_i-g_cum_j)) + (do . h_c^T)*exp(g_cum)); dk = dA^T . (q_i*exp(g_cum_i-g_cum_j)) + (v . dh_c^T)*exp(g_last-g_cum); dg = chunk-local reverse cumsum(q*dq - k*dk) + exp(g_last)*sum_v(h_c . dh_c) + sum_t k*dk_inter; outputs dq, dk, dg [B,T,H,K] and dv [B,T,H,V] in FP32"
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/gla.py
+  symbol: GLABwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/linear_attention.yaml GLABwdOp (workloads: [], spec-only; golden = autograd on gla_fwd_chunked_torch, bench_gla_chunkwise.py:70-82, loss = sum(o*do)); shape scaled from the bench tuple (B,T,H,K,V,C)=(2,2048,4,64,64,64) fp16 to the 128 MiB / 120 s AKO-Sim budget; inputs drawn float16 (q,k,v,do=randn*0.1, g=-rand), h = f32 forward _h_out, dht = 0, ABI f32"
+input:
+  adapter: gla_bwd_v1
+  axes: [b, t, h, k, v, c]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: gla_bwd_oracle_v1
+compare: fp32
+roi: [gla_bwd]
+base: {b: 1, t: 16, h: 1, k: 32, v: 32, c: 16}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: t16c8, seed: 79, b: 1, t: 16, h: 2, k: 16, v: 16, c: 8, sha256: 0e773df1003a1cf2e231940ed10d609614957837b3b0c39c77de12bc27519617}
+    - {id: t32c16, seed: 83, b: 1, t: 32, h: 1, k: 16, v: 16, c: 16, sha256: 8429202f6873c2235b74c04c57d3b544d191a0d9e4f9a4c2ef3689049763e2cf}
+  boundary:
+    axis: t
+    values: [16, 32, 48, 64]
+    distributions: [random, zero, constant]
+    priority_order: [16, 32, 48, 64]
+  holdout: {manifest: gla_bwd_private_v1}
+checks: [oracle, input_unchanged, bounds]

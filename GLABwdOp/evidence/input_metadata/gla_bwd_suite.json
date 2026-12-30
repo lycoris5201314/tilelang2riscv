@@ -1,0 +1,160 @@
+{
+  "fingerprint": "03922b203c3997a87c8832b5f6f5421bae16e570ff7a3f7af29efff42e2b35c0",
+  "source_ref": {
+    "source": "TileOPs",
+    "path": "TileOPs/tileops/ops/gla.py",
+    "symbol": "GLABwdOp",
+    "coverage": "TileOPs f34b03f4 tileops/manifest/linear_attention.yaml GLABwdOp (workloads: [], spec-only; golden = autograd on gla_fwd_chunked_torch, bench_gla_chunkwise.py:70-82, loss = sum(o*do)); shape scaled from the bench tuple (B,T,H,K,V,C)=(2,2048,4,64,64,64) fp16 to the 128 MiB / 120 s AKO-Sim budget; inputs drawn float16 (q,k,v,do=randn*0.1, g=-rand), h = f32 forward _h_out, dht = 0, ABI f32"
+  },
+  "input": {
+    "adapter": "gla_bwd_v1",
+    "axes": [
+      "b",
+      "t",
+      "h",
+      "k",
+      "v",
+      "c"
+    ],
+    "origin": "synthetic",
+    "slice_policy": null,
+    "version": 1,
+    "conversion_version": 1
+  },
+  "excluded": [],
+  "cases": [
+    {
+      "id": "fast_0",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "ddd1911262b567a6b9d8e20c5d06000a3be2dbdf6b9e7ac3d5cd9f2db90388cb"
+    },
+    {
+      "id": "fast_1",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 73,
+      "input_sha256": "652ddb674368ce246e7405b54ff1adfca74a01f10a30403068eeff384787d7b4"
+    },
+    {
+      "id": "perf_0",
+      "group": "perf",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "ddd1911262b567a6b9d8e20c5d06000a3be2dbdf6b9e7ac3d5cd9f2db90388cb"
+    },
+    {
+      "id": "t16c8",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 79,
+      "input_sha256": "0e773df1003a1cf2e231940ed10d609614957837b3b0c39c77de12bc27519617"
+    },
+    {
+      "id": "t32c16",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 83,
+      "input_sha256": "8429202f6873c2235b74c04c57d3b544d191a0d9e4f9a4c2ef3689049763e2cf"
+    },
+    {
+      "id": "t_16_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "8c3d272fd12bd96fe992d10f2269e3d79907912ffde5ec9d481ab71624de688b"
+    },
+    {
+      "id": "t_16_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "3e0e1f076d7ca6b02d39c9888c0eb1ed3d4bf34b95126fc1c46189314dea6f66"
+    },
+    {
+      "id": "t_16_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "ab1176ce8b545fa4a7bd96534807f469d488a61cee432467f7183cc5309a988a"
+    },
+    {
+      "id": "t_32_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "8797f05cb900cc99140c79a0e762576c7fec9e6d517862ac583997ed141cdd73"
+    },
+    {
+      "id": "t_32_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "645fae8908de705de6ca010565506026e91459cbb6d010b61634a82c9765f147"
+    },
+    {
+      "id": "t_32_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "4b9fcd7899102abc093bc96c6bb6a64f345c9492c89cbbde7062b7fc91df2129"
+    },
+    {
+      "id": "t_48_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "a7c0792ae4c7815045fa87eb8333f1d0c5869430b1612a3ecfca0809a2578270"
+    },
+    {
+      "id": "t_48_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "a788c083335a3d3b2c8a9213049fd28d97e0694c57fe949bfa7efb65a4a18e0b"
+    },
+    {
+      "id": "t_48_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "f74c51f396fbac4084bdd3d5304020c4deaabab8113edc97b84ce5ccaa71b250"
+    },
+    {
+      "id": "t_64_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "a6f97e2e6870c449695ef05e03c0ee8d9f90ca4bea4b0a2ab7cda93d2e41108b"
+    },
+    {
+      "id": "t_64_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "fe4ba1b42f7727666ad4cb59294a6dce335f965023f68214457f0cebc71d6b39"
+    },
+    {
+      "id": "t_64_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "660b2e67e016468a3116aa32de6231d22490253d282b5cb124ab7bfd2fa3cf0d"
+    },
+    {
+      "id": "holdout",
+      "group": "holdout",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "89533a1c2d9be2926d9714e37cf2f7e48dab62b4dc0fe74c38ec5163e854c9ad"
+    },
+    {
+      "id": "release",
+      "group": "release",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "055fdd08d9d93482b10b7f8248030ca69d0843d5bf4a3e9f43bef6b3625c793c"
+    }
+  ]
+}
