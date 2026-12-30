@@ -21,15 +21,15 @@
     "instructions": 1161866
   },
   "best": {
-    "run_id": "20261230T172158772426-c17358ec",
-    "roi_cycles": 2578511,
-    "instructions": 172235
+    "run_id": "20261230T174706940339-e6dedfee",
+    "roi_cycles": 2303441,
+    "instructions": 161818
   },
-  "speedup": 5.921221588738617,
-  "cycle_reduction": 0.8311159302158413,
+  "speedup": 6.628316071477411,
+  "cycle_reduction": 0.8491321190455684,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 4,
+    "effective_evals_used": 5,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -96,6 +96,23 @@
         "run_id": "20261230T085810467047-9ae60b64",
         "cycles_delta": -1612390,
         "pct_change": -38.47
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T174706940339-e6dedfee",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T172158772426-c17358ec",
+      "roi_cycles": 2303441,
+      "instructions": 161818,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] T5 on T4 (DRAM-op driven): gram and attn become B-sharing GEMMs written straight into the saved buffers (448 loads/chunk each vs 2,088/2,386 per-cell); attn=qk*gamma in the epilogue, dgam=dattn*attn (saved qk gone); gates/gram/gamma written in place; dh double buffer via pointer iter_args; 18 dead allocas; load-consume interleave in GEMM loops. Static load 9111->7156, store 1526->1383. f32 interp vs f64 oracle rel 3.8e-7, NaN stack-fill clean. Shim perf 2303441 cyc/161818 inst\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T172158772426-c17358ec",
+        "cycles_delta": -275070,
+        "pct_change": -10.67
       },
       "decision_hint": "new_trial_best"
     }
