@@ -8,6 +8,7 @@
 // v10: the 3 typed !m of the K loop are carried as iter_args -> 0 msettyp in the K loop (3 per tile before it);
 //      the carried-out !m are reused as the 2 mmov.m.a destinations of the epilogue. Includes the v9b NC>1 cb/C offset fix.
 // v11: K loop unrolled x2 (two k-tiles per turn): step-b mls reuse step-a !m, results carried to the next turn.
+// v12(c): fix G>1 (C is [B,S,G,N]: row stride G*N, v8..v11 used N in the AME path); G==1 bit-identical.
 !m = !llvm.target<"riscv.ztt.matrix", i32, 4, 4>
 !acc = !llvm.target<"riscv.ztt.acc", i32, 4, 4>
 module {
@@ -107,6 +108,8 @@ module {
               %bscg = arith.muli %bsc, %g : i64
               %bcg2 = arith.addi %bscg, %gi : i64
               %cbn = arith.muli %bcg2, %n : i64
+              %gn = arith.muli %g, %n : i64
+              %gnm = arith.subi %gn, %n : i64
               %bch = arith.muli %bc, %h : i64
               %bch1 = arith.addi %bch, %hi : i64
               %psb = arith.muli %bch1, %p : i64
@@ -697,7 +700,8 @@ module {
                 %bw1 = arith.maxnumf %bw, %bd : f32
                 %dai2 = arith.addi %dai, %i_one : i64
                 %cbp2 = llvm.getelementptr %cbp[%q] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-                scf.yield %bw1, %ba1, %dai2, %arow#1, %arow#2, %cbp2 : f32, f32, i64, i64, i64, !llvm.ptr
+                %cpn = arith.addi %arow#1, %gnm : i64
+                scf.yield %bw1, %ba1, %dai2, %cpn, %arow#2, %cbp2 : f32, f32, i64, i64, i64, !llvm.ptr
               }
               %bmax = arith.maxnumf %rows#0, %rows#1 : f32
               %use_ame = arith.cmpf olt, %bmax, %f_thresh : f32
@@ -715,7 +719,7 @@ module {
                         scf.for %li = %i_zero to %i_four step %i_one : i64 {
                           %lg = arith.muli %lt, %i_four : i64
                           %lg1 = arith.addi %lg, %li : i64
-                          %lN = arith.muli %lg1, %n : i64
+                          %lN = arith.muli %lg1, %gn : i64
                           %lNk0 = arith.addi %lN, %k0 : i64
                           %lNk = arith.addi %lNk0, %cbn : i64
                           %li4 = arith.muli %li, %i_four : i64
@@ -1528,7 +1532,7 @@ module {
               } else {
                 scf.for %l2 = %i_zero to %q step %i_one : i64 {
                   %l2q = arith.muli %l2, %q : i64
-                  %l2n0 = arith.muli %l2, %n : i64
+                  %l2n0 = arith.muli %l2, %gn : i64
                   %l2n = arith.addi %l2n0, %cbn : i64
                   scf.for %pi2 = %i_zero to %p step %i_one : i64 {
                     %psrow = arith.muli %pi2, %n : i64

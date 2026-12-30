@@ -5,7 +5,7 @@ TileOps `SSDChunkScanFwdOp` 在 AME_gem5（Ztt v0.6，AKO-Sim `ame_current` 目�
 | 版本 | ROI cycles | 指令数 | 相对基线 |
 |---|---:|---:|---:|
 | baseline（直译） | 24,550,626 | 2,030,937 | 1.000× |
-| best | 2,575,207 | 179,753 | **9.533×**（周期减少 89.51%） |
+| best | 2,535,304 | 179,863 | **9.684×**（周期减少 89.67%） |
 
 - 独立留出验收（`--accept-best`，保护构建 + MemoryAccess 追踪）：已通过
 - 评测形状、来源行与缩放说明：[harness/suite.yaml](harness/suite.yaml)、[harness/workload_spec.json](harness/workload_spec.json)
