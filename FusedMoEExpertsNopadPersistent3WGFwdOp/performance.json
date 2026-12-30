@@ -21,15 +21,15 @@
     "instructions": 1688993
   },
   "best": {
-    "run_id": "20261229T211055633211-1d83d53d",
-    "roi_cycles": 7339933,
-    "instructions": 708026
+    "run_id": "20261230T015242920571-293172ca",
+    "roi_cycles": 7281958,
+    "instructions": 704873
   },
-  "speedup": 4.140547059489507,
-  "cycle_reduction": 0.7584860199310738,
+  "speedup": 4.173511849422916,
+  "cycle_reduction": 0.7603936358445291,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 2,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -62,6 +62,40 @@
         "run_id": "20261229T211025016138-23950d79",
         "cycles_delta": -23051405,
         "pct_change": -75.85
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T012607788537-5573e680",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T211055633211-1d83d53d",
+      "roi_cycles": 7339933,
+      "instructions": 708026,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] correctness fix, no perf change: T1h (sha cf261d1b) down-GEMM writes 4 DN rows per step with no tail, so H%4!=0 overran the pair row ([4,2,2,2,4] shim: max_rel_err 30.4). friendly now requires H%4==0 (H%2->H%4 in the remsi/cmpi only, same as fused_moe_cb). H%4!=0 shapes take the direct fallback. shim sha 07837b98: H=2/5/6 pass; perf [16,8,2,64,32] bit-exact 7,339,933 cyc / 708,026 inst = T1h, so committed_insts/ifetch_bytes unchanged on perf.\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T211055633211-1d83d53d",
+        "cycles_delta": 0,
+        "pct_change": 0.0
+      },
+      "decision_hint": "within_noise_floor"
+    },
+    {
+      "run_id": "20261230T015242920571-293172ca",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T211055633211-1d83d53d",
+      "roi_cycles": 7281958,
+      "instructions": 704873,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] T1p = t1h_fix (H%4 fix, run 5573e680) + silu loop with 6 pointer iter_args (no stack reload/index adds per element), exp Taylor 7->5, exponent clamp via srai/xori/and (no minsi+select). Reduce stays a final pass (folding into down epilogue = +2.3% on shim). Expect inst 708,026->705K, cycles 7,339,933->7.28M. shim sha d70f5e02: perf 7,281,958, t8e4 1,030,934, H=2 fallback pass, numpy err/tol 0.0008.\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T211055633211-1d83d53d",
+        "cycles_delta": -57975,
+        "pct_change": -0.79
       },
       "decision_hint": "new_trial_best"
     }
