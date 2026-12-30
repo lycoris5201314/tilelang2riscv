@@ -5,7 +5,7 @@ TileOps `FusedMoEExpertsNopadPersistent3WGFwdOp` 在 AME_gem5（Ztt v0.6，AKO-S
 | 版本 | ROI cycles | 指令数 | 相对基线 |
 |---|---:|---:|---:|
 | baseline（直译） | 30,391,338 | 1,688,993 | 1.000× |
-| best | 7,281,958 | 704,873 | **4.174×**（周期减少 76.04%） |
+| best | 7,094,769 | 677,937 | **4.284×**（周期减少 76.66%） |
 
 - 独立留出验收（`--accept-best`，保护构建 + MemoryAccess 追踪）：已通过
 - 评测形状、来源行与缩放说明：[harness/suite.yaml](harness/suite.yaml)、[harness/workload_spec.json](harness/workload_spec.json)

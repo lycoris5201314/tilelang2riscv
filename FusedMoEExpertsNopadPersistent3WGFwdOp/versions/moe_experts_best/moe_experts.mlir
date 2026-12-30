@@ -1,4 +1,4 @@
-// Candidate moe_experts_t1: scalar register-blocked path for TileOps
+// Candidate T1ad: scalar register-blocked path for TileOps
 // FusedMoEExpertsNopadPersistent3WGFwdOp (ame_current).
 //
 // T1/T2 (no AME matrix state): the T*K (token,k) pairs are grouped by expert id with a
@@ -8,10 +8,11 @@
 // about 2.9 inst/MAC instead of ~8.6 in the direct translation. Addresses are strength
 // reduced through iter_args, expert weight bases are hoisted, and the down GEMM reuses the
 // same blocked loop and the weighted reduce is a final per-token pass over per-pair down
+// rows (K == 2 unrolled: 2 loads + 2 fma + store per output element; pointers as iter_args),
 // rows (a single store per DN element: folding the reduce into the down epilogue as an
 // out[t] += tw*acc read-modify-write was measured 2.3% slower on the no-cache target).
 // The silu loop carries 6 pointers as iter_args (no per-element stack reload), exp(-g) =
-// 2^n * e^fr with e^fr Taylor(5) and the exponent clamped to >= 0 with srai/xori/and (no
+// 2^n * e^fr with e^fr Taylor(4) and the exponent clamped to >= 0 with srai/xori/and (no
 // compare+select). Shapes with F % 4 != 0 or H % 4 != 0 take the direct loop: the down GEMM
 // writes 4 output rows (h0..h0+3) per step without a tail, so H % 4 != 0 would overrun the
 // (token,k) row (observed on [4,2,2,2,4]: max_rel_err 30).
@@ -23,24 +24,28 @@ module {
     %three = arith.constant 3 : i64
     %four = arith.constant 4 : i64
     %ok = arith.constant 0 : i32
+    %gap0 = arith.addi %zero, %zero : i64
     %zero_i = arith.constant 0 : i32
     %one_i32 = arith.constant 1 : i32
     %neg_one_i = arith.constant -1 : i32
     %c31 = arith.constant 31 : i32
     %c127 = arith.constant 127 : i32
     %c23 = arith.constant 23 : i32
+    %gap1 = arith.addi %zero, %zero : i64
     %cm126 = arith.constant -126 : i32
     %zero_f = arith.constant 0.0 : f32
     %one_f = arith.constant 1.0 : f32
     %c_log2e = arith.constant 1.4426950408889634 : f32
     %c_off = arith.constant 12582912.0 : f32
     %c_ln2 = arith.constant 0.6931471805599453 : f32
+    %gap2 = arith.addi %zero, %zero : i64
     %c_neg_ln2 = arith.constant -0.6931471805599453 : f32
     %c7 = arith.constant 0.0001984126984126984 : f32
     %c6 = arith.constant 0.001388888888888889 : f32
     %c5 = arith.constant 0.008333333333333333 : f32
     %c4 = arith.constant 0.041666666666666664 : f32
     %c3 = arith.constant 0.16666666666666666 : f32
+    %gap3 = arith.addi %zero, %zero : i64
     %c2 = arith.constant 0.5 : f32
     %f2 = arith.muli %two, %f : i64
     %tk = arith.muli %t, %k : i64
@@ -219,12 +224,10 @@ module {
                 %s0_nc = arith.minsi %s0_ni, %c127 : i32
                 %s0_nf = arith.sitofp %s0_nc : i32 to f32
                 %s0_fr = llvm.intr.fma(%s0_nf, %c_neg_ln2, %s0_d) : (f32, f32, f32) -> f32
-                %s0_t6 = arith.mulf %s0_fr, %c5 : f32
-                %s0_t5 = llvm.intr.fma(%s0_fr, %s0_t6, %c4) : (f32, f32, f32) -> f32
-                %s0_t4 = llvm.intr.fma(%s0_fr, %s0_t5, %c3) : (f32, f32, f32) -> f32
-                %s0_t3 = llvm.intr.fma(%s0_fr, %s0_t4, %c2) : (f32, f32, f32) -> f32
-                %s0_t2 = llvm.intr.fma(%s0_fr, %s0_t3, %one_f) : (f32, f32, f32) -> f32
-                %s0_pp = llvm.intr.fma(%s0_fr, %s0_t2, %one_f) : (f32, f32, f32) -> f32
+                %s0_t5 = llvm.intr.fma(%s0_fr, %c4, %c3) : (f32, f32, f32) -> f32
+                %s0_t4 = llvm.intr.fma(%s0_fr, %s0_t5, %c2) : (f32, f32, f32) -> f32
+                %s0_t3 = llvm.intr.fma(%s0_fr, %s0_t4, %one_f) : (f32, f32, f32) -> f32
+                %s0_pp = llvm.intr.fma(%s0_fr, %s0_t3, %one_f) : (f32, f32, f32) -> f32
                 %s0_n127 = arith.addi %s0_nc, %c127 : i32
                 %s0_neg = arith.shrsi %s0_n127, %c31 : i32
                 %s0_nneg = arith.xori %s0_neg, %neg_one_i : i32
@@ -247,12 +250,10 @@ module {
                 %s1_nc = arith.minsi %s1_ni, %c127 : i32
                 %s1_nf = arith.sitofp %s1_nc : i32 to f32
                 %s1_fr = llvm.intr.fma(%s1_nf, %c_neg_ln2, %s1_d) : (f32, f32, f32) -> f32
-                %s1_t6 = arith.mulf %s1_fr, %c5 : f32
-                %s1_t5 = llvm.intr.fma(%s1_fr, %s1_t6, %c4) : (f32, f32, f32) -> f32
-                %s1_t4 = llvm.intr.fma(%s1_fr, %s1_t5, %c3) : (f32, f32, f32) -> f32
-                %s1_t3 = llvm.intr.fma(%s1_fr, %s1_t4, %c2) : (f32, f32, f32) -> f32
-                %s1_t2 = llvm.intr.fma(%s1_fr, %s1_t3, %one_f) : (f32, f32, f32) -> f32
-                %s1_pp = llvm.intr.fma(%s1_fr, %s1_t2, %one_f) : (f32, f32, f32) -> f32
+                %s1_t5 = llvm.intr.fma(%s1_fr, %c4, %c3) : (f32, f32, f32) -> f32
+                %s1_t4 = llvm.intr.fma(%s1_fr, %s1_t5, %c2) : (f32, f32, f32) -> f32
+                %s1_t3 = llvm.intr.fma(%s1_fr, %s1_t4, %one_f) : (f32, f32, f32) -> f32
+                %s1_pp = llvm.intr.fma(%s1_fr, %s1_t3, %one_f) : (f32, f32, f32) -> f32
                 %s1_n127 = arith.addi %s1_nc, %c127 : i32
                 %s1_neg = arith.shrsi %s1_n127, %c31 : i32
                 %s1_nneg = arith.xori %s1_neg, %neg_one_i : i32
@@ -330,26 +331,55 @@ module {
           }
         }
       }
-      // ---- final pass: out[t][h] = sum_k topk_w[t*K+k] * DN[t*K+k][h] ----
-      scf.for %ti = %zero to %t step %one : i64 {
-        %tik = arith.muli %ti, %k : i64
-        %oth = arith.muli %ti, %h : i64
-        scf.for %hi = %zero to %h step %one : i64 {
-          %acc = scf.for %ki = %zero to %k step %one iter_args(%s = %zero_f) -> (f32) : i64 {
-            %pi = arith.addi %tik, %ki : i64
-            %twp = llvm.getelementptr %topk_w[%pi] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-            %twv = llvm.load %twp : !llvm.ptr -> f32
-            %drow = arith.muli %pi, %h : i64
-            %dhi = arith.addi %drow, %hi : i64
-            %dnp = llvm.getelementptr %DN[%dhi] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-            %dnv = llvm.load %dnp : !llvm.ptr -> f32
-            %pr = arith.mulf %twv, %dnv : f32
-            %ns = arith.addf %s, %pr : f32
-            scf.yield %ns : f32
+      // ---- final pass: out[t][h] = sum_k topk_w[t*K+k] * DN[t*K+k][h]; K == 2 unrolled ----
+      %k2 = arith.cmpi eq, %k, %two : i64
+      scf.if %k2 {
+        scf.for %ti = %zero to %t step %one : i64 {
+          %tik = arith.muli %ti, %two : i64
+          %oth = arith.muli %ti, %h : i64
+          %tw0p = llvm.getelementptr %topk_w[%tik] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %tw0 = llvm.load %tw0p : !llvm.ptr -> f32
+          %tik1 = arith.addi %tik, %one : i64
+          %tw1p = llvm.getelementptr %topk_w[%tik1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %tw1 = llvm.load %tw1p : !llvm.ptr -> f32
+          %dr0 = arith.muli %tik, %h : i64
+          %dr1 = arith.muli %tik1, %h : i64
+          %dn0b = llvm.getelementptr %DN[%dr0] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %dn1b = llvm.getelementptr %DN[%dr1] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          %outb = llvm.getelementptr %out[%oth] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+          scf.for %hi = %zero to %h step %one iter_args(%d0p = %dn0b, %d1p = %dn1b, %op0 = %outb) -> (!llvm.ptr, !llvm.ptr, !llvm.ptr) : i64 {
+            %dv0 = llvm.load %d0p : !llvm.ptr -> f32
+            %dv1 = llvm.load %d1p : !llvm.ptr -> f32
+            %p0 = llvm.intr.fma(%tw0, %dv0, %zero_f) : (f32, f32, f32) -> f32
+            %acc2 = llvm.intr.fma(%tw1, %dv1, %p0) : (f32, f32, f32) -> f32
+            llvm.store %acc2, %op0 : f32, !llvm.ptr
+            %d0n = llvm.getelementptr %d0p[%one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+            %d1n = llvm.getelementptr %d1p[%one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+            %opn = llvm.getelementptr %op0[%one] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+            scf.yield %d0n, %d1n, %opn : !llvm.ptr, !llvm.ptr, !llvm.ptr
           }
-          %oi = arith.addi %oth, %hi : i64
-          %op = llvm.getelementptr %out[%oi] : (!llvm.ptr, i64) -> !llvm.ptr, f32
-          llvm.store %acc, %op : f32, !llvm.ptr
+        }
+      } else {
+        scf.for %ti = %zero to %t step %one : i64 {
+          %tik = arith.muli %ti, %k : i64
+          %oth = arith.muli %ti, %h : i64
+          scf.for %hi = %zero to %h step %one : i64 {
+            %acc = scf.for %ki = %zero to %k step %one iter_args(%s = %zero_f) -> (f32) : i64 {
+              %pi = arith.addi %tik, %ki : i64
+              %twp = llvm.getelementptr %topk_w[%pi] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+              %twv = llvm.load %twp : !llvm.ptr -> f32
+              %drow = arith.muli %pi, %h : i64
+              %dhi = arith.addi %drow, %hi : i64
+              %dnp = llvm.getelementptr %DN[%dhi] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+              %dnv = llvm.load %dnp : !llvm.ptr -> f32
+              %pr = arith.mulf %twv, %dnv : f32
+              %ns = arith.addf %s, %pr : f32
+              scf.yield %ns : f32
+            }
+            %oi = arith.addi %oth, %hi : i64
+            %op = llvm.getelementptr %out[%oi] : (!llvm.ptr, i64) -> !llvm.ptr, f32
+            llvm.store %acc, %op : f32, !llvm.ptr
+          }
         }
       }
       scf.yield %ok : i32
@@ -406,16 +436,10 @@ module {
             %nf = arith.sitofp %nc : i32 to f32
             %nl = arith.mulf %nf, %c_ln2 : f32
             %fr = arith.subf %d, %nl : f32
-            %p7 = arith.mulf %fr, %c7 : f32
-            %p6 = arith.addf %p7, %c6 : f32
-            %p6b = arith.mulf %p6, %fr : f32
-            %p5 = arith.addf %p6b, %c5 : f32
-            %p5b = arith.mulf %p5, %fr : f32
-            %p4 = arith.addf %p5b, %c4 : f32
-            %p4b = arith.mulf %p4, %fr : f32
-            %p3 = arith.addf %p4b, %c3 : f32
-            %p3b = arith.mulf %p3, %fr : f32
-            %p2 = arith.addf %p3b, %c2 : f32
+            %p4 = arith.mulf %fr, %c4 : f32
+            %p4b = arith.addf %p4, %c3 : f32
+            %p4b2 = arith.mulf %p4b, %fr : f32
+            %p2 = arith.addf %p4b2, %c2 : f32
             %p2b = arith.mulf %p2, %fr : f32
             %p1 = arith.addf %p2b, %one_f : f32
             %p1b = arith.mulf %p1, %fr : f32

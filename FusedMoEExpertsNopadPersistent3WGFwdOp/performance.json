@@ -21,15 +21,15 @@
     "instructions": 1688993
   },
   "best": {
-    "run_id": "20261230T015242920571-293172ca",
-    "roi_cycles": 7281958,
-    "instructions": 704873
+    "run_id": "20261230T082342849850-b63a2598",
+    "roi_cycles": 7094769,
+    "instructions": 677937
   },
-  "speedup": 4.173511849422916,
-  "cycle_reduction": 0.7603936358445291,
+  "speedup": 4.28362614765893,
+  "cycle_reduction": 0.7665529237310973,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 4,
+    "effective_evals_used": 5,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -96,6 +96,23 @@
         "run_id": "20261229T211055633211-1d83d53d",
         "cycles_delta": -57975,
         "pct_change": -0.79
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T082342849850-b63a2598",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T015242920571-293172ca",
+      "roi_cycles": 7094769,
+      "instructions": 677937,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] T1ad = T1p (accepted 293172ca, carries H%4 fix) + (a) final pass specialised for K==2: no inner scf.for over k, 2 loads + 2 fma + store per output element with pointers as iter_args (perf: 1024 elements, ~20->9 inst each); (b) exp Taylor 5->4 in silu (1 fewer FP constant, 2 fewer ops per element, 1024 elements). Expect inst 704,873->678K, cycles 7,281,958->7.09M. shim sha 8422b577: perf 7,094,769, fsd 0; numpy Taylor4 err/tol 0.0016.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T015242920571-293172ca",
+        "cycles_delta": -187189,
+        "pct_change": -2.57
       },
       "decision_hint": "new_trial_best"
     }

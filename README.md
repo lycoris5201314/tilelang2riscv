@@ -16,7 +16,7 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | Conv3dFwdOp | [Conv3dFwdOp/](Conv3dFwdOp/) | x[1,3,4,6,6] w[16,3,3,3,3] p1 | 62,573,900 | 4130300 | 15.15× | conv3d 作 GEMM K=81，AME 精确定点 + K 步展开 ×2 |
 | Conv3dBiasFwdOp | [Conv3dBiasFwdOp/](Conv3dBiasFwdOp/) | 同上 + bias | 63,458,229 | 6408991 | 9.90× | AME 定点 + 零填充 X′ + 融合 K 偏移表 + K 步展开 ×2 |
 | SSDChunkStateFwdOp | [SSDChunkStateFwdOp/](SSDChunkStateFwdOp/) | B1 S16 H4 P32 N32 Q16 | 14,844,499 | 928240 | 16.00× | T3′ AME 定点，+2³¹ 偏置行（单次 i32 matmul） |
-| FusedMoEExpertsNopadPersistent3WGFwdOp | [FusedMoEExpertsNopadPersistent3WGFwdOp/](FusedMoEExpertsNopadPersistent3WGFwdOp/) | T16 E8 K2 H64 F32 | 30,391,338 | 7281958 | 4.17× | T1/T2 标量寄存器分块 M=2×N=4 + fma |
+| FusedMoEExpertsNopadPersistent3WGFwdOp | [FusedMoEExpertsNopadPersistent3WGFwdOp/](FusedMoEExpertsNopadPersistent3WGFwdOp/) | T16 E8 K2 H64 F32 | 30,391,338 | 7094769 | 4.28× | T1/T2 标量寄存器分块 M=2×N=4 + fma |
 | GLAFwdOp | [GLAFwdOp/](GLAFwdOp/) | B1 T32 H1 K32 V32 chunk 16 | 129,729,678 | 3,490,760 | 37.16× | T3 AME hybrid + ka=ku·egl 复用 + A 项 4 路展开 + VCT/HT 截断打包 |
 | GatedDeltaNetFwdOp | [GatedDeltaNetFwdOp/](GatedDeltaNetFwdOp/) | B1 H1 S16 DK32 DV32 C16 | 57,132,269 | 7,165,425 | 7.97× | T1 标量寄存器分块 2×4 + fma |
 | FusedMoeFwdCbFwdOp | [FusedMoeFwdCbFwdOp/](FusedMoeFwdCbFwdOp/) | T16 E8 K2 H64 F32 + cb | 28,861,257 | 6,605,200 | 4.37× | 标量寄存器分块 M=2×N=4 + running-ptr silu + fma |
