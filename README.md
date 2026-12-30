@@ -29,7 +29,7 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | DeltaNetOp |[DeltaNetOp/](DeltaNetOp/)| [1,1,16,16,16,8] | 11,995,239 | 2167116 | 5.54× | 运行时特化（c=8/dk=16/dv=16 快路径）+ 常量折叠，IntMult 6450→7 |
 | DeltaNetBwdOp |[DeltaNetBwdOp/](DeltaNetBwdOp/)| [1,1,16,16,16,8] | 10293438 | 2135247 | 4.821x, -10.25% vs T3_zl; budget 4/8; scalar convergence declared at 4.82x - no whole deletable pure-store/copy loops remain (IL/epilogue fold est. <3%)× | baseline 直译（接入修复 3 个数值 bug + 5 类语法错）；T2c 寄存器 GEMM + intr.fma 候选待送评 |
 | GatedDeltaNetBwdOp |[GatedDeltaNetBwdOp/](GatedDeltaNetBwdOp/)| [1,1,16,16,16,8] | 12486216 | 1708120 | 7.31× | baseline 直译（接入修复 4 个生成器 bug）；与 deltanet_bwd 同构，优化待送评 |
-| DeltaNetFwdOp |[DeltaNetFwdOp/](DeltaNetFwdOp/)| [1,1,16,32,32,16] | 16449034 | 6623939 | 2.48× | 运行时特化（c=8/dk=16/dv=16）+ 常量折叠 GEMM 地址 + M 展开；baseline 经用户批准的 clamp-before-load 修复（5 处 chunk 尾部越界 load） |
+| DeltaNetFwdOp |[DeltaNetFwdOp/](DeltaNetFwdOp/)| [1,1,16,32,32,16] | 16449034 | 2738427 | 6.007x, -58.66% vs T1 (2.48x); budget 3/8; bit-identical to shim; first eval script aborted post-guard, agent verified history before re-run (no duplicate)× | 运行时特化（c=8/dk=16/dv=16）+ 常量折叠 GEMM 地址 + M 展开；baseline 经用户批准的 clamp-before-load 修复（5 处 chunk 尾部越界 load） |
 | GLABwdOp |[GLABwdOp/](GLABwdOp/)| [1,1,16,16,16,64] | 22372842 | 4761918 | 4.698x (unchanged); convergence declared, budget 7/8 with the 8th eval unused× | 提升 exp + 各梯度项化为纯 GEMM（指令 −41%）；接入修复 5 个生成器 bug；r2 重做（r1 因 .o 误删 guard 链接失败） |
 | GatedDeltaNetOp |[GatedDeltaNetOp/](GatedDeltaNetOp/)| [1,1,16,16,16,8] | 15267935 | 2303441 | 6.63× | baseline 直译（首次接入：golden 与 whole-autograd oracle bit-exact，numpy 镜像 vs FD 真值 rel 1e-7）；T1 快路径 + fma 候选待送评（估 ~7×） |
 
