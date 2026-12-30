@@ -30,15 +30,15 @@
     "instructions": 4324173
   },
   "best": {
-    "run_id": "20261230T013412173186-a2ab5587",
-    "roi_cycles": 6408991,
-    "instructions": 316646
+    "run_id": "20261230T095132988627-21ebde50",
+    "roi_cycles": 5585409,
+    "instructions": 224824
   },
-  "speedup": 9.901438307527659,
-  "cycle_reduction": 0.899004571968121,
+  "speedup": 11.361429216732382,
+  "cycle_reduction": 0.9119829045339415,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 5,
+    "effective_evals_used": 7,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -141,6 +141,23 @@
         "pct_change": -4.92
       },
       "decision_hint": "within_noise_floor"
+    },
+    {
+      "run_id": "20261230T095132988627-21ebde50",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T013412173186-a2ab5587",
+      "roi_cycles": 5585409,
+      "instructions": 224824,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] v8 = v7 (6,408,991) + im2col rewrite; K loop/epilogue untouched, BX bit-identical (numpy v7==v8, 11 shapes; shim errors equal v7's on 6 shapes). im2col = 1.76M (27%): 4,032 rows x ~27 inst, 6 muls, 2 table loads, a load-dependent select and a back edge per row. v8: one i32 byte-offset K table (i64 alloca is 4-B aligned here); k-tiles [0,KT-1) (80/84 rows) skip the K-tail check; kk unrolled, 4 TK + 16 X loads before 16 stores; running BX/TK ptrs. shim 5,585,409 (-12.84% vs v7), inst 224,824.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T013412173186-a2ab5587",
+        "cycles_delta": -823582,
+        "pct_change": -12.85
+      },
+      "decision_hint": "new_trial_best"
     }
   ],
   "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."

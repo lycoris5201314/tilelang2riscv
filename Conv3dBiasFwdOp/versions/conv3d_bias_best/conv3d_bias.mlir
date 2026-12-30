@@ -221,11 +221,10 @@ module {
           %ohn2 = arith.select %ohw, %zero_i, %ohn : i32
           scf.yield %odn, %ohn2, %oqn : i32, i32, i32
         }
-        // ---- fused K-offset table: TKO[k] = ci*vol + kdd*HpWp + khh*Wpad (i64), TKW[k] = kww (i32).
-        // im2col address = TKO[k] + od*HpWp + oh*Wpad + (owbase + kww) + xb*vol. Built once (div/rem only here).
+        // ---- fused K-offset table (v8: one i64 table). TK[k] = 4*(ci*vol + kdd*HpWp + khh*Wpad + kww);
+        // im2col X' address = Xb + TK[k] with Xb = X + 4*(xb*vol + od*HpWp + oh*Wpad + owbase). Built once (div/rem only here).
         %K4 = arith.muli %KT, %four : i64
-        %TKO = llvm.alloca %K4 x i64 : (i64) -> !llvm.ptr
-        %TKW = llvm.alloca %K4 x i32 : (i64) -> !llvm.ptr
+        %TK = llvm.alloca %K4 x i32 : (i64) -> !llvm.ptr
         scf.for %k = %zero to %K4 step %one : i64 {
           %kv = arith.cmpi slt, %k, %K3 : i64
           %kc = arith.select %kv, %k, %zero : i64
@@ -238,82 +237,240 @@ module {
           %ciK0 = arith.muli %ci, %vol : i64
           %kddH = arith.muli %kdd, %HpWp : i64
           %khhW = arith.muli %khh, %Wpad : i64
-          %kww_i = arith.trunci %kww : i64 to i32
           %o0 = arith.addi %ciK0, %kddH : i64
           %o1 = arith.addi %o0, %khhW : i64
-          %kop = llvm.getelementptr %TKO[%k] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-          llvm.store %o1, %kop : i64, !llvm.ptr
-          %kwp = llvm.getelementptr %TKW[%k] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-          llvm.store %kww_i, %kwp : i32, !llvm.ptr
+          %o2 = arith.addi %o1, %kww : i64
+          %o3 = arith.muli %o2, %four : i64
+          %o3i = arith.trunci %o3 : i64 to i32
+          %kop = llvm.getelementptr %TK[%k] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+          llvm.store %o3i, %kop : i32, !llvm.ptr
         }
+        %tkp0 = llvm.getelementptr %TK[%zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
         // ---- per batch: im2col tiles, main matmul loop, epilogue ----
         %ntKT = arith.muli %nt, %KT : i64
         %bpt = arith.muli %ntKT, %sixteen : i64
         %BX = llvm.alloca %bpt x i32 : (i64) -> !llvm.ptr
+        %bxp0 = llvm.getelementptr %BX[%zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
         %S1 = llvm.alloca %sixteen x i32 : (i64) -> !llvm.ptr
         %S2 = llvm.alloca %sixteen x i32 : (i64) -> !llvm.ptr
         scf.for %nb = %zero to %n step %one : i64 {
           %xb = arith.muli %nb, %c_in : i64
           // im2col: BX[nt][kt][kk][j] = X'[ci(k)][od+kdd][oh+khh][owbase+j+kww]; X' is zero padded so no
           // lane can be out of range; K tail rows (k >= K3) are zeroed by select. v3: no bounds checks.
-          %Wpad_i = arith.trunci %Wpad : i64 to i32
-          %HpWp_i = arith.trunci %HpWp : i64 to i32
+          %q4 = arith.addi %three, %one : i64
+          %q5 = arith.addi %q4, %one : i64
+          %q6 = arith.addi %q5, %one : i64
+          %q7 = arith.addi %q6, %one : i64
+          %q8 = arith.addi %q7, %one : i64
+          %q9 = arith.addi %q8, %one : i64
+          %q10 = arith.addi %q9, %one : i64
+          %q11 = arith.addi %q10, %one : i64
+          %q12 = arith.addi %q11, %one : i64
+          %q13 = arith.addi %q12, %one : i64
+          %q14 = arith.addi %q13, %one : i64
+          %q15 = arith.addi %q14, %one : i64
+          // v8 im2col: one i64 K table, kk fully unrolled, running BX/TK pointers, no per-row address mul.
+          // k-tiles [0, KT-1) carry no K-tail check; the last k-tile zeroes rows k >= K3.
           %xbK = arith.muli %xb, %vol : i64
-          scf.for %nti = %zero to %nt step %one : i64 {
-            %todp = llvm.getelementptr %TOD[%nti] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-            %od = llvm.load %todp : !llvm.ptr -> i32
-            %tohp = llvm.getelementptr %TOH[%nti] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-            %oh = llvm.load %tohp : !llvm.ptr -> i32
-            %oq = arith.remsi %nti, %WQ : i64
-            %owbase = arith.muli %oq, %four : i64
-            %owbase_i = arith.trunci %owbase : i64 to i32
-            %od64 = arith.extsi %od : i32 to i64
-            %oh64 = arith.extsi %oh : i32 to i64
+          %KTx = arith.subi %KT, %one : i64
+          %KT4m = arith.subi %K4, %four : i64
+          %KT16m = arith.subi %KT16, %sixteen : i64
+          %WQ4 = arith.muli %WQ, %four : i64
+          scf.for %nti = %zero to %nt step %one iter_args(%bxp = %bxp0, %owc = %zero, %odc = %zero_i, %ohc = %zero_i) -> (!llvm.ptr, i64, i32, i32) : i64 {
+            %od64 = arith.extsi %odc : i32 to i64
+            %oh64 = arith.extsi %ohc : i32 to i64
             %odBase = arith.muli %od64, %HpWp : i64
             %ohBase = arith.muli %oh64, %Wpad : i64
             %xb2 = arith.addi %xbK, %odBase : i64
             %xb3 = arith.addi %xb2, %ohBase : i64
-            scf.for %kti = %zero to %KT step %one : i64 {
-              %k0 = arith.muli %kti, %four : i64
-              scf.for %kk = %zero to %four step %one : i64 {
-                %k = arith.addi %k0, %kk : i64
-                %kv = arith.cmpi slt, %k, %K3 : i64
-                %tkop = llvm.getelementptr %TKO[%k] : (!llvm.ptr, i64) -> !llvm.ptr, i64
-                %koff = llvm.load %tkop : !llvm.ptr -> i64
-                %tkwp = llvm.getelementptr %TKW[%k] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                %kww = llvm.load %tkwp : !llvm.ptr -> i32
-                // X' address = (koff + xbK + odBase + ohBase) + (owbase + kww); j lanes consecutive
-                %iww = arith.addi %owbase_i, %kww : i32
-                %iww64 = arith.extsi %iww : i32 to i64
-                %xa0 = arith.addi %koff, %xb3 : i64
-                %xa = arith.addi %xa0, %iww64 : i64
-                %xp0 = llvm.getelementptr %X[%xa] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                %x0 = llvm.load %xp0 : !llvm.ptr -> i32
-                %x1p = llvm.getelementptr %xp0[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                %x1 = llvm.load %x1p : !llvm.ptr -> i32
-                %x2p = llvm.getelementptr %xp0[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                %x2 = llvm.load %x2p : !llvm.ptr -> i32
-                %x3p = llvm.getelementptr %xp0[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                %x3 = llvm.load %x3p : !llvm.ptr -> i32
-                %z0 = arith.select %kv, %x0, %zero_i : i32
-                %z1 = arith.select %kv, %x1, %zero_i : i32
-                %z2 = arith.select %kv, %x2, %zero_i : i32
-                %z3 = arith.select %kv, %x3, %zero_i : i32
-                %tile = arith.muli %nti, %KT : i64
-                %tile0 = arith.addi %tile, %kti : i64
-                %tile16 = arith.muli %tile0, %sixteen : i64
-                %row = arith.muli %kk, %four : i64
-                %pp0 = arith.addi %tile16, %row : i64
-                %bp0 = llvm.getelementptr %BX[%pp0] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                llvm.store %z0, %bp0 : i32, !llvm.ptr
-                %bq1 = llvm.getelementptr %bp0[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                llvm.store %z1, %bq1 : i32, !llvm.ptr
-                %bq2 = llvm.getelementptr %bp0[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                llvm.store %z2, %bq2 : i32, !llvm.ptr
-                %bq3 = llvm.getelementptr %bp0[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                llvm.store %z3, %bq3 : i32, !llvm.ptr
-              }
+            %xb3o = arith.addi %xb3, %owc : i64
+            %Xb = llvm.getelementptr %X[%xb3o] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+            // regular k-tiles [0, KT-1): no K-tail check
+            %ntp:2 = scf.for %kti = %zero to %KTx step %one iter_args(%bp = %bxp, %tk = %tkp0) -> (!llvm.ptr, !llvm.ptr) : i64 {
+              %rk0 = llvm.getelementptr %tk[%zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %rv0 = llvm.load %rk0 : !llvm.ptr -> i32
+              %rk1 = llvm.getelementptr %tk[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %rv1 = llvm.load %rk1 : !llvm.ptr -> i32
+              %rk2 = llvm.getelementptr %tk[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %rv2 = llvm.load %rk2 : !llvm.ptr -> i32
+              %rk3 = llvm.getelementptr %tk[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %rv3 = llvm.load %rk3 : !llvm.ptr -> i32
+              %xp0 = llvm.getelementptr %Xb[%rv0] : (!llvm.ptr, i32) -> !llvm.ptr, i8
+              %xp1 = llvm.getelementptr %Xb[%rv1] : (!llvm.ptr, i32) -> !llvm.ptr, i8
+              %xp2 = llvm.getelementptr %Xb[%rv2] : (!llvm.ptr, i32) -> !llvm.ptr, i8
+              %xp3 = llvm.getelementptr %Xb[%rv3] : (!llvm.ptr, i32) -> !llvm.ptr, i8
+              %x00 = llvm.load %xp0 : !llvm.ptr -> i32
+              %xp01 = llvm.getelementptr %xp0[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x01 = llvm.load %xp01 : !llvm.ptr -> i32
+              %xp02 = llvm.getelementptr %xp0[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x02 = llvm.load %xp02 : !llvm.ptr -> i32
+              %xp03 = llvm.getelementptr %xp0[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x03 = llvm.load %xp03 : !llvm.ptr -> i32
+              %x10 = llvm.load %xp1 : !llvm.ptr -> i32
+              %xp11 = llvm.getelementptr %xp1[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x11 = llvm.load %xp11 : !llvm.ptr -> i32
+              %xp12 = llvm.getelementptr %xp1[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x12 = llvm.load %xp12 : !llvm.ptr -> i32
+              %xp13 = llvm.getelementptr %xp1[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x13 = llvm.load %xp13 : !llvm.ptr -> i32
+              %x20 = llvm.load %xp2 : !llvm.ptr -> i32
+              %xp21 = llvm.getelementptr %xp2[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x21 = llvm.load %xp21 : !llvm.ptr -> i32
+              %xp22 = llvm.getelementptr %xp2[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x22 = llvm.load %xp22 : !llvm.ptr -> i32
+              %xp23 = llvm.getelementptr %xp2[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x23 = llvm.load %xp23 : !llvm.ptr -> i32
+              %x30 = llvm.load %xp3 : !llvm.ptr -> i32
+              %xp31 = llvm.getelementptr %xp3[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x31 = llvm.load %xp31 : !llvm.ptr -> i32
+              %xp32 = llvm.getelementptr %xp3[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x32 = llvm.load %xp32 : !llvm.ptr -> i32
+              %xp33 = llvm.getelementptr %xp3[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %x33 = llvm.load %xp33 : !llvm.ptr -> i32
+              llvm.store %x00, %bp : i32, !llvm.ptr
+              %sp01 = llvm.getelementptr %bp[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x01, %sp01 : i32, !llvm.ptr
+              %sp02 = llvm.getelementptr %bp[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x02, %sp02 : i32, !llvm.ptr
+              %sp03 = llvm.getelementptr %bp[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x03, %sp03 : i32, !llvm.ptr
+              %sp10 = llvm.getelementptr %bp[%q4] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x10, %sp10 : i32, !llvm.ptr
+              %sp11 = llvm.getelementptr %bp[%q5] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x11, %sp11 : i32, !llvm.ptr
+              %sp12 = llvm.getelementptr %bp[%q6] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x12, %sp12 : i32, !llvm.ptr
+              %sp13 = llvm.getelementptr %bp[%q7] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x13, %sp13 : i32, !llvm.ptr
+              %sp20 = llvm.getelementptr %bp[%q8] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x20, %sp20 : i32, !llvm.ptr
+              %sp21 = llvm.getelementptr %bp[%q9] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x21, %sp21 : i32, !llvm.ptr
+              %sp22 = llvm.getelementptr %bp[%q10] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x22, %sp22 : i32, !llvm.ptr
+              %sp23 = llvm.getelementptr %bp[%q11] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x23, %sp23 : i32, !llvm.ptr
+              %sp30 = llvm.getelementptr %bp[%q12] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x30, %sp30 : i32, !llvm.ptr
+              %sp31 = llvm.getelementptr %bp[%q13] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x31, %sp31 : i32, !llvm.ptr
+              %sp32 = llvm.getelementptr %bp[%q14] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x32, %sp32 : i32, !llvm.ptr
+              %sp33 = llvm.getelementptr %bp[%q15] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %x33, %sp33 : i32, !llvm.ptr
+              %bpn = llvm.getelementptr %bp[%sixteen] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %tkn = llvm.getelementptr %tk[%four] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              scf.yield %bpn, %tkn : !llvm.ptr, !llvm.ptr
             }
+            // last k-tile (rows k >= K3 are zeroed)
+            %lktlp = llvm.getelementptr %tkp0[%KT4m] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+            %lbpl = llvm.getelementptr %bxp[%KT16m] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+            %lkv0 = arith.cmpi slt, %KT4m, %K3 : i64
+            %lkl1 = arith.addi %KT4m, %one : i64
+            %lkv1 = arith.cmpi slt, %lkl1, %K3 : i64
+            %lkl2 = arith.addi %KT4m, %two : i64
+            %lkv2 = arith.cmpi slt, %lkl2, %K3 : i64
+            %lkl3 = arith.addi %KT4m, %three : i64
+            %lkv3 = arith.cmpi slt, %lkl3, %K3 : i64
+              %lrk0 = llvm.getelementptr %lktlp[%zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lrv0 = llvm.load %lrk0 : !llvm.ptr -> i32
+              %lrk1 = llvm.getelementptr %lktlp[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lrv1 = llvm.load %lrk1 : !llvm.ptr -> i32
+              %lrk2 = llvm.getelementptr %lktlp[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lrv2 = llvm.load %lrk2 : !llvm.ptr -> i32
+              %lrk3 = llvm.getelementptr %lktlp[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lrv3 = llvm.load %lrk3 : !llvm.ptr -> i32
+              %lxp0 = llvm.getelementptr %Xb[%lrv0] : (!llvm.ptr, i32) -> !llvm.ptr, i8
+              %lxp1 = llvm.getelementptr %Xb[%lrv1] : (!llvm.ptr, i32) -> !llvm.ptr, i8
+              %lxp2 = llvm.getelementptr %Xb[%lrv2] : (!llvm.ptr, i32) -> !llvm.ptr, i8
+              %lxp3 = llvm.getelementptr %Xb[%lrv3] : (!llvm.ptr, i32) -> !llvm.ptr, i8
+              %lx00 = llvm.load %lxp0 : !llvm.ptr -> i32
+              %lxp01 = llvm.getelementptr %lxp0[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx01 = llvm.load %lxp01 : !llvm.ptr -> i32
+              %lxp02 = llvm.getelementptr %lxp0[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx02 = llvm.load %lxp02 : !llvm.ptr -> i32
+              %lxp03 = llvm.getelementptr %lxp0[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx03 = llvm.load %lxp03 : !llvm.ptr -> i32
+              %lx10 = llvm.load %lxp1 : !llvm.ptr -> i32
+              %lxp11 = llvm.getelementptr %lxp1[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx11 = llvm.load %lxp11 : !llvm.ptr -> i32
+              %lxp12 = llvm.getelementptr %lxp1[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx12 = llvm.load %lxp12 : !llvm.ptr -> i32
+              %lxp13 = llvm.getelementptr %lxp1[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx13 = llvm.load %lxp13 : !llvm.ptr -> i32
+              %lx20 = llvm.load %lxp2 : !llvm.ptr -> i32
+              %lxp21 = llvm.getelementptr %lxp2[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx21 = llvm.load %lxp21 : !llvm.ptr -> i32
+              %lxp22 = llvm.getelementptr %lxp2[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx22 = llvm.load %lxp22 : !llvm.ptr -> i32
+              %lxp23 = llvm.getelementptr %lxp2[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx23 = llvm.load %lxp23 : !llvm.ptr -> i32
+              %lx30 = llvm.load %lxp3 : !llvm.ptr -> i32
+              %lxp31 = llvm.getelementptr %lxp3[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx31 = llvm.load %lxp31 : !llvm.ptr -> i32
+              %lxp32 = llvm.getelementptr %lxp3[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx32 = llvm.load %lxp32 : !llvm.ptr -> i32
+              %lxp33 = llvm.getelementptr %lxp3[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              %lx33 = llvm.load %lxp33 : !llvm.ptr -> i32
+              %lz00 = arith.select %lkv0, %lx00, %zero_i : i32
+              %lz01 = arith.select %lkv0, %lx01, %zero_i : i32
+              %lz02 = arith.select %lkv0, %lx02, %zero_i : i32
+              %lz03 = arith.select %lkv0, %lx03, %zero_i : i32
+              %lz10 = arith.select %lkv1, %lx10, %zero_i : i32
+              %lz11 = arith.select %lkv1, %lx11, %zero_i : i32
+              %lz12 = arith.select %lkv1, %lx12, %zero_i : i32
+              %lz13 = arith.select %lkv1, %lx13, %zero_i : i32
+              %lz20 = arith.select %lkv2, %lx20, %zero_i : i32
+              %lz21 = arith.select %lkv2, %lx21, %zero_i : i32
+              %lz22 = arith.select %lkv2, %lx22, %zero_i : i32
+              %lz23 = arith.select %lkv2, %lx23, %zero_i : i32
+              %lz30 = arith.select %lkv3, %lx30, %zero_i : i32
+              %lz31 = arith.select %lkv3, %lx31, %zero_i : i32
+              %lz32 = arith.select %lkv3, %lx32, %zero_i : i32
+              %lz33 = arith.select %lkv3, %lx33, %zero_i : i32
+              llvm.store %lz00, %lbpl : i32, !llvm.ptr
+              %lsp01 = llvm.getelementptr %lbpl[%one] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz01, %lsp01 : i32, !llvm.ptr
+              %lsp02 = llvm.getelementptr %lbpl[%two] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz02, %lsp02 : i32, !llvm.ptr
+              %lsp03 = llvm.getelementptr %lbpl[%three] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz03, %lsp03 : i32, !llvm.ptr
+              %lsp10 = llvm.getelementptr %lbpl[%q4] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz10, %lsp10 : i32, !llvm.ptr
+              %lsp11 = llvm.getelementptr %lbpl[%q5] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz11, %lsp11 : i32, !llvm.ptr
+              %lsp12 = llvm.getelementptr %lbpl[%q6] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz12, %lsp12 : i32, !llvm.ptr
+              %lsp13 = llvm.getelementptr %lbpl[%q7] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz13, %lsp13 : i32, !llvm.ptr
+              %lsp20 = llvm.getelementptr %lbpl[%q8] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz20, %lsp20 : i32, !llvm.ptr
+              %lsp21 = llvm.getelementptr %lbpl[%q9] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz21, %lsp21 : i32, !llvm.ptr
+              %lsp22 = llvm.getelementptr %lbpl[%q10] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz22, %lsp22 : i32, !llvm.ptr
+              %lsp23 = llvm.getelementptr %lbpl[%q11] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz23, %lsp23 : i32, !llvm.ptr
+              %lsp30 = llvm.getelementptr %lbpl[%q12] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz30, %lsp30 : i32, !llvm.ptr
+              %lsp31 = llvm.getelementptr %lbpl[%q13] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz31, %lsp31 : i32, !llvm.ptr
+              %lsp32 = llvm.getelementptr %lbpl[%q14] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz32, %lsp32 : i32, !llvm.ptr
+              %lsp33 = llvm.getelementptr %lbpl[%q15] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+              llvm.store %lz33, %lsp33 : i32, !llvm.ptr
+            // (owbase, od, oh) advance: one padded row every WQ tiles
+            %cw1 = arith.addi %owc, %four : i64
+            %crdone = arith.cmpi sge, %cw1, %WQ4 : i64
+            %cwn = arith.select %crdone, %zero, %cw1 : i64
+            %cohc1 = arith.addi %ohc, %one_i : i32
+            %cohn = arith.select %crdone, %cohc1, %ohc : i32
+            %cohw = arith.cmpi sge, %cohn, %h_out_i : i32
+            %codc1 = arith.addi %odc, %one_i : i32
+            %codn = arith.select %cohw, %codc1, %odc : i32
+            %cohn2 = arith.select %cohw, %zero_i, %cohn : i32
+            %bxn = llvm.getelementptr %bxp[%KT16] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+            scf.yield %bxn, %cwn, %codn, %cohn2 : !llvm.ptr, i64, i32, i32
           }
           // main loop over (n-tile, co-tile)
           scf.for %nti = %zero to %nt step %one : i64 {
