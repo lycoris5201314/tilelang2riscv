@@ -5,7 +5,7 @@ TileOps `DeltaNetBwdOp` 在 AME_gem5（Ztt v0.6，AKO-Sim `ame_current` 目标�
 | 版本 | ROI cycles | 指令数 | 相对基线 |
 |---|---:|---:|---:|
 | baseline（直译） | 10,293,438 | 702,648 | 1.000× |
-| best | 10,293,438 | 702,648 | **1.000×**（周期减少 0.00%） |
+| best | 2,701,690 | 187,956 | **3.810×**（周期减少 73.75%） |
 
 - 独立留出验收（`--accept-best`，保护构建 + MemoryAccess 追踪）：已通过
 - 评测形状、来源行与缩放说明：[harness/suite.yaml](harness/suite.yaml)、[harness/workload_spec.json](harness/workload_spec.json)

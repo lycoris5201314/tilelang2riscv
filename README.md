@@ -27,7 +27,7 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | Mamba2FwdOp |[Mamba2FwdOp/](Mamba2FwdOp/)| [1,16,4,32,1,32,16] | 38,592,360 | 10007302 | 3.86× | T2 exp 不变量外提（w/g/eL 表），bitwise 等价 |
 | FP8LightningIndexerOp |[FP8LightningIndexerOp/](FP8LightningIndexerOp/)| [1,16,2,32,16,1] | 9,076,793 | 543792 | 16.69× | q8/k8 预量化（转换 32K→1.5K）+ 窗口外跳过 + 分支版 e4m3 RNE + fma 单链 |
 | DeltaNetOp |[DeltaNetOp/](DeltaNetOp/)| [1,1,16,16,16,8] | 11,995,239 | 3430304 | 3.50× | 运行时特化（c=8/dk=16/dv=16 快路径）+ 常量折叠，IntMult 6450→7 |
-| DeltaNetBwdOp |[DeltaNetBwdOp/](DeltaNetBwdOp/)| [1,1,16,16,16,8] | 10293438 | 10293438 | 1.00× | baseline 直译（接入修复 3 个数值 bug + 5 类语法错）；T2c 寄存器 GEMM + intr.fma 候选待送评 |
+| DeltaNetBwdOp |[DeltaNetBwdOp/](DeltaNetBwdOp/)| [1,1,16,16,16,8] | 10293438 | 2701690 | 3.81× | baseline 直译（接入修复 3 个数值 bug + 5 类语法错）；T2c 寄存器 GEMM + intr.fma 候选待送评 |
 | GatedDeltaNetBwdOp |[GatedDeltaNetBwdOp/](GatedDeltaNetBwdOp/)| [1,1,16,16,16,8] | 12486216 | 12486216 | 1.00× | baseline 直译（接入修复 4 个生成器 bug）；与 deltanet_bwd 同构，优化待送评 |
 | DeltaNetFwdOp |[DeltaNetFwdOp/](DeltaNetFwdOp/)| [1,1,16,32,32,16] | 16449034 | 6623939 | 2.48× | 运行时特化（c=8/dk=16/dv=16）+ 常量折叠 GEMM 地址 + M 展开；baseline 经用户批准的 clamp-before-load 修复（5 处 chunk 尾部越界 load） |
 | GLABwdOp |[GLABwdOp/](GLABwdOp/)| [1,1,16,16,16,64] | 22372842 | 16970566 | 1.32× | 提升 exp + 各梯度项化为纯 GEMM（指令 −41%）；接入修复 5 个生成器 bug；r2 重做（r1 因 .o 误删 guard 链接失败） |
