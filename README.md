@@ -27,5 +27,7 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | Mamba2FwdOp |[Mamba2FwdOp/](Mamba2FwdOp/)| [1,16,4,32,1,32,16] | 38,592,360 | 10007302 | 3.86× | T2 exp 不变量外提（w/g/eL 表），bitwise 等价 |
 | FP8LightningIndexerOp |[FP8LightningIndexerOp/](FP8LightningIndexerOp/)| [1,16,2,32,16,1] | 9,076,793 | 632,754 | 14.34× | q8/k8 预量化（转换 32K→1.5K）+ 窗口外跳过 + 分支版 e4m3 RNE + fma 单链 |
 | DeltaNetOp |[DeltaNetOp/](DeltaNetOp/)| [1,1,16,16,16,8] | 11,995,239 | 4,724,184 | 2.54× | 运行时特化（c=8/dk=16/dv=16 快路径）+ 常量折叠，IntMult 6450→7 |
+| DeltaNetBwdOp |[DeltaNetBwdOp/](DeltaNetBwdOp/)| [1,1,16,16,16,8] | 10293438 | 10293438 | 1.00× | baseline 直译（接入修复 3 个数值 bug + 5 类语法错）；T2c 寄存器 GEMM + intr.fma 候选待送评 |
+| GatedDeltaNetBwdOp |[GatedDeltaNetBwdOp/](GatedDeltaNetBwdOp/)| [1,1,16,16,16,8] | 12486216 | 12486216 | 1.00× | baseline 直译（接入修复 4 个生成器 bug）；与 deltanet_bwd 同构，优化待送评 |
 
 （其余算子陆续添加。）

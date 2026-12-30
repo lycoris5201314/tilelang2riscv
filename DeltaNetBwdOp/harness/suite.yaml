@@ -1,0 +1,50 @@
+schema: 1
+operator: tileops.ops.deltanet.DeltaNetBwdOp
+workload: deltanet_bwd
+contract: deltanet_bwd_v1
+rules:
+  version: 1
+  dtype: fp32
+  layout: contiguous row-major
+  stride: dense
+  alias: disjoint
+  read_only: [do, q, k, v, beta, s_states, aw, au, w, u]
+  in_place_buffers: []
+  multi_output_rules: {outputs: [dq, dk, dv, dbeta], joint: true, atomic_reduction: false}
+  domain:
+    b: [1, 64]
+    h: [1, 64]
+    s: [8, 4096]
+    dk: [1, 1024]
+    dv: [1, 1024]
+    c: [1, 64]
+  constraints: "S % C == 0 (NC = S/C chunks, zero initial state); given do and the forward-saved S[NC+1], Aw = Au = Ainv rows, w = Ainv(beta Kc), u = Ainv(beta Vc) from the FP32 chunkwise forward: dq = do h^T + tril(do v_new^T,0) Kc; dk, dv, dbeta are the autograd gradients of loss = sum(o*do) through the differentiable forward, with v_new = u - w h, h' = h + Kc^T v_new; outputs dq, dk, dv, dbeta in FP32"
+source_ref:
+  source: TileOPs
+  path: TileOPs/tileops/ops/deltanet.py
+  symbol: DeltaNetBwdOp
+  coverage: "TileOPs f34b03f4 tileops/manifest/linear_attention.yaml DeltaNetBwdOp (workloads: [], spec-only; golden = autograd on _differentiable_fwd, bench_deltanet.py:63-74); shape scaled from the bench smoke tuple (B,H,S,DK,DV,C)=(2,4096,4,64,64,64) fp16 to the 128 MiB / 120 s AKO-Sim budget; inputs drawn float16 (q,k,v,do=randn*0.1, beta=rand*0.5), S/Aw/Au/w/u from the f32 forward reference, ABI f32"
+input:
+  adapter: deltanet_bwd_v1
+  axes: [b, h, s, dk, dv, c]
+  origin: synthetic
+  slice_policy: null
+  version: 1
+  conversion_version: 1
+reference: deltanet_bwd_oracle_v1
+compare: fp32
+roi: [deltanet_bwd]
+base: {b: 1, h: 1, s: 16, dk: 16, dv: 16, c: 8}
+suites:
+  fast: [{seed: 42}, {seed: 73}]
+  perf: [{seed: 42}]
+  regression:
+    - {id: s8c8, seed: 19, b: 1, h: 2, s: 8, dk: 16, dv: 16, c: 8, sha256: cd6e0b4ed970b19f9522f422378cce6ab1a57646fcc0e8592916ce078a13982e}
+    - {id: s24c8, seed: 31, b: 1, h: 1, s: 24, dk: 8, dv: 8, c: 8, sha256: cf27f331b8d748f49b1975308ddd4c50c2afc3004a5ce82596564d6daae1c6b0}
+  boundary:
+    axis: s
+    values: [8, 16, 24, 32, 40]
+    distributions: [random, zero, constant]
+    priority_order: [8, 24, 16, 32, 40]
+  holdout: {manifest: deltanet_bwd_private_v1}
+checks: [oracle, input_unchanged, bounds]
