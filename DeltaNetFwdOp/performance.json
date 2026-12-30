@@ -19,15 +19,15 @@
     "instructions": 1087571
   },
   "best": {
-    "run_id": "20261230T193412971740-12a47d69",
-    "roi_cycles": 2738427,
-    "instructions": 176446
+    "run_id": "20261230T195428783691-cbfb7795",
+    "roi_cycles": 2195533,
+    "instructions": 151529
   },
-  "speedup": 6.006745478334825,
-  "cycle_reduction": 0.8335204973130945,
+  "speedup": 7.492045895005905,
+  "cycle_reduction": 0.8665251102283575,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -77,6 +77,23 @@
         "run_id": "20261230T080450447775-2e97b54b",
         "cycles_delta": -3885512,
         "pct_change": -58.66
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T195428783691-cbfb7795",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T080450447775-2e97b54b",
+      "roi_cycles": 2195533,
+      "instructions": 151529,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] t3_final (sha a82e21923f74) = t2_k8t + SOUT: S[ci+1]=S[ci]+k^T v_new accumulated straight into the %out state slots (no staging buffer, no 1024-word copy, S[0] zeroed in place); + ZC: full-chunk q/k/v/beta pointers select the input tensors (chunk-level select, staging only for partial chunks). AWM/WUM ablated negative (not included). interpreter 12 cases + NaN-stack clean, 0 fsd/fld, shim 2195533\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T080450447775-2e97b54b",
+        "cycles_delta": -4428406,
+        "pct_change": -66.85
       },
       "decision_hint": "new_trial_best"
     }
