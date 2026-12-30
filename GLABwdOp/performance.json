@@ -22,15 +22,15 @@
     "instructions": 2571882
   },
   "best": {
-    "run_id": "20261230T113434324936-f947d09c",
-    "roi_cycles": 7546191,
-    "instructions": 469449
+    "run_id": "20261230T114705299655-b5926dfc",
+    "roi_cycles": 5806607,
+    "instructions": 389956
   },
-  "speedup": 2.964786075518099,
-  "cycle_reduction": 0.6627075362173478,
+  "speedup": 3.852997456173631,
+  "cycle_reduction": 0.7404618063275108,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 4,
+    "effective_evals_used": 5,
     "effective_evals_limit": 8,
     "syntax_retries_used": 4,
     "consecutive_syntax_failures": 0
@@ -97,6 +97,23 @@
         "run_id": "20261230T095109347474-94455d87",
         "cycles_delta": -2647395,
         "pct_change": -25.97
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T114705299655-b5926dfc",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T113434324936-f947d09c",
+      "roi_cycles": 5806607,
+      "instructions": 389956,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"v5_t2c (sha 574c62ad0560): from v4_t2b, the seven consumer GEMMs widened from 2x2 to 2x4 (8 acc, 6 loads, 8 fma per k: 1.0 -> 0.75 loads/MAC); A/dA stay 2x2 + 3-acc diagonal block; no select/scf.if in GEMM bodies. [committed_insts] 3-pt fit on gla_bwd (v1/v3/v4): 44.3 cyc/load vs 3.85 cyc/inst, so loads dominate; N%4==0 for every suite shape. [roi_cycles] 7546191 -> ~5806607 (shim -23.1% vs v4), inst 389956\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T113434324936-f947d09c",
+        "cycles_delta": -1739584,
+        "pct_change": -23.05
       },
       "decision_hint": "new_trial_best"
     }
