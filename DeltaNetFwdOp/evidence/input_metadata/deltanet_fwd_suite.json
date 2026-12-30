@@ -1,0 +1,181 @@
+{
+  "fingerprint": "dc3a0e38dfa52fec73be066a1c0e649548b5151e36634a72016e73b0f4d6dd28",
+  "source_ref": {
+    "source": "TileOPs",
+    "path": "TileOPs/tileops/ops/deltanet.py",
+    "symbol": "DeltaNetFwdOp",
+    "coverage": "TileOPs f34b03f4 tileops/manifest/linear_attention.yaml DeltaNetFwdOp (workloads: [], spec-only); shape scaled from the bench smoke tuple (B,H,S,DK,DV,C)=(2,4096,4,64,64,64) fp16 to the 128 MiB / 120 s AKO-Sim budget; inputs drawn float16 (q,k,v=randn*0.1, beta=rand*0.5), ABI f32"
+  },
+  "input": {
+    "adapter": "deltanet_fwd_v1",
+    "axes": [
+      "b",
+      "h",
+      "s",
+      "dk",
+      "dv",
+      "c"
+    ],
+    "origin": "synthetic",
+    "slice_policy": null,
+    "version": 1,
+    "conversion_version": 1
+  },
+  "excluded": [],
+  "cases": [
+    {
+      "id": "fast_0",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "b77e98fc9d61fbc4ff5168ad9bba5d9c1c8a2d8fe5cdd19aef56cf01173f6453"
+    },
+    {
+      "id": "fast_1",
+      "group": "fast",
+      "origin": "synthetic",
+      "seed": 73,
+      "input_sha256": "81096619e75a705e2999d44663820f6c836e60d1e66015c1604bdf2f2191d5ba"
+    },
+    {
+      "id": "perf_0",
+      "group": "perf",
+      "origin": "synthetic",
+      "seed": 42,
+      "input_sha256": "b77e98fc9d61fbc4ff5168ad9bba5d9c1c8a2d8fe5cdd19aef56cf01173f6453"
+    },
+    {
+      "id": "s8c8",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 11,
+      "input_sha256": "e119023da7057a142b1d2803548e9538ea0e6ac6e6fe04b5a7670d51538c88f0"
+    },
+    {
+      "id": "s32c16",
+      "group": "regression",
+      "origin": "synthetic",
+      "seed": 13,
+      "input_sha256": "4cbd34d2e109b3859c28a220b9cd0bcffd184a147360117147d1410cc5dab4cc"
+    },
+    {
+      "id": "s_8_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "f5a97851a524d0af760e47170c30e7aab0a85db9295d56479c561617f27c6b64"
+    },
+    {
+      "id": "s_8_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "1bf99bf6f2fbc98fac940eb6056b7674cd71b98fc06fc2f5548cf055ff80310c"
+    },
+    {
+      "id": "s_8_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "bad68c456fc43ef65b3df9681a6dd3c207715e2065ba32b11f8a9db93d4a5d01"
+    },
+    {
+      "id": "s_24_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "bcb772b909ec506452fdb030654da8e4fd632f673260130ad8444527a4451eba"
+    },
+    {
+      "id": "s_24_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "f13fc50fefdb972c3e28c36217f145e4942724bfdc06538d23b95b3262e1b3d6"
+    },
+    {
+      "id": "s_24_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "ddfdc0d7e5291f0e96de1bc600eb9f15880c56051d9e117815a682ca49fbdf4e"
+    },
+    {
+      "id": "s_16_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "ad8320a72986091c0681c4c7326466468b8d5a7653468a35883ef977b576a66f"
+    },
+    {
+      "id": "s_16_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "bab2534b9392425afa563f9ce499463e00b5db91d9912dee599f6f0a65fabb63"
+    },
+    {
+      "id": "s_16_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "1d9420137d17540fb90b621b28b8ac8a1cd8a0ae155cc43fa5ae044a53dbf3a6"
+    },
+    {
+      "id": "s_32_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "edc88e0244d1068383fb3835a5242d7ae85fad9caad3096cc94e6c44de468e05"
+    },
+    {
+      "id": "s_32_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "ea309938eae7411d9f3db0b5a0edd6e457a30a153edea2d7392ec8cf2e99e363"
+    },
+    {
+      "id": "s_32_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "f8ec196eec63cb967143131268a430d840758d30ec87cf7cc018cd7361b51c28"
+    },
+    {
+      "id": "s_48_random",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "56951e8cb82b804ae0dd6cdff99ae67b6e72ccda6ba73a7153f73b3022beac49"
+    },
+    {
+      "id": "s_48_zero",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "523fb6dd0ef4672f9bc4e5b84894fee376cec14c796a01045556a3d4bd040b03"
+    },
+    {
+      "id": "s_48_constant",
+      "group": "boundary",
+      "origin": "synthetic",
+      "seed": 113,
+      "input_sha256": "30a48acdbcdda9c74997a1e932d5d5f0784ac796fe972af3697da85e36e9007f"
+    },
+    {
+      "id": "holdout",
+      "group": "holdout",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "c3ef9ffb66ac25be95cf5b8f26827f762cb295963a080fb9a9129e7dfa72b50c"
+    },
+    {
+      "id": "release",
+      "group": "release",
+      "origin": "synthetic",
+      "seed": null,
+      "input_sha256": "550998c4353d068d966c6d2818a92ef4c238462abef7626de59f4b54d4d59ec8"
+    }
+  ]
+}
