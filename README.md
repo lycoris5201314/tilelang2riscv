@@ -18,7 +18,7 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | SSDChunkStateFwdOp | [SSDChunkStateFwdOp/](SSDChunkStateFwdOp/) | B1 S16 H4 P32 N32 Q16 | 14,844,499 | 928240 | 16.00× | T3′ AME 定点，+2³¹ 偏置行（单次 i32 matmul） |
 | FusedMoEExpertsNopadPersistent3WGFwdOp | [FusedMoEExpertsNopadPersistent3WGFwdOp/](FusedMoEExpertsNopadPersistent3WGFwdOp/) | T16 E8 K2 H64 F32 | 30,391,338 | 7094769 | 4.28× | T1/T2 标量寄存器分块 M=2×N=4 + fma |
 | GLAFwdOp | [GLAFwdOp/](GLAFwdOp/) | B1 T32 H1 K32 V32 chunk 16 | 129,729,678 | 3,490,760 | 37.16× | T3 AME hybrid + ka=ku·egl 复用 + A 项 4 路展开 + VCT/HT 截断打包 |
-| GatedDeltaNetFwdOp | [GatedDeltaNetFwdOp/](GatedDeltaNetFwdOp/) | B1 H1 S16 DK32 DV32 C16 | 57,132,269 | 4930352 | 11.59× | T1 标量寄存器分块 2×4 + fma |
+| GatedDeltaNetFwdOp | [GatedDeltaNetFwdOp/](GatedDeltaNetFwdOp/) | B1 H1 S16 DK32 DV32 C16 | 57,132,269 | 4367910 | 13.08× | T1 标量寄存器分块 2×4 + fma |
 | FusedMoeFwdCbFwdOp | [FusedMoeFwdCbFwdOp/](FusedMoeFwdCbFwdOp/) | T16 E8 K2 H64 F32 + cb | 28,861,257 | 6,605,200 | 4.37× | 标量寄存器分块 M=2×N=4 + running-ptr silu + fma |
 | MoeGroupedGemmNopad3WGFusedActFwdOp | [MoeGroupedGemmNopad3WGFusedActFwdOp/](MoeGroupedGemmNopad3WGFusedActFwdOp/) | T32 E8 K32 H64 | 18,116,678 | 4,399,169 | 4.12× | 标量寄存器分块 M=2×N=2 div-free + 软件流水 K 循环 |
 | FusedMoeFwdOp | [FusedMoeFwdOp/](FusedMoeFwdOp/) | T16 E8 K2 H64 F32 softmax | 30,646,583 | 6,569,633 | 4.66× | 标量寄存器分块 + running ptr |

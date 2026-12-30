@@ -19,15 +19,15 @@
     "instructions": 3710063
   },
   "best": {
-    "run_id": "20261230T095531330026-e4d57449",
-    "roi_cycles": 4930352,
-    "instructions": 350933
+    "run_id": "20261230T115250091662-19a42932",
+    "roi_cycles": 4367910,
+    "instructions": 313327
   },
-  "speedup": 11.587868168439089,
-  "cycle_reduction": 0.9137028497852938,
+  "speedup": 13.080001419443166,
+  "cycle_reduction": 0.9235474089082651,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 6,
+    "effective_evals_used": 7,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -128,6 +128,23 @@
         "run_id": "20261230T085837506053-9e97095a",
         "cycles_delta": -588943,
         "pct_change": -10.67
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T115250091662-19a42932",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T095531330026-e4d57449",
+      "roi_cycles": 4367910,
+      "instructions": 313327,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] v6_ghn + (q) o-path qc.h as 2x4 GEMM (2 o-rows share hb column loads, per-row *eg epilogue), (r) ksc^T.vn as 2x4 (2 k-rows share vn loads), (s) Gram K.K^T as 2x1 (row pair shares kc[gj] loads, 2.0->1.5 load/MAC), (t) attn qc.kc^T as 2x1 into atb then attn.vn reads atb. Shim perf 4,367,910 vs 4,930,352 (-11.40%), 10/10 pass max_abs<1.2e-7. sha ea4def863af124cd\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T095531330026-e4d57449",
+        "cycles_delta": -562442,
+        "pct_change": -11.41
       },
       "decision_hint": "new_trial_best"
     }
