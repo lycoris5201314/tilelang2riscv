@@ -22,15 +22,15 @@
     "instructions": 2030937
   },
   "best": {
-    "run_id": "20261230T015050319182-87bbffe4",
-    "roi_cycles": 2650205,
-    "instructions": 179783
+    "run_id": "20261230T085607517290-db55a1c8",
+    "roi_cycles": 2575207,
+    "instructions": 179753
   },
-  "speedup": 9.263670546240762,
-  "cycle_reduction": 0.892051428749719,
+  "speedup": 9.533457310422037,
+  "cycle_reduction": 0.8951062592049588,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -80,6 +80,23 @@
         "run_id": "20261230T012359780610-0ecff5f6",
         "cycles_delta": -469494,
         "pct_change": -15.05
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T085607517290-db55a1c8",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T015050319182-87bbffe4",
+      "roi_cycles": 2575207,
+      "instructions": 179753,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"v11 (sha d76a246647539ef5): ame_v10 + K loop x2: two k-tiles per turn, step-b mls reuse step-a !m as destination, carried as iter_args; odd-KTe tail via scf.if on carried !m; turns 1344->672; const block split (groups of 5). Shim [1,16,4,32,1,32,16]: 2,575,207 (-2.84% vs v10 2,650,205), max_abs 1.0997e-5 identical; 10 G=1 screens pass; G>1 fails identically on v10 (pre-existing, outside suite).\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T015050319182-87bbffe4",
+        "cycles_delta": -74998,
+        "pct_change": -2.83
       },
       "decision_hint": "new_trial_best"
     }

@@ -7,6 +7,7 @@
 // path. q != 16, p/n not multiple of 4, or h%g != 0 -> generic scalar loop. 4x4 tiles, 2 ACCs (P, E), 3 mls + 2 mmulacc per K step.
 // v10: the 3 typed !m of the K loop are carried as iter_args -> 0 msettyp in the K loop (3 per tile before it);
 //      the carried-out !m are reused as the 2 mmov.m.a destinations of the epilogue. Includes the v9b NC>1 cb/C offset fix.
+// v11: K loop unrolled x2 (two k-tiles per turn): step-b mls reuse step-a !m, results carried to the next turn.
 !m = !llvm.target<"riscv.ztt.matrix", i32, 4, 4>
 !acc = !llvm.target<"riscv.ztt.acc", i32, 4, 4>
 module {
@@ -16,31 +17,37 @@ module {
     %f_ln2 = arith.constant 0.6931471805599453 : f32
     %f_c2 = arith.constant 0.5 : f32
     %f_c3 = arith.constant 0.16666667163372040 : f32
+    %sep0 = arith.addf %f_c3, %f_c3 : f32
     %f_c4 = arith.constant 0.04166666790843010 : f32
     %f_c5 = arith.constant 0.00833333109323978 : f32
     %f_c6 = arith.constant 0.001388883811848116 : f32
     %f_c7 = arith.constant 0.000198409589531630 : f32
     %f_c8 = arith.constant 0.00002480158730158730 : f32
+    %sep1 = arith.addf %f_c8, %f_c8 : f32
     %f_one = arith.constant 1.0 : f32
     %f_zero = arith.constant 0.0 : f32
     %f_k16 = arith.constant 65536.0 : f32
     %f_thresh = arith.constant 2.0 : f32
     %f_neg32 = arith.constant 2.3283064365386963e-10 : f32
+    %sep2 = arith.addf %f_neg32, %f_neg32 : f32
     %c_m126 = arith.constant -126 : i32
     %c_c127 = arith.constant 127 : i32
     %c_c23 = arith.constant 23 : i32
     %c_zero = arith.constant 0 : i32
     %c_absmask = arith.constant 2147483647 : i32
+    %sep3 = arith.addi %c_absmask, %c_absmask : i32
     %c_half_u = arith.constant 8388608 : i32
     %c_sh8 = arith.constant 8 : i32
     %c_sh24 = arith.constant 24 : i32
     %c_128 = arith.constant 128 : i32
     %i_zero = arith.constant 0 : i64
+    %sep4 = arith.addi %i_zero, %i_zero : i64
     %i_one = arith.constant 1 : i64
     %i_two = arith.constant 2 : i64
     %i_three = arith.constant 3 : i64
     %i_four = arith.constant 4 : i64
     %i_sixteen = arith.constant 16 : i64
+    %sep5 = arith.addi %i_sixteen, %i_sixteen : i64
     %i_64 = arith.constant 64 : i64
     %dtype = arith.constant 1073741856 : i64
     %ok = arith.constant 0 : i32
@@ -120,11 +127,13 @@ module {
               %i_bo3 = arith.constant 3 : i64
               %i_bo4 = arith.constant 4 : i64
               %i_bo5 = arith.constant 5 : i64
+    %sep6 = arith.addi %i_bo5, %i_bo5 : i64
               %i_bo6 = arith.constant 6 : i64
               %i_bo7 = arith.constant 7 : i64
               %i_bo8 = arith.constant 8 : i64
               %i_bo9 = arith.constant 9 : i64
               %i_bo10 = arith.constant 10 : i64
+    %sep7 = arith.addi %i_bo10, %i_bo10 : i64
               %i_bo11 = arith.constant 11 : i64
               %i_bo12 = arith.constant 12 : i64
               %i_bo13 = arith.constant 13 : i64
@@ -1241,19 +1250,43 @@ module {
                     %im1 = ame.msettyp %sd, %dtype : (!m, i64) -> !m
                     %im2 = ame.msettyp %sd, %dtype : (!m, i64) -> !m
                     %im3 = ame.msettyp %sd, %dtype : (!m, i64) -> !m
-                    %acc:8 = scf.for %kt3 = %i_zero to %KTe step %i_one iter_args(%a1 = %z1, %a2 = %z2, %pa = %pA0, %pas = %pAs0, %pb = %pB0, %ma = %im1, %mas = %im2, %mb = %im3) -> (!acc, !acc, !llvm.ptr, !llvm.ptr, !llvm.ptr, !m, !m, !m) : i64 {
+                    %KTpair = arith.divsi %KTe, %i_two : i64
+                    %KTodd = arith.remsi %KTe, %i_two : i64
+                    %acc:8 = scf.for %kt3 = %i_zero to %KTpair step %i_one iter_args(%a1 = %z1, %a2 = %z2, %pa = %pA0, %pas = %pAs0, %pb = %pB0, %ma = %im1, %mas = %im2, %mb = %im3) -> (!acc, !acc, !llvm.ptr, !llvm.ptr, !llvm.ptr, !m, !m, !m) : i64 {
                       %A1 = ame.mls.rm %ma, %pa : (!m, !llvm.ptr) -> !m
                       %A1s = ame.mls.rm %mas, %pas : (!m, !llvm.ptr) -> !m
                       %B1 = ame.mls.rm %mb, %pb : (!m, !llvm.ptr) -> !m
                       %n1 = ame.mmulacc.2d %a1, %A1, %B1 : (!acc, !m, !m) -> !acc
                       %n2 = ame.mmulacc.2d %a2, %A1s, %B1 : (!acc, !m, !m) -> !acc
-                      %pa2 = llvm.getelementptr %pa[%astr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                      %pas2 = llvm.getelementptr %pas[%astr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                      %pb2 = llvm.getelementptr %pb[%bstr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
-                      scf.yield %n1, %n2, %pa2, %pas2, %pb2, %A1, %A1s, %B1 : !acc, !acc, !llvm.ptr, !llvm.ptr, !llvm.ptr, !m, !m, !m
+                      %pa1 = llvm.getelementptr %pa[%astr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %pas1 = llvm.getelementptr %pas[%astr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %pb1 = llvm.getelementptr %pb[%bstr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %A2 = ame.mls.rm %A1, %pa1 : (!m, !llvm.ptr) -> !m
+                      %A2s = ame.mls.rm %A1s, %pas1 : (!m, !llvm.ptr) -> !m
+                      %B2 = ame.mls.rm %B1, %pb1 : (!m, !llvm.ptr) -> !m
+                      %s1 = ame.mmulacc.2d %n1, %A2, %B2 : (!acc, !m, !m) -> !acc
+                      %s2 = ame.mmulacc.2d %n2, %A2s, %B2 : (!acc, !m, !m) -> !acc
+                      %pa2 = llvm.getelementptr %pa1[%astr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %pas2 = llvm.getelementptr %pas1[%astr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %pb2 = llvm.getelementptr %pb1[%bstr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      scf.yield %s1, %s2, %pa2, %pas2, %pb2, %A2, %A2s, %B2 : !acc, !acc, !llvm.ptr, !llvm.ptr, !llvm.ptr, !m, !m, !m
                     }
-                    %mv1 = ame.mmov.m.a %acc#5, %acc#0 : (!m, !acc) -> !m
-                    %mv2 = ame.mmov.m.a %acc#6, %acc#1 : (!m, !acc) -> !m
+                    %ktodd_c = arith.cmpi eq, %KTodd, %i_one : i64
+                    %rp2:8 = scf.if %ktodd_c -> (!acc, !acc, !llvm.ptr, !llvm.ptr, !llvm.ptr, !m, !m, !m) {
+                      %A1t = ame.mls.rm %acc#5, %acc#2 : (!m, !llvm.ptr) -> !m
+                      %A1st = ame.mls.rm %acc#6, %acc#3 : (!m, !llvm.ptr) -> !m
+                      %B1t = ame.mls.rm %acc#7, %acc#4 : (!m, !llvm.ptr) -> !m
+                      %n1t = ame.mmulacc.2d %acc#0, %A1t, %B1t : (!acc, !m, !m) -> !acc
+                      %n2t = ame.mmulacc.2d %acc#1, %A1st, %B1t : (!acc, !m, !m) -> !acc
+                      %pa2t = llvm.getelementptr %acc#2[%astr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %pas2t = llvm.getelementptr %acc#3[%astr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      %pb2t = llvm.getelementptr %acc#4[%bstr] : (!llvm.ptr, i64) -> !llvm.ptr, i32
+                      scf.yield %n1t, %n2t, %pa2t, %pas2t, %pb2t, %A1t, %A1st, %B1t : !acc, !acc, !llvm.ptr, !llvm.ptr, !llvm.ptr, !m, !m, !m
+                    } else {
+                      scf.yield %acc#0, %acc#1, %acc#2, %acc#3, %acc#4, %acc#5, %acc#6, %acc#7 : !acc, !acc, !llvm.ptr, !llvm.ptr, !llvm.ptr, !m, !m, !m
+                    }
+                    %mv1 = ame.mmov.m.a %rp2#5, %rp2#0 : (!m, !acc) -> !m
+                    %mv2 = ame.mmov.m.a %rp2#6, %rp2#1 : (!m, !acc) -> !m
                     %s10 = llvm.getelementptr %S1[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
                     %s20 = llvm.getelementptr %S2[%i_zero] : (!llvm.ptr, i64) -> !llvm.ptr, i32
                     ame.mss.rm %mv1, %s10 : (!m, !llvm.ptr) -> ()
