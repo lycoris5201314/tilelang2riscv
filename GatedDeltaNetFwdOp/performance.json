@@ -19,15 +19,15 @@
     "instructions": 3710063
   },
   "best": {
-    "run_id": "20261230T085837506053-9e97095a",
-    "roi_cycles": 5519295,
-    "instructions": 394972
+    "run_id": "20261230T095531330026-e4d57449",
+    "roi_cycles": 4930352,
+    "instructions": 350933
   },
-  "speedup": 10.351370781956753,
-  "cycle_reduction": 0.9033944372137575,
+  "speedup": 11.587868168439089,
+  "cycle_reduction": 0.9137028497852938,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 5,
+    "effective_evals_used": 6,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -111,6 +111,23 @@
         "run_id": "20261229T165844905690-dc278a16",
         "cycles_delta": -1646130,
         "pct_change": -22.97
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T095531330026-e4d57449",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T085837506053-9e97095a",
+      "roi_cycles": 4930352,
+      "instructions": 350933,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] v4_tri + epilogue folds (vn=u-wsc.h, h=h*egl+ksc^T.vn into gemm stores) + multiplicative gate exp(a-b)=eg[a]/eg[b] (305->17 exp/chunk, fdiv at use) + A+=P@A in place with REVERSE row pairs + j-col bounds P@A j<i+1, P@P j<i + N-unroll x2 on the triangular gemms. Shim perf 4,930,352 vs 5,519,295 (-10.66%), 10/10 pass max_abs<1.2e-7. sha 2588724833d9699a\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T085837506053-9e97095a",
+        "cycles_delta": -588943,
+        "pct_change": -10.67
       },
       "decision_hint": "new_trial_best"
     }
