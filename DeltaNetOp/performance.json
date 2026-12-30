@@ -19,15 +19,15 @@
     "instructions": 842611
   },
   "best": {
-    "run_id": "20261230T075850797223-06b46253",
-    "roi_cycles": 3430304,
-    "instructions": 232397
+    "run_id": "20261230T112424428705-ef679c15",
+    "roi_cycles": 3153011,
+    "instructions": 210672
   },
-  "speedup": 3.496844303012211,
-  "cycle_reduction": 0.7140278738923,
+  "speedup": 3.804375880705776,
+  "cycle_reduction": 0.7371447955309602,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -77,6 +77,23 @@
         "run_id": "20261230T022934058286-8ba27e8a",
         "cycles_delta": -1293880,
         "pct_change": -27.39
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T112424428705-ef679c15",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T075850797223-06b46253",
+      "roi_cycles": 3153011,
+      "instructions": 210672,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v3 232,397 inst: all GEMMs scan full (i,j,k). P strict-lower, Ainv/attn/dattn lower, dP strict-lower -> pure loop bounds, no select: k upper bound per row pair for A-row GEMMs, k lower bound k>=i for A^T-row GEMMs, column bound for triangular outputs; Neumann accumulate/copy lower-triangle only. Also fixes padding-row output writes (S%8!=0). MACs/chunk 40960->28684. Shim perf 3,153,011 cyc / 210,672 inst (-8.1%/-9.3% vs v3); 7 shim cases incl. padding+constant/zero passed.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T075850797223-06b46253",
+        "cycles_delta": -277293,
+        "pct_change": -8.08
       },
       "decision_hint": "new_trial_best"
     }
