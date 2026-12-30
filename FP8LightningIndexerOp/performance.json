@@ -22,15 +22,15 @@
     "instructions": 789269
   },
   "best": {
-    "run_id": "20261230T175916348839-b49aee5e",
-    "roi_cycles": 437947,
-    "instructions": 61825
+    "run_id": "20261230T190253875053-2f3f28c1",
+    "roi_cycles": 376011,
+    "instructions": 60137
   },
-  "speedup": 20.725779603468,
-  "cycle_reduction": 0.9517509102609258,
+  "speedup": 24.13970070024547,
+  "cycle_reduction": 0.9585744656730631,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 5,
+    "effective_evals_used": 6,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -116,6 +116,40 @@
         "pct_change": -19.46
       },
       "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T190253875053-2f3f28c1",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T175916348839-b49aee5e",
+      "roi_cycles": 376011,
+      "instructions": 60137,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] v6a on v5b: pass 2 rewritten for kv_group==1 as a single n loop over [ks,ke) with pointer iter_args (was b>q>n>g>h>d, 5 nested); g loop gone (trip 1); hpg==2 tested at runtime and the two heads unrolled as straight-line dots sharing the k8 row (generic h loop otherwise); D%4!=0 and kv_group!=1 fall back. Shim perf 376,011 (-14.2%), ifetch ~-10%, memref 7,075->5,726. Side-by-side 32 runs (g2,s8d16,L7,L15,L2,L1,D16,D6,D4,seed73,S2,zero,const,h4,b2) all max_abs 0.0.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T175916348839-b49aee5e",
+        "cycles_delta": -61936,
+        "pct_change": -14.14
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T190352604399-dfe86998",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T175916348839-b49aee5e",
+      "roi_cycles": 376011,
+      "instructions": 60137,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] v6a on v5b: pass 2 rewritten for kv_group==1 as a single n loop over [ks,ke) with pointer iter_args (was b>q>n>g>h>d, 5 nested); g loop gone (trip 1); hpg==2 tested at runtime and the two heads unrolled as straight-line dots sharing the k8 row (generic h loop otherwise); D%4!=0 and kv_group!=1 fall back. Shim perf 376,011 (-14.2%), ifetch ~-10%, memref 7,075->5,726. Side-by-side 32 runs (g2,s8d16,L7,L15,L2,L1,D16,D6,D4,seed73,S2,zero,const,h4,b2) all max_abs 0.0.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T175916348839-b49aee5e",
+        "cycles_delta": -61936,
+        "pct_change": -14.14
+      },
+      "decision_hint": "within_noise_floor"
     }
   ],
   "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
