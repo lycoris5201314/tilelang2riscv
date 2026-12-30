@@ -19,15 +19,15 @@
     "instructions": 3710063
   },
   "best": {
-    "run_id": "20261229T165844905690-dc278a16",
-    "roi_cycles": 7165425,
-    "instructions": 505404
+    "run_id": "20261230T085837506053-9e97095a",
+    "roi_cycles": 5519295,
+    "instructions": 394972
   },
-  "speedup": 7.973325936702987,
-  "cycle_reduction": 0.8745818234525221,
+  "speedup": 10.351370781956753,
+  "cycle_reduction": 0.9033944372137575,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 4,
+    "effective_evals_used": 5,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -94,6 +94,23 @@
         "run_id": "20261229T165209426397-e9027a8d",
         "cycles_delta": -1016947,
         "pct_change": -12.43
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T085837506053-9e97095a",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T165844905690-dc278a16",
+      "roi_cycles": 5519295,
+      "instructions": 394972,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] v3 scalar + triangular k-bounds on the Neumann and A@x GEMMs (pure loop bounds, no select, no new loops): P@A k in [j,i+1), P@P k in [j+1,i+1), A@kb/A@vb k in [0,i+2). P and A upper triangles written 0.0 explicitly. Neumann 49k->26k MAC, w/u 16k->9k MAC (~23% of 131k MAC). Consts split to runs<=6. Shim perf 5,519,295 vs v3 7,165,425 (-22.96%), f32 max_abs 5.6e-9, 10/10 shim incl. b8/b24 padding x random/constant/zero. sha 8a4d0225a66de698.\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T165844905690-dc278a16",
+        "cycles_delta": -1646130,
+        "pct_change": -22.97
       },
       "decision_hint": "new_trial_best"
     }
