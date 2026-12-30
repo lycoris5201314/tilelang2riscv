@@ -21,15 +21,15 @@
     "instructions": 812971
   },
   "best": {
-    "run_id": "20261230T020939834424-c45303ec",
-    "roi_cycles": 12486216,
-    "instructions": 812971
+    "run_id": "20261230T113332940161-b6993f77",
+    "roi_cycles": 1812974,
+    "instructions": 137277
   },
-  "speedup": 1.0,
-  "cycle_reduction": 0.0,
+  "speedup": 6.8871456512889875,
+  "cycle_reduction": 0.8548019672252987,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 1,
+    "effective_evals_used": 2,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -47,6 +47,23 @@
       "hypothesis": "\"baseline: direct-translation scalar closed-form chunkwise backward (gen_gdn.py v0, after 4 kernel bug fixes: per-(b,h) dh reset, chunk-index vs token-offset, 2nd A^-T in dA, dh+=dh_prev*E)\"",
       "vs_direct_parent": null,
       "decision_hint": null
+    },
+    {
+      "run_id": "20261230T113332940161-b6993f77",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T020939834424-c45303ec",
+      "roi_cycles": 1812974,
+      "instructions": 137277,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] T2c runtime specialisation (c8&&dk16&&dv16&&S%8==0&&S<=512): compile-time GEMMs, 2 A rows share B loads, K in passes of 8; triangular masks only as per-row N/K loop bounds (0 select in GEMM bodies); inputs in place, 0 staging copies (dh/dh_prev swapped iter_args); A^-1 by forward substitution; gate identities eg=e*E, es=E/e, gamma=e_i/e_j; llvm.intr.fma. [committed_insts] perf 1.16M -> ~137K (-88%); [MemRead] chunk+state copies removed (~1.4K loads/chunk). Expect 12.49M -> ~2.0M.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T020939834424-c45303ec",
+        "cycles_delta": -10673242,
+        "pct_change": -85.48
+      },
+      "decision_hint": "new_trial_best"
     }
   ],
   "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
