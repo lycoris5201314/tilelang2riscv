@@ -19,15 +19,15 @@
     "instructions": 702648
   },
   "best": {
-    "run_id": "20261230T082652105775-68954242",
-    "roi_cycles": 2701690,
-    "instructions": 187956
+    "run_id": "20261230T183859852906-df3259d1",
+    "roi_cycles": 2378990,
+    "instructions": 173816
   },
-  "speedup": 3.809999666875178,
-  "cycle_reduction": 0.7375327854503033,
+  "speedup": 4.326810116898348,
+  "cycle_reduction": 0.7688828552714846,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 2,
+    "effective_evals_used": 3,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -60,6 +60,23 @@
         "run_id": "20261230T013438260704-483f91cc",
         "cycles_delta": -7591748,
         "pct_change": -73.75
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T183859852906-df3259d1",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T082652105775-68954242",
+      "roi_cycles": 2378990,
+      "instructions": 173816,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] parent 188K inst is ifetch-bound (cycles ~ 33 x (ifetch+loads+stores)). load_chunk zero-fills 904+384 elements per chunk before overwriting every row when n==8: ~2.5K pure stores/chunk = DRAM round trips. ZL (gla_bwd recipe): zero-fill inside a per-chunk scf.if(n<8); all suite shapes have S%8==0 so it never runs, partial chunks still get it. Branch per chunk, not in hot loops; code +39 lines. Shim perf 2,701,690->2,378,990 (-11.9%), inst ->173,816; s8c8/s24c8/const40 bad=0.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T082652105775-68954242",
+        "cycles_delta": -322700,
+        "pct_change": -11.94
       },
       "decision_hint": "new_trial_best"
     }
