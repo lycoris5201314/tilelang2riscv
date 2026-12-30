@@ -22,15 +22,15 @@
     "instructions": 798326
   },
   "best": {
-    "run_id": "20261230T175523154479-c5f24ac5",
-    "roi_cycles": 841860,
-    "instructions": 65137
+    "run_id": "20261230T195459085608-199793a1",
+    "roi_cycles": 765544,
+    "instructions": 60294
   },
-  "speedup": 17.632978167391254,
-  "cycle_reduction": 0.943288082676283,
+  "speedup": 19.390784853646558,
+  "cycle_reduction": 0.9484291116864234,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 4,
+    "effective_evals_used": 5,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -97,6 +97,23 @@
         "run_id": "20261230T014741852100-a1717849",
         "cycles_delta": -86380,
         "pct_change": -9.31
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T195459085608-199793a1",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T175523154479-c5f24ac5",
+      "roi_cycles": 765544,
+      "instructions": 60294,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] ssd_chunk_state v10_sf64 (sha 4e2c7659): (1) 2^31 bias row removed: AC*BC added by 4 mmulacc and subtracted by 64 subi per block cancel exactly mod 2^32, so dropping both is bit-identical (bound |out|<0.25 keeps 4x margin); (2) S pairs in the epilogue read as f64+bitcast: LLVM split the i64 load into 2 lw + slli/or. shim 841860->765544 (-9.1%); dcache rd 8583->5953, inst 65139->60296. 26-shape screen PASS, bit-identical to accepted per shape.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T175523154479-c5f24ac5",
+        "cycles_delta": -76316,
+        "pct_change": -9.07
       },
       "decision_hint": "new_trial_best"
     }
