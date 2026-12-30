@@ -12,7 +12,7 @@ TileOps 的 21 个 syc 算子在 AME Dialect 层（Buddy MLIR Ztt v0.6 `ame.*`�
 | 算子 | 目录 | 形状 | 基线 cycles | 最佳 cycles | 加速 | 策略 |
 |---|---|---|---:|---:|---:|---|
 | Conv1dFwdOp | [Conv1dFwdOp/](Conv1dFwdOp/) | [1,8,192,64,3] | 61,557,735 | 6,728,957 | 9.15× | AME 精确模定点 + XP 零填充 im2col + 全展开 fmadd epilogue + co-tile 配对 + `!m` 作 iter_args 跨拍复用（K 循环内 0 msettyp） + epilogue mmov.m.a 复用循环的 !m |
-| Conv2dBiasFwdOp | [Conv2dBiasFwdOp/](Conv2dBiasFwdOp/) | x[1,8,12,12] w[16,8,3,3] p1 | 50,425,786 | 2,580,941 | 19.54× | K 循环 ×2 展开 |
+| Conv2dBiasFwdOp | [Conv2dBiasFwdOp/](Conv2dBiasFwdOp/) | x[1,8,12,12] w[16,8,3,3] p1 | 50,425,786 | 2,580,941 | 19.54× | AME 定点 shared-B + co-tile 配对（4 ACC）+ 线性 im2col + epilogue 瘦身 + `!m` 作 iter_args 跨拍复用（K 循环内 0 msettyp）+ K 循环 ×2 展开 |
 | Conv3dFwdOp | [Conv3dFwdOp/](Conv3dFwdOp/) | x[1,3,4,6,6] w[16,3,3,3,3] p1 | 62,573,900 | 5,690,900 | 11.00× | conv3d 作 GEMM K=81，AME 精确定点 + K 步展开 ×2 |
 | Conv3dBiasFwdOp | [Conv3dBiasFwdOp/](Conv3dBiasFwdOp/) | 同上 + bias | 63,458,229 | 8,031,291 | 7.90× | AME 定点 + 零填充 X′ + 融合 K 偏移表 + K 步展开 ×2 |
 | SSDChunkStateFwdOp | [SSDChunkStateFwdOp/](SSDChunkStateFwdOp/) | B1 S16 H4 P32 N32 Q16 | 14,844,499 | 1,048,683 | 14.16× | T3′ AME 定点，+2³¹ 偏置行（单次 i32 matmul） |
