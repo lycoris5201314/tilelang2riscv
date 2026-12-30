@@ -30,15 +30,15 @@
     "instructions": 4324173
   },
   "best": {
-    "run_id": "20261230T011945154997-484baad3",
-    "roi_cycles": 6740717,
-    "instructions": 331332
+    "run_id": "20261230T013412173186-a2ab5587",
+    "roi_cycles": 6408991,
+    "instructions": 316646
   },
-  "speedup": 9.414166030112227,
-  "cycle_reduction": 0.8937771017845455,
+  "speedup": 9.901438307527659,
+  "cycle_reduction": 0.899004571968121,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 4,
+    "effective_evals_used": 5,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -107,6 +107,40 @@
         "pct_change": -16.07
       },
       "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T013412173186-a2ab5587",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T011945154997-484baad3",
+      "roi_cycles": 6408991,
+      "instructions": 316646,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v7_ame = v5 + K loop unrolled x4 (4 K-steps per turn, 7,680 -> 3,840 turns; running +64 offset in iter_args; the 3 typed !m reused step to step, still 0 msettyp in the loop) + fully unrolled 4x4 epilogue with running pointers and fma (no loop mechanism). Attribution (shim): K loop 2.97M cyc (45%, ifetch bound), epilogue 0.24M. shim perf passed: 6,408,991 cyc / 316,646 insts (-4.9% vs best 6,740,717). Expect roi_cycles 6.74M -> ~6.4M.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T011945154997-484baad3",
+        "cycles_delta": -331726,
+        "pct_change": -4.92
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T013500873131-7bba1bda",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T011945154997-484baad3",
+      "roi_cycles": 6408991,
+      "instructions": 316646,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] v7_ame = v5 + K loop unrolled x4 (4 K-steps per turn, 7,680 -> 3,840 turns; running +64 offset in iter_args; the 3 typed !m reused step to step, still 0 msettyp in the loop) + fully unrolled 4x4 epilogue with running pointers and fma (no loop mechanism). Attribution (shim): K loop 2.97M cyc (45%, ifetch bound), epilogue 0.24M. shim perf passed: 6,408,991 cyc / 316,646 insts (-4.9% vs best 6,740,717). Expect roi_cycles 6.74M -> ~6.4M.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T011945154997-484baad3",
+        "cycles_delta": -331726,
+        "pct_change": -4.92
+      },
+      "decision_hint": "within_noise_floor"
     }
   ],
   "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
