@@ -22,15 +22,15 @@
     "instructions": 2571882
   },
   "best": {
-    "run_id": "20261230T095109347474-94455d87",
-    "roi_cycles": 10193586,
-    "instructions": 636574
+    "run_id": "20261230T113434324936-f947d09c",
+    "roi_cycles": 7546191,
+    "instructions": 469449
   },
-  "speedup": 2.1947960217336666,
-  "cycle_reduction": 0.5443767939719057,
+  "speedup": 2.964786075518099,
+  "cycle_reduction": 0.6627075362173478,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 4,
     "consecutive_syntax_failures": 0
@@ -80,6 +80,23 @@
         "run_id": "20261230T081204136093-32ed8d25",
         "cycles_delta": -6776980,
         "pct_change": -39.93
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T113434324936-f947d09c",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T095109347474-94455d87",
+      "roi_cycles": 7546191,
+      "instructions": 469449,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"v4_t2b (sha 5fc9cb116ea0): from v3_t2, 2x2 register blocking in all 9 GEMMs. [committed_insts] target has no d-cache (ROI 16.8 CPI, idleCycles 84%), so cycles track load count: v3 did 3 loads/2 MAC (A/dA 2/MAC), v4 does 4 loads/4 fma per k (1.0/MAC); tril via block bounds (j<=i step 2) + one 3-acc diagonal block, (i,i+1) of A/dA stored 0 so dq_in/dk_in/dv_in use uniform block bounds (extra term x0); no select/scf.if in GEMM bodies. [roi_cycles] 10193586 -> ~7546191 (shim -26.0% vs v3), inst 469449\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T095109347474-94455d87",
+        "cycles_delta": -2647395,
+        "pct_change": -25.97
       },
       "decision_hint": "new_trial_best"
     }
