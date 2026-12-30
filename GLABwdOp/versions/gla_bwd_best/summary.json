@@ -1,5 +1,5 @@
 {
-  "run_id": "20261230T173647495986-1478222b",
+  "run_id": "20261230T180900218998-37a1bbe3",
   "contract": {
     "operator": "tileops.ops.gla.GLABwdOp",
     "contract": "gla_bwd_v1",
@@ -89,12 +89,12 @@
     "pass": true
   },
   "performance": {
-    "roi_cycles": 5384678,
-    "instructions": 342383,
+    "roi_cycles": 4761918,
+    "instructions": 337104,
     "utilization": {
-      "effective_compute_util": 0.020157937020560932,
-      "mem_bw_util": 0.055043681349191166,
-      "roofline_efficiency": 0.020157937020560932,
+      "effective_compute_util": 0.022794176632188964,
+      "mem_bw_util": 0.05706097574548743,
+      "roofline_efficiency": 0.022794176632188964,
       "bound_type": "ifetch_and_latency_bound",
       "unit_active_ratio": {
         "transfer": null,
@@ -113,10 +113,10 @@
         "unit_active_ratio.vector"
       ],
       "roofline_basis": "theoretical_data_only",
-      "bottleneck_hint": "IFetch 87.9% of DRAM, BW 5.5%. Check dynamic instructions, code size and stack reloads."
+      "bottleneck_hint": "IFetch 85.7% of DRAM, BW 5.7%. Check dynamic instructions, code size and stack reloads."
     },
-    "speedup_vs_baseline": 4.154908055783466,
-    "wall_seconds": 5.2324
+    "speedup_vs_baseline": 4.698283758771151,
+    "wall_seconds": 5.1774
   },
   "functional_path": "atomic",
   "profile_capabilities": [
@@ -126,15 +126,15 @@
     "get_pipeline_window",
     "diff_runs"
   ],
-  "parent_run_id": "20261230T114705299655-b5926dfc",
+  "parent_run_id": "20261230T173647495986-1478222b",
   "asm_summary": {
-    "static_insts": 2248,
-    "code_size_bytes": 7734,
-    "stack_frame_bytes": 1376,
-    "spills": 285,
-    "reloads": 350,
-    "MemRead": 545,
-    "MemWrite": 371
+    "static_insts": 2669,
+    "code_size_bytes": 9482,
+    "stack_frame_bytes": 1344,
+    "spills": 275,
+    "reloads": 349,
+    "MemRead": 691,
+    "MemWrite": 417
   },
   "symbol_addr": {
     "ame_gla_bwd": 2147486720
@@ -142,102 +142,102 @@
   "symbol_addr_mod_64": {
     "ame_gla_bwd": 0
   },
-  "normalized_asm_hash": "77166d9148bc43c95c2c4de9aaac555dc75b9845650fcce6cc4bea017ed08e64",
+  "normalized_asm_hash": "11437005a8928a2e9353546780252f84e156c9464df1c536f66fe5daab3b36f5",
   "inst_counts": {
-    "IntAlu": 102829,
-    "IntMult": 1215,
+    "IntAlu": 83442,
+    "IntMult": 703,
     "IntDiv": 1,
-    "MemRead": 7236,
-    "MemWrite": 743,
-    "committed_branches": 15886,
-    "mispredicted_branches": 689,
+    "MemRead": 7364,
+    "MemWrite": 589,
+    "committed_branches": 12638,
+    "mispredicted_branches": 599,
     "AME": 0,
-    "committed_insts": 342383,
-    "op_class_total": 342385,
+    "committed_insts": 337104,
+    "op_class_total": 337106,
     "delta": {
       "AME": 0,
-      "IntAlu": -38356,
+      "IntAlu": -19387,
       "IntDiv": 0,
-      "IntMult": 1,
-      "MemRead": 4517,
-      "MemWrite": 495,
-      "committed_branches": -10220,
-      "committed_insts": -47573,
-      "mispredicted_branches": -252,
-      "op_class_total": -47573
+      "IntMult": -512,
+      "MemRead": 128,
+      "MemWrite": -154,
+      "committed_branches": -3248,
+      "committed_insts": -5279,
+      "mispredicted_branches": -90,
+      "op_class_total": -5279
     }
   },
   "traffic_breakdown": {
-    "ifetch_bytes": 3335808,
-    "data_read_bytes": 399760,
-    "data_write_bytes": 58256,
-    "data_bytes": 458016,
-    "total_dram_bytes": 3793824,
-    "ifetch_share": 0.879273260963081
+    "ifetch_bytes": 2982208,
+    "data_read_bytes": 422084,
+    "data_write_bytes": 73720,
+    "data_bytes": 495804,
+    "total_dram_bytes": 3478012,
+    "ifetch_share": 0.857446150272052
   },
   "vs_parent": {
-    "parent_run_id": "20261230T114705299655-b5926dfc",
-    "cycles_delta": -421929,
-    "pct_change": -7.266,
-    "ifetch_bytes_delta": -1262976,
+    "parent_run_id": "20261230T173647495986-1478222b",
+    "cycles_delta": -622760,
+    "pct_change": -11.565,
+    "ifetch_bytes_delta": -353600,
     "inst_counts_delta": {
-      "committed": -47573,
-      "MemRead": 4517,
-      "IntAlu": -38356
+      "committed": -5279,
+      "MemRead": 128,
+      "IntAlu": -19387
     },
     "asm_changed": true,
-    "code_size_bytes_delta": 740,
-    "stack_reload_delta": 89
+    "code_size_bytes_delta": 1748,
+    "stack_reload_delta": -1
   },
   "vs_best": {
-    "run_id": "20261230T114705299655-b5926dfc",
-    "cycles_delta": -421929,
-    "pct_change": -7.266
+    "run_id": "20261230T173647495986-1478222b",
+    "cycles_delta": -622760,
+    "pct_change": -11.565
   },
   "decision_hint": "new_trial_best",
   "suggestion": "Verify across shapes before adoption.",
   "vs_direct_parent": {
-    "run_id": "20261230T114705299655-b5926dfc",
-    "cycles_delta": -421929,
-    "pct_change": -7.27
+    "run_id": "20261230T173647495986-1478222b",
+    "cycles_delta": -622760,
+    "pct_change": -11.57
   },
   "vs_initial_baseline": {
     "run_id": "20261230T080931127520-6117baee",
-    "cycles_delta": -16988164,
-    "pct_change": -75.93
+    "cycles_delta": -17610924,
+    "pct_change": -78.72
   },
   "causal_counters": {
     "roi_cycles": {
-      "current": 5384678,
-      "delta": -421929
+      "current": 4761918,
+      "delta": -622760
     },
     "dyn_loads": {
-      "current": 7236,
-      "delta": 4517
+      "current": 7364,
+      "delta": 128
     },
     "dyn_stores": {
-      "current": 743,
-      "delta": 495
+      "current": 589,
+      "delta": -154
     },
     "data_write_bytes": {
-      "current": 58256,
-      "delta": 4000
+      "current": 73720,
+      "delta": 15464
     },
     "int_alu_insts": {
-      "current": 102829,
-      "delta": -38356
+      "current": 83442,
+      "delta": -19387
     },
     "committed_branches": {
-      "current": 15886,
-      "delta": -10220
+      "current": 12638,
+      "delta": -3248
     },
     "mispredicted_branches": {
-      "current": 689,
-      "delta": -252
+      "current": 599,
+      "delta": -90
     },
     "fetch_bytes": {
-      "current": 3335808,
-      "delta": -1262976
+      "current": 2982208,
+      "delta": -353600
     },
     "ame_insts": {
       "current": 0,
@@ -250,7 +250,7 @@
   },
   "attempt_kind": "effective_perf_eval",
   "budget_status": {
-    "effective_evals_used": 6,
+    "effective_evals_used": 7,
     "effective_evals_limit": 8,
     "syntax_retries_used": 4,
     "consecutive_syntax_failures": 0
