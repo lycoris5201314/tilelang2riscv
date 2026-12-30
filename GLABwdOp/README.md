@@ -5,7 +5,7 @@ TileOps `GLABwdOp` 在 AME_gem5（Ztt v0.6，AKO-Sim `ame_current` 目标）上�
 | 版本 | ROI cycles | 指令数 | 相对基线 |
 |---|---:|---:|---:|
 | baseline（直译） | 22,372,842 | 2,571,882 | 1.000× |
-| best | 5,806,607 | 389,956 | **3.853×**（周期减少 74.05%） |
+| best | 5,384,678 | 342,383 | **4.155×**（周期减少 75.93%） |
 
 - 独立留出验收（`--accept-best`，保护构建 + MemoryAccess 追踪）：已通过
 - 评测形状、来源行与缩放说明：[harness/suite.yaml](harness/suite.yaml)、[harness/workload_spec.json](harness/workload_spec.json)

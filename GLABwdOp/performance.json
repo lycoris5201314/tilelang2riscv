@@ -22,15 +22,15 @@
     "instructions": 2571882
   },
   "best": {
-    "run_id": "20261230T114705299655-b5926dfc",
-    "roi_cycles": 5806607,
-    "instructions": 389956
+    "run_id": "20261230T173647495986-1478222b",
+    "roi_cycles": 5384678,
+    "instructions": 342383
   },
-  "speedup": 3.852997456173631,
-  "cycle_reduction": 0.7404618063275108,
+  "speedup": 4.154908055783466,
+  "cycle_reduction": 0.7593207872294454,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 5,
+    "effective_evals_used": 6,
     "effective_evals_limit": 8,
     "syntax_retries_used": 4,
     "consecutive_syntax_failures": 0
@@ -114,6 +114,23 @@
         "run_id": "20261230T113434324936-f947d09c",
         "cycles_delta": -1739584,
         "pct_change": -23.05
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261230T173647495986-1478222b",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T114705299655-b5926dfc",
+      "roi_cycles": 5384678,
+      "instructions": 342383,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"v7_t3 (sha 2589f0c06ef1): from v5_t2c: k-unroll x2 in all 2x4 GEMMs (half the inner iterations / block entries); gcum+exp+scaled-copy fused into one branch-free loop (9CK -> 4CK loads, no scf.if); eigc = 1/egc; dg reads dq/dk from out. [committed_insts] cache-less target: cycles ~ 33 x (ifetch pkts + loads + stores), 44/44/11%; v6 pointer coalescing compiled to identical code (0.0%). [roi_cycles] 5806607 -> ~5384678 (shim -7.3% vs v5), inst 342383\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T114705299655-b5926dfc",
+        "cycles_delta": -421929,
+        "pct_change": -7.27
       },
       "decision_hint": "new_trial_best"
     }
