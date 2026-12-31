@@ -19,15 +19,15 @@
     "instructions": 1087571
   },
   "best": {
-    "run_id": "20261230T195428783691-cbfb7795",
-    "roi_cycles": 2195533,
-    "instructions": 151529
+    "run_id": "20261231T032734177669-43345bc1",
+    "roi_cycles": 1558644,
+    "instructions": 121587
   },
-  "speedup": 7.492045895005905,
-  "cycle_reduction": 0.8665251102283575,
+  "speedup": 10.553425926638797,
+  "cycle_reduction": 0.9052440404707048,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 4,
+    "effective_evals_used": 5,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -94,6 +94,23 @@
         "run_id": "20261230T080450447775-2e97b54b",
         "cycles_delta": -4428406,
         "pct_change": -66.85
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261231T032734177669-43345bc1",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T195428783691-cbfb7795",
+      "roi_cycles": 1558644,
+      "instructions": 121587,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[roi_cycles] t4_final (sha bc21bbeeea5a) = t3_final + two-row shared-B GEMM chunks (K split 6-wide: 16 A + 2 acc fit 20 caller-saved FP) for S+=K^T v_new (21.0K->14.8K mem ops), w/u, attn v_new; G/attn K=32 in 3 passes of 12; beta folded into As=Ainv diag(beta) (no kb/vb); ODIR: full-chunk w/u/o GEMMs write straight into %out; Z64: zero fills 2 words/iter. Shim perf 2,195,533->1,558,644 (-29.0%), loads 49,028->34,103, ifetch 62,148->45,480. 12 interpreter + 7 audited regression cases pass, 0 fsd/fld.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T195428783691-cbfb7795",
+        "cycles_delta": -636889,
+        "pct_change": -29.01
       },
       "decision_hint": "new_trial_best"
     }
