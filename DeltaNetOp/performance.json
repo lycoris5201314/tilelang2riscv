@@ -19,15 +19,15 @@
     "instructions": 842611
   },
   "best": {
-    "run_id": "20261230T174032672804-da974ce9",
-    "roi_cycles": 2167116,
-    "instructions": 155489
+    "run_id": "20261231T024707124548-e2169b4c",
+    "roi_cycles": 2033107,
+    "instructions": 145730
   },
-  "speedup": 5.535116255890317,
-  "cycle_reduction": 0.8193353212887213,
+  "speedup": 5.899954601504003,
+  "cycle_reduction": 0.8305071703865176,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 6,
+    "effective_evals_used": 7,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -128,6 +128,23 @@
         "run_id": "20261230T130346413857-78f2ddcb",
         "cycles_delta": -498613,
         "pct_change": -18.7
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261231T024707124548-e2169b4c",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261230T174032672804-da974ce9",
+      "roi_cycles": 2033107,
+      "instructions": 145730,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[MemRead][MemWrite] v6_alx still copies every chunk q/k/v/do/beta into staging buffers (512 ptr-loop iters, 2048 ld + 2048 st per run) before the GEMMs. ZC: a full chunk (n==8) uses arith.select:!llvm.ptr chunk pointers straight at the input tensors (select once per chunk, outside the hot loops); only a partial tail chunk runs the staging copy inside an scf.if. Numerical path unchanged (per-case max_abs identical). Shim 2,033,107 cyc (-6.19%), loads -2080, stores -2074, ifetch -8.6%; 13 shim cases pass.\"",
+      "vs_direct_parent": {
+        "run_id": "20261230T174032672804-da974ce9",
+        "cycles_delta": -134009,
+        "pct_change": -6.18
       },
       "decision_hint": "new_trial_best"
     }
