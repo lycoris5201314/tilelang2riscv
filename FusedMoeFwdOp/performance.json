@@ -23,15 +23,15 @@
     "instructions": 1699001
   },
   "best": {
-    "run_id": "20261229T171515908431-f30e8ac2",
-    "roi_cycles": 6569633,
-    "instructions": 690069
+    "run_id": "20261231T024921446940-87c931af",
+    "roi_cycles": 6237585,
+    "instructions": 652165
   },
-  "speedup": 4.664885085666125,
-  "cycle_reduction": 0.7856324471801637,
+  "speedup": 4.913212886076903,
+  "cycle_reduction": 0.796467195054013,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 2,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -83,6 +83,23 @@
         "pct_change": 50.26
       },
       "decision_hint": "regressed_consider_restore"
+    },
+    {
+      "run_id": "20261231T024921446940-87c931af",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T171515908431-f30e8ac2",
+      "roi_cycles": 6237585,
+      "instructions": 652165,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[committed_insts] r2a = v4x1 + sibling-op recipes (silu: 6 pointer iter_args, exp Taylor(7) Estrin -> Taylor(4) fma-Horner, copysign rounding, branch-free exponent clamp; final pass specialised for K==2: 2 loads + 2 fma + store, no inner scf.for). GEMM loops untouched. Shim perf 6,242,349 cyc / 652,165 inst vs v4x1 6,565,895 / 690,069 (-4.9% cyc, -5.5% inst). numpy 30 cases err/tol 0.0006. 0 fsd/fld/fneg.\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T171515908431-f30e8ac2",
+        "cycles_delta": -332048,
+        "pct_change": -5.05
+      },
+      "decision_hint": "new_trial_best"
     }
   ],
   "note": "Simulated cycles, not silicon measurements. Correctness: PyTorch CPU reference on the same FP32 inputs, atol=rtol=1e-4."
