@@ -5,7 +5,7 @@ TileOps `FusedMoeFwdCbFwdOp` 在 AME_gem5（Ztt v0.6，AKO-Sim `ame_current` 目
 | 版本 | ROI cycles | 指令数 | 相对基线 |
 |---|---:|---:|---:|
 | baseline（直译） | 28,861,257 | 1,704,068 | 1.000× |
-| best | 6,605,200 | 710,009 | **4.369×**（周期减少 77.11%） |
+| best | 6,124,956 | 641,467 | **4.712×**（周期减少 78.78%） |
 
 - 独立留出验收（`--accept-best`，保护构建 + MemoryAccess 追踪）：已通过
 - 评测形状、来源行与缩放说明：[harness/suite.yaml](harness/suite.yaml)、[harness/workload_spec.json](harness/workload_spec.json)

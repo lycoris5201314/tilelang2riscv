@@ -24,15 +24,15 @@
     "instructions": 1704068
   },
   "best": {
-    "run_id": "20261229T172405739086-2f415870",
-    "roi_cycles": 6605200,
-    "instructions": 710009
+    "run_id": "20261231T025417808488-0d263b03",
+    "roi_cycles": 6124956,
+    "instructions": 641467
   },
-  "speedup": 4.369475110518985,
-  "cycle_reduction": 0.7711395591675027,
+  "speedup": 4.71207580919765,
+  "cycle_reduction": 0.7877793056622586,
   "accepted_independent_holdout": true,
   "effective_evals": {
-    "effective_evals_used": 3,
+    "effective_evals_used": 4,
     "effective_evals_limit": 8,
     "syntax_retries_used": 0,
     "consecutive_syntax_failures": 0
@@ -95,6 +95,23 @@
         "run_id": "20261229T170432908985-8f2c99b2",
         "cycles_delta": -118047,
         "pct_change": -1.76
+      },
+      "decision_hint": "new_trial_best"
+    },
+    {
+      "run_id": "20261231T025417808488-0d263b03",
+      "status": "ok",
+      "attempt_kind": "effective_perf_eval",
+      "parent_run_id": "20261229T172405739086-2f415870",
+      "roi_cycles": 6124956,
+      "instructions": 641467,
+      "failed_stage": null,
+      "reason": null,
+      "hypothesis": "\"[ifetch_bytes] r7 = T5 + moe_experts recipe + branch-free M=1. (a) exp Taylor 7->4, copysign rounding, branchless exponent clamp (silu + routing): entry FP consts 12->6 live across expert loop (T5: 12+13>20 regs, 5 consts re-materialised per silu iter); (b) K==2 final pass unrolled; (c) odd expert trailing pair via M=1xN=4 loops (trip x cnt&1, no pad; 16-inst K body = 1 ifetch line vs 22/2), 4 pad blocks gone. Shim 6,605,200 -> 6,124,956 (-7.27%), inst 710,009 -> 641,467, fsd 0, err/tol 0.0015, 17/17 reg.\"",
+      "vs_direct_parent": {
+        "run_id": "20261229T172405739086-2f415870",
+        "cycles_delta": -480244,
+        "pct_change": -7.27
       },
       "decision_hint": "new_trial_best"
     }
